@@ -50,11 +50,13 @@ section>h2{margin-bottom:10px}
 .barrow{display:grid;grid-template-columns:96px 1fr 70px;gap:12px;align-items:center}
 .barrow .lab{font-weight:600;font-size:15px}
 .barrow .tot{font-family:var(--sg);font-weight:700;font-size:18px;text-align:right}
-.bar{display:flex;height:36px;border-radius:10px;overflow:hidden;transition:width .45s ease}
-.bar>div{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--sg);font-weight:700;font-size:13px;overflow:hidden;min-width:0;transition:flex-grow .45s ease}
+.bar{display:flex;gap:2px;height:36px;border-radius:10px;overflow:hidden;transition:width .45s ease}
+.mid{min-width:0}
+.brk{font-size:13px;color:var(--muted2);margin-top:4px}
+.bar>div{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--sg);font-weight:700;font-size:13px;overflow:hidden;min-width:0}
 @media screen{
   .bar.off{width:0!important}
-  .tot.off{visibility:hidden}
+  .tot.off,.brk.off{visibility:hidden}
 }
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;gap:6px;align-items:center}
@@ -69,10 +71,13 @@ table.t tr.on td,table.t tr.on th{background:#fff;font-weight:600}
 .scroll table.t td{white-space:nowrap}
 .check{border-top:6px solid var(--check)}
 .check h3{margin:4px 0 6px}
-.formula{background:var(--ink);color:#fff;border-radius:14px;padding:16px 20px}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.sechead h2{margin:0}
+.btn.sm{padding:5px 14px;font-size:14px}
+.formula{background:var(--ink);color:#fff;border-radius:14px;padding:16px 20px;margin-top:12px}
 .formula b{font-family:var(--sg);font-size:clamp(18px,2.4vw,22px);display:block;text-wrap:balance}
 .formula span{display:block;margin-top:6px;opacity:.9}
-.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .calc .grp{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px}
 .calc .grp h3{font-size:16px;margin-bottom:8px}
 .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -105,7 +110,7 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
   .lead{font-size:9.5pt;margin-top:5px}
   .eyebrow{font-size:7pt}
   .note{font-size:7.5pt}
-  section{margin-top:7px}
+  section{margin-top:6px}
   section>h2{margin-bottom:5px}
   .panel{padding:9px 11px;border-radius:9px}
   .card{padding:7px 10px;border-radius:8px}
@@ -113,8 +118,9 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
   .type{padding:6px 10px;border-radius:8px}
   .type b{font-size:11pt}
   .type span{font-size:8pt}
-  .bars{gap:5px;margin-top:7px}
-  .bar{height:20px;border-radius:6px}
+  .bars{gap:3px;margin-top:5px}
+  .bar{height:20px;border-radius:6px;gap:1px}
+  .brk{font-size:6.5pt;margin-top:1px;line-height:1.1}
   .bar>div{font-size:8pt}
   .barrow{grid-template-columns:62px 1fr 48px;gap:8px}
   .barrow .lab{font-size:8.5pt}
@@ -127,10 +133,10 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
   table.t{font-size:8.2pt;margin-top:2px}
   table.t th,table.t td{padding:3px 7px}
   table.t thead th{font-size:6.5pt}
-  .formula{padding:7px 12px;border-radius:9px}
+  .formula{padding:7px 12px;border-radius:9px;margin-top:6px}
   .formula b{font-size:11pt}
   .formula span{font-size:8.6pt;margin-top:2px}
-  .calc{gap:7px;margin-top:6px}
+  .calc{gap:7px}
   .calc .grp{padding:6px 9px;border-radius:8px}
   .calc .grp h3{font-size:9pt;margin-bottom:4px}
   label.f{font-size:6.5pt}
@@ -173,10 +179,10 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
       <button type="button" data-k="yes" aria-pressed="false">With AI</button>
     </div>
     <div class="bars">
-      <div class="barrow"><div class="lab">Without AI</div><div class="bar" id="b0"><div class="b-plan"></div><div class="b-do"></div><div class="b-check"></div></div><div class="tot" id="t0"></div></div>
-      <div class="barrow"><div class="lab">With AI</div><div class="bar off" id="b1"><div class="b-plan"></div><div class="b-do"></div><div class="b-check"></div></div><div class="tot off" id="t1"></div></div>
+      <div class="barrow"><div class="lab">Without AI</div><div class="mid"><div class="bar" id="b0"></div><div class="brk" id="k0"></div></div><div class="tot" id="t0"></div></div>
+      <div class="barrow"><div class="lab">With AI</div><div class="mid"><div class="bar off" id="b1"></div><div class="brk off" id="k1"></div></div><div class="tot off" id="t1"></div></div>
     </div>
-    <div class="legend"><span><i class="dot b-plan"></i>Plan</span><span><i class="dot b-do"></i>Do</span><span><i class="dot b-check"></i>Check</span><span class="note" style="margin-left:auto">Example minutes only.</span></div>
+    <div class="legend"><span><i class="dot b-plan"></i>Plan</span><span><i class="dot b-do"></i>Do</span><span><i class="dot b-check"></i>Check</span><span class="note" id="legnote" style="margin-left:auto">Example minutes only.</span></div>
     <p id="cap" aria-live="polite"></p>
     <div class="scroll">
       <table class="t" id="tbl">
@@ -193,31 +199,31 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
 </section>
 
 <section>
+  <div class="sechead"><h2>Completion Time Test</h2><button class="btn sm" type="button" id="reset">Reset</button></div>
+  <div class="calc">
+    <div class="grp"><h3>Without AI <span class="note">(minutes)</span></h3>
+      <div class="fields">
+        <label class="f c-plan">Plan<input class="num" type="number" min="0" inputmode="numeric" id="n0" value="3"></label>
+        <label class="f c-do">Do<input class="num" type="number" min="0" inputmode="numeric" id="n1" value="15"></label>
+        <label class="f c-check">Check<input class="num" type="number" min="0" inputmode="numeric" id="n2" value="4"></label>
+      </div></div>
+    <div class="grp"><h3>With AI <span class="note">(minutes)</span></h3>
+      <div class="fields">
+        <label class="f c-plan">Plan<input class="num" type="number" min="0" inputmode="numeric" id="n3" value="2"></label>
+        <label class="f c-do">Do<input class="num" type="number" min="0" inputmode="numeric" id="n4" value="3"></label>
+        <label class="f c-check">Check<input class="num" type="number" min="0" inputmode="numeric" id="n5" value="9"></label>
+      </div></div>
+  </div>
+  <div class="formula"><b>Total Completion Time = Plan time + Do time + Check time</b><span>Is the total completion time with AI lower than without AI?</span></div>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+</section>
+
+<section>
   <h2>Checking Includes Two Questions</h2>
   <div class="grid2">
     <div class="card check"><div class="eyebrow">Accuracy</div><h3>Is it right?</h3><p style="margin:0">Right needs a source to back up claims.</p></div>
     <div class="card check"><div class="eyebrow">Quality</div><h3>Is it good?</h3><p style="margin:0">Good needs domain knowledge and expertise.</p></div>
   </div>
-</section>
-
-<section>
-  <h2>Completion Time Test</h2>
-  <div class="formula"><b>Total Completion Time = Plan time + Do time + Check time</b><span>Is the total completion time with AI lower than without AI?</span></div>
-  <div class="calc">
-    <div class="grp"><h3>Without AI <span class="note">(minutes)</span></h3>
-      <div class="fields">
-        <label class="f c-plan">Plan<input class="num" type="number" min="0" inputmode="numeric" id="n0" value="5"></label>
-        <label class="f c-do">Do<input class="num" type="number" min="0" inputmode="numeric" id="n1" value="30"></label>
-        <label class="f c-check">Check<input class="num" type="number" min="0" inputmode="numeric" id="n2" value="5"></label>
-      </div></div>
-    <div class="grp"><h3>With AI <span class="note">(minutes)</span></h3>
-      <div class="fields">
-        <label class="f c-plan">Plan<input class="num" type="number" min="0" inputmode="numeric" id="n3" value="4"></label>
-        <label class="f c-do">Do<input class="num" type="number" min="0" inputmode="numeric" id="n4" value="6"></label>
-        <label class="f c-check">Check<input class="num" type="number" min="0" inputmode="numeric" id="n5" value="22"></label>
-      </div></div>
-  </div>
-  <div class="verdict" id="verdict" aria-live="polite"></div>
 </section>
 
 <section>
@@ -249,51 +255,92 @@ label.f{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.8px;
 <script>
 (function(){
   var EX={
-    task:{w:[5,30,5],a:[4,6,22],no:'A task without AI. Doing takes most of the time.',yes:'A task with AI. Doing decreases a lot. Checking increases. The total is lower.'},
-    routine:{w:[2,25,3],a:[2,4,8],no:'A routine without AI. Doing takes most of the time on every run.',yes:'A routine with AI, after setup. Doing decreases on every run. Checking moves to sampling.'},
-    project:{w:[20,60,15],a:[16,24,55],no:'A project without AI. Doing takes most of the time.',yes:'A project with AI. Planning and Doing decrease. Checking spans each part and the whole. The total stays the same.'}
+    task:{w:[3,15,4],a:[2,3,9],no:'A task without AI. Checking happens during Doing, a piece at a time. Doing takes most of the time.',yes:'A task with AI. Doing decreases a lot. Checking increases. The total is lower.'},
+    routine:{w:[2,25,3],a:[2,4,6],no:'A routine without AI. Checking happens during Doing on every run. Doing takes most of the time.',yes:'A routine with AI, after setup. Doing decreases on every run. Checking moves to sampling.'},
+    project:{w:[20,60,15],a:[16,28,55],no:'A project without AI. Checking happens during Doing, part by part. Doing takes most of the time.',yes:'A project with AI. Planning and Doing decrease. Checking spans each part and the whole. The total is difficult to predict.'}
   };
-  var type='task',ai='no';
+  var type='task',ai='no',dirty=false;
   function $(id){return document.getElementById(id)}
   function sum(v){return v[0]+v[1]+v[2]}
-  function fill(bid,tid,v,mx){
-    var b=$(bid);
-    b.style.width=(sum(v)/mx*100)+'%';
-    for(var i=0;i<3;i++){b.children[i].style.flexGrow=v[i];b.children[i].textContent=v[i]}
-    $(tid).textContent=sum(v)+' min';
+  function fmt(x){return String(Math.round(x*10)/10)}
+  function val(i){var v=parseFloat($('n'+i).value);return isFinite(v)&&v>=0?v:0}
+  function vals(){return {w:[val(0),val(1),val(2)],a:[val(3),val(4),val(5)]}}
+  function seg(cls,v,txt){return '<div class="'+cls+'" style="flex-grow:'+v+'">'+txt+'</div>'}
+  function isInt(x){return Math.abs(x-Math.round(x))<1e-9}
+  /* split v into n parts; whole minutes stay whole (largest share first) */
+  function split(v,n){
+    var out=[],i;
+    if(isInt(v)){var q=Math.floor(v/n),r=v-q*n;for(i=0;i<n;i++)out.push(q+(i<r?1:0))}
+    else for(i=0;i<n;i++)out.push(v/n);
+    return out;
+  }
+  function fill(bid,tid,kid,v,mx,mixed){
+    var b=$(bid),h='',px=b.parentNode.clientWidth*(mx?sum(v)/mx:0),tot=sum(v);
+    function lab(cls,x){
+      var t=x?fmt(x):'';
+      if(t&&tot&&(px*x/tot)<12+8*t.length)t='';
+      return seg(cls,x,t);
+    }
+    b.style.width=(mx?sum(v)/mx*100:0)+'%';
+    if(mixed){
+      /* Checking happens during Doing: Do and Check take turns */
+      var n=4;
+      if(isInt(v[1])&&isInt(v[2]))n=Math.max(1,Math.min(4,v[1],v[2]));
+      var d=split(v[1],n),c=split(v[2],n);
+      h=lab('b-plan',v[0]);
+      for(var i=0;i<n;i++)h+=lab('b-do',d[i])+lab('b-check',c[i]);
+    }else{
+      h=lab('b-plan',v[0])+lab('b-do',v[1])+lab('b-check',v[2]);
+    }
+    b.innerHTML=h;
+    $(tid).textContent=fmt(sum(v))+' min';
+    $(kid).textContent='Plan '+fmt(v[0])+' · Do '+fmt(v[1])+' · Check '+fmt(v[2]);
   }
   function pressed(box,key){
     var bs=box.querySelectorAll('button');
     for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-k')===key?'true':'false');
   }
+  function caption(w,a){
+    if(!dirty)return EX[type][ai];
+    if(ai==='no')return 'Without AI. Checking happens during Doing. The total is '+fmt(sum(w))+' min.';
+    var d=sum(a)-sum(w);
+    return 'With AI. The total is '+(d<0?'lower by '+fmt(-d):d>0?'higher by '+fmt(d):'the same')+(d===0?'.':' min.')
+      +(a[2]>w[2]?' Checking increases.':a[2]<w[2]?' Checking decreases.':'');
+  }
   function draw(){
-    var e=EX[type],mx=Math.max(sum(e.w),sum(e.a));
-    fill('b0','t0',e.w,mx);fill('b1','t1',e.a,mx);
+    var v=vals(),mx=Math.max(sum(v.w),sum(v.a));
+    fill('b0','t0','k0',v.w,mx,true);fill('b1','t1','k1',v.a,mx,false);
     $('b1').className='bar'+(ai==='yes'?'':' off');
+    $('k1').className='brk'+(ai==='yes'?'':' off');
     $('t1').className='tot'+(ai==='yes'?'':' off');
-    $('cap').textContent=e[ai];
+    $('cap').textContent=caption(v.w,v.a);
+    $('legnote').textContent=dirty?'Your minutes.':'Example minutes only.';
     pressed($('types'),type);pressed($('ai'),ai);
     var rs=document.querySelectorAll('#tbl tbody tr');
     for(var r=0;r<rs.length;r++)rs[r].className=rs[r].getAttribute('data-k')===type?'on':'';
   }
+  function calc(){
+    var v=vals(),w=sum(v.w),a=sum(v.a),d=a-w,t;
+    if(d<0)t='Lower with AI by '+fmt(-d)+' min.';
+    else if(d>0)t='Higher with AI by '+fmt(d)+' min.';
+    else t='The same with and without AI.';
+    $('verdict').innerHTML=t+'<small>Without AI: '+fmt(w)+' min. With AI: '+fmt(a)+' min.</small>';
+  }
+  function load(k){
+    var e=EX[k],all=e.w.concat(e.a);
+    for(var i=0;i<6;i++)$('n'+i).value=all[i];
+  }
   $('types').addEventListener('click',function(ev){
-    var b=ev.target.closest('button');if(b){type=b.getAttribute('data-k');draw()}
+    var b=ev.target.closest('button');if(!b)return;
+    type=b.getAttribute('data-k');dirty=false;load(type);draw();calc();
   });
   $('ai').addEventListener('click',function(ev){
     var b=ev.target.closest('button');if(b){ai=b.getAttribute('data-k');draw()}
   });
-  draw();
-
-  function val(i){var v=parseFloat($('n'+i).value);return isFinite(v)&&v>=0?v:0}
-  function calc(){
-    var w=val(0)+val(1)+val(2),a=val(3)+val(4)+val(5),d=a-w,t;
-    if(d<0)t='Lower with AI by '+(-d)+' min.';
-    else if(d>0)t='Higher with AI by '+d+' min.';
-    else t='The same with and without AI.';
-    $('verdict').innerHTML=t+'<small>Without AI: '+w+' min. With AI: '+a+' min.</small>';
-  }
-  for(var i=0;i<6;i++)$('n'+i).addEventListener('input',calc);
-  calc();
+  for(var i=0;i<6;i++)$('n'+i).addEventListener('input',function(){dirty=true;draw();calc()});
+  load(type);draw();calc();
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(draw,120)});
+  $('reset').addEventListener('click',function(){dirty=false;load(type);draw();calc()});
   $('print').addEventListener('click',function(){try{window.print()}catch(e){}});
   try{if(window.self!==window.top)$('print').style.display='none'}catch(e){$('print').style.display='none'}
 })();
