@@ -16,7 +16,7 @@
 
 <div class="eyebrow">A model for students, teachers, and administrators</div>
 <h1 style="margin-top:12px">AI does not remove the work.<span class="br">It moves it.</span></h1>
-<p class="lead">When AI helps with a piece of work, the work does not disappear. Some of it moves to Checking. This model shows where it goes and what to do about it.</p>
+<p class="lead">This model shows where work moves when AI is used.</p>
 <div class="row" style="margin-top:20px"><a class="btn solid" href="stages.html">Start with the stages</a><a class="btn" href="lab.html">Run the lab</a></div>
 
 <section>
@@ -26,10 +26,10 @@
   <div class="panel" style="margin-top:16px">
     <div class="eyebrow">See it move</div>
     <div class="seg" id="exseg" style="margin-top:10px" role="group" aria-label="Pick an example">
-      <button type="button" data-k="task" aria-pressed="true">A task</button>
-      <button type="button" data-k="routine" aria-pressed="false">A routine</button>
-      <button type="button" data-k="project" aria-pressed="false">A project</button>
-      <button type="button" data-k="wrong" aria-pressed="false">When AI gets it wrong</button>
+      <button type="button" data-k="task" aria-pressed="true">Task</button>
+      <button type="button" data-k="routine" aria-pressed="false">Routine</button>
+      <button type="button" data-k="project" aria-pressed="false">Project</button>
+      <button type="button" data-k="wrong" aria-pressed="false">When AI is Wrong</button>
     </div>
     <div class="bars">
       <div class="barrow"><div class="lab">Without AI</div><div class="bar" id="bw"><div class="b-plan"></div><div class="b-do"></div><div class="b-check"></div></div><div class="tot" id="tw"></div></div>
@@ -37,7 +37,7 @@
     </div>
     <div class="legend"><span><i class="dot b-plan"></i>Plan</span><span><i class="dot b-do"></i>Do</span><span><i class="dot b-check"></i>Check</span></div>
     <p id="cap" aria-live="polite" style="margin-top:12px;font-weight:600"></p>
-    <p class="note">Example numbers in minutes. They are not data. The lab collects real numbers.</p>
+    <p class="note">Example numbers in minutes.</p>
   </div>
 </section>
 
@@ -50,23 +50,23 @@
     <a class="tile" href="time-test.html"><div class="n">4</div><h3>Time test</h3><p>Add up Plan, Do, and Check. Is the total lower with AI?</p></a>
     <a class="tile" href="who.html"><div class="n">5</div><h3>Who uses it</h3><p>Students, teachers, and administrators. Three rules for students.</p></a>
     <a class="tile" href="teach.html"><div class="n">6</div><h3>Teach it</h3><p>Three lessons. One student rule each.</p></a>
-    <a class="tile" href="lab.html"><div class="n">7</div><h3>Lab</h3><p>Five classroom tests that collect data. No names.</p></a>
+    <a class="tile" href="lab.html"><div class="n">7</div><h3>Lab</h3><p>Five classroom tests that collect data.</p></a>
     <a class="tile" href="sources.html"><div class="n">8</div><h3>Sources</h3><p>Related work and what each source supports.</p></a>
   </div>
 </section>
 
 <div data-pager></div>
 </div></main>
-<footer class="foot"><div class="wrap">AI Moves Work Model by Jason Weimer. jasonweimer.com</div></footer>
+<footer class="foot"><div class="wrap">AI Moves Work Model by Jason Weimer</div></footer>
 <script src="nav.js"></script>
 <script>
 
 (function(){
   var EX={
-    task:{w:[5,30,5],a:[4,6,22],cap:'A task. Doing decreases a lot. Checking increases. The total is lower.'},
-    routine:{w:[2,25,3],a:[2,4,8],cap:'A routine after setup. Doing decreases on every run. Checking moves to sampling.'},
-    project:{w:[20,60,15],a:[16,24,55],cap:'A project. Planning and Doing decrease. Checking spans each part and the whole. The total stays the same.'},
-    wrong:{w:[5,30,5],a:[4,6,34],cap:'A task where the AI made mistakes. Checking took longer than the time saved. The total went up.'}
+    task:{w:[5,30,5],a:[4,6,22],cap:'Task. Doing decreases a lot. Checking increases. The total is lower.'},
+    routine:{w:[2,25,3],a:[2,4,8],cap:'Routine. Doing decreases on every run. Checking moves to sampling.'},
+    project:{w:[20,60,15],a:[16,24,55],cap:'Project. Planning and Doing decrease. Checking spans each part and the whole. The total stays the same.'},
+    wrong:{w:[5,30,5],a:[4,6,34],cap:'When AI makes mistakes. Checking took longer than the time saved. The total went up.'}
   };
   var cur='task';
   function sum(v){return v[0]+v[1]+v[2]}
