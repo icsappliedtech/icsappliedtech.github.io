@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blue Spider-Man Tic-Tac-Toe - Mobile</title>
+  
+  <style>
+    /* RESET AND BASE STYLES: Mobile-friendly setup */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* PAGE LAYOUT: Single vertical column with bottom nav spacing */
+    body {
+      background: radial-gradient(circle at center, #0f1c3f 0%, #080d1a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 15px 90px 15px; /* Bottom padding so bottom nav doesn't cover content */
+      text-align: center;
+    }
+
+    /* MAIN TITLE */
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 5px;
+      color: #00d2ff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px rgba(0, 210, 255, 0.6);
+    }
+
+    p.subtitle {
+      color: #ff2a4b;
+      font-weight: bold;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    /* STATUS DISPLAY */
+    .status {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: #00d2ff;
+      font-weight: 600;
+      min-height: 30px;
+    }
+
+    /* RESPONSIVE GAME BOARD: Adapts size cleanly on small phone screens */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(80px, 100px));
+      grid-template-rows: repeat(3, minmax(80px, 100px));
+      gap: 10px;
+      margin-bottom: 25px;
+      background-color: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #1e3a8a;
+      box-shadow: 0 0 25px rgba(0, 210, 255, 0.2);
+    }
+
+    /* ENLARGED TOUCH TARGET CELLS FOR MOBILE TAP ACCESSIBILITY */
+    .cell {
+      background-color: #0b132b;
+      border: 2px solid #1c2d5a;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    /* Active state for instant tap feedback on mobile */
+    .cell:active {
+      background-color: #1c2d5a;
+      border-color: #00d2ff;
+      transform: scale(0.96);
+    }
+
+    /* Custom theme colors for Player X (Blue Spidey) and Player O (Red Web) */
+    .cell.x {
+      color: #00d2ff;
+      text-shadow: 0 0 15px rgba(0, 210, 255, 0.8);
+    }
+
+    .cell.o {
+      color: #ff2a4b;
+      text-shadow: 0 0 15px rgba(255, 42, 75, 0.8);
+    }
+
+    /* RESTART BUTTON IN MAIN CONTAINER */
+    .reset-btn {
+      background-color: #ff2a4b;
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(255, 42, 75, 0.4);
+      transition: all 0.2s ease;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .reset-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #080d1a;
+      border-top: 2px solid #1e3a8a;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 15px;
+      box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      color: #00d2ff;
+      font-weight: bold;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <h1>Spider-Grid</h1>
+  <p class="subtitle">Blue Spider-Man Edition</p>
+  <div class="status" id="statusText">Spider-X's Turn</div>
+
+  <!-- THE GAME BOARD: Single vertical column with responsive cell scaling -->
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <!-- CONTROL BUTTON -->
+  <button class="reset-btn" id="resetBtn">Reset Web</button>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="mobile-bottom-nav">
+    <div class="nav-item">🕷️ Spider-X</div>
+    <div class="nav-item">🕸️ Web-O</div>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES
+    let boardState = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let isGameActive = true;
+
+    // WINNING COMBINATIONS: All 8 possible ways to win (rows, columns, diagonals)
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+      [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    // DOM ELEMENTS
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("statusText");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // FUNCTION: Handles clicks on game cells
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const cellIndex = parseInt(clickedCell.getAttribute("data-index"));
+
+      // Ignore click if cell is taken or game is finished
+      if (boardState[cellIndex] !== "" || !isGameActive) {
+        return;
+      }
+
+      // Update array state and display
+      updateCell(clickedCell, cellIndex);
+      checkResult();
+    }
+
+    // FUNCTION: Updates board array and styling
+    function updateCell(cell, index) {
+      boardState[index] = currentPlayer;
+      cell.textContent = currentPlayer;
+      cell.classList.add(currentPlayer.toLowerCase());
+    }
+
+    // FUNCTION: Switches active player turn display
+    function switchPlayer() {
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      const name = currentPlayer === "X" ? "Spider-X" : "Web-O";
+      statusText.textContent = `${name}'s Turn`;
+    }
+
+    // FUNCTION: Checks for win or draw
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all winning combinations
+      for (let i = 0; i < winningCombinations.length; i++) {
+        const combination = winningCombinations[i];
+        const a = boardState[combination[0]];
+        const b = boardState[combination[1]];
+        const c = boardState[combination[2]];
+
+        if (a === "" || b === "" || c === "") {
+          continue;
+        }
+
+        if (a === b && b === c) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        const winner = currentPlayer === "X" ? "Spider-X" : "Web-O";
+        statusText.textContent = `🕷️ ${winner} Victory!`;
+        isGameActive = false;
+        return;
+      }
+
+      // Check for draw
+      const roundDraw = !boardState.includes("");
+      if (roundDraw) {
+        statusText.textContent = "🕸️ Stalemate! Webs Entangled!";
+        isGameActive = false;
+        return;
+      }
+
+      switchPlayer();
+    }
+
+    // FUNCTION: Resets game state to default
+    function restartGame() {
+      boardState = ["", "", "", "", "", "", "", "", ""];
+      currentPlayer = "X";
+      isGameActive = true;
+      statusText.textContent = "Spider-X's Turn";
+
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("x", "o");
+      });
+    }
+
+    // EVENT LISTENERS
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+    resetBtn.addEventListener("click", restartGame);
+  </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic 8 Ball</title>
+  
+  <style>
+    /* RESET AND BASE STYLES: Removes default margins and sets up full screen */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* PAGE LAYOUT: Centers content horizontally and vertically on screen */
+    body {
+      background: #1e1b2e;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+      color: #b19ffb;
+    }
+
+    p.subtitle {
+      margin-bottom: 30px;
+      color: #a09ab0;
+    }
+
+    /* THE MAGIC 8 BALL CONTAINER: Outer black sphere */
+    .ball-container {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle at 35% 35%, #4a4a4a, #000000 80%);
+      border-radius: 50%;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.7), inset -10px -10px 20px rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+      margin-bottom: 30px;
+    }
+
+    .ball-container:hover {
+      transform: scale(1.02);
+    }
+
+    /* SHAKE ANIMATION CLASS: Triggered via JavaScript when clicked */
+    .shake {
+      animation: shakeBall 0.5s ease-in-out;
+    }
+
+    @keyframes shakeBall {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 0) rotate(-10deg); }
+      40% { transform: translate(10px, 0) rotate(10deg); }
+      60% { transform: translate(-10px, 0) rotate(-5deg); }
+      80% { transform: translate(10px, 0) rotate(5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* THE BLUE TRIANGLE WINDOW: Inner screen for displaying predictions */
+    .window {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, #0d2b45, #050c1e);
+      border: 6px solid #111;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+    }
+
+    /* DISPLAY TEXT: The prediction text inside the ball */
+    .answer-text {
+      color: #4cc9f0;
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(76, 201, 240, 0.6);
+      transition: opacity 0.3s ease;
+    }
+
+    /* ACTION BUTTON: An alternative to clicking the ball directly */
+    .ask-btn {
+      background-color: #7209b7;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(114, 9, 183, 0.4);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .ask-btn:hover {
+      background-color: #8910e1;
+      transform: translateY(-2px);
+    }
+
+    .ask-btn:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <h1>Magic 8 Ball</h1>
+  <p class="subtitle">Think of a yes/no question and tap the ball!</p>
+
+  <!-- THE BALL INTERFACE -->
+  <div class="ball-container" id="magicBall">
+    <div class="window">
+      <!-- Holds the prediction result -->
+      <div class="answer-text" id="answer">8</div>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTON -->
+  <button class="ask-btn" id="shakeBtn">Ask the Ball</button>
+
+  <script>
+    // ARRAY: List of possible answers the Magic 8 Ball can choose from
+    const answers = [
+      "It is certain",
+      "Without a doubt",
+      "You may rely on it",
+      "Yes definitely",
+      "As I see it, yes",
+      "Most likely",
+      "Outlook good",
+      "Yes",
+      "Signs point to yes",
+      "Reply hazy, try again",
+      "Ask again later",
+      "Better not tell you now",
+      "Cannot predict now",
+      "Concentrate and ask again",
+      "Don't count on it",
+      "My reply is no",
+      "My sources say no",
+      "Outlook not so good",
+      "Very doubtful"
+    ];
+
+    // DOM ELEMENTS: Selecting HTML elements we need to interact with in JS
+    const ball = document.getElementById("magicBall");
+    const answerDisplay = document.getElementById("answer");
+    const shakeButton = document.getElementById("shakeBtn");
+
+    // FUNCTION: Generates a prediction and controls the shake animation
+    function getPrediction() {
+      // Step 1: Add the CSS shake class to trigger animation
+      ball.classList.add("shake");
+
+      // Step 2: Fade out text temporarily while shaking
+      answerDisplay.style.opacity = "0";
+
+      // Step 3: Wait 500ms (0.5 seconds) for animation to finish before updating answer
+      setTimeout(() => {
+        // Pick a random index number from the answers array
+        const randomIndex = Math.floor(Math.random() * answers.length);
+        
+        // Update the display text with the random answer
+        answerDisplay.textContent = answers[randomIndex];
+
+        // Fade text back in
+        answerDisplay.style.opacity = "1";
+
+        // Remove shake class so it can be re-triggered on next click
+        ball.classList.remove("shake");
+      }, 500);
+    }
+
+    // EVENT LISTENERS: Listen for user clicks on either the ball or button
+    ball.addEventListener("click", getPrediction);
+    shakeButton.addEventListener("click", getPrediction);
+  </script>
+</body>
+</html>

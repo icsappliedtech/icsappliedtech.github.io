@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shark Attack Hangman - Mobile</title>
+  
+  <style>
+    /* RESET AND BASE STYLES: Removes default margin and configures mobile view */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* OCEAN THEME BACKGROUND: Vertical layout with space reserved for fixed bottom bar */
+    body {
+      background: linear-gradient(180deg, #0f4c81 0%, #0b2545 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 15px 90px 15px; /* Extra bottom padding so nav bar doesn't overlap UI */
+      text-align: center;
+    }
+
+    /* MAIN TITLE & SUBTITLE */
+    h1 {
+      font-size: 2rem;
+      color: #00d4ff;
+      text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      color: #8da9c4;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* MODE SELECTOR BUTTONS */
+    .mode-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 380px;
+      justify-content: center;
+    }
+
+    .mode-btn {
+      flex: 1;
+      background-color: #134074;
+      color: #ffffff;
+      border: 2px solid #00d4ff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s;
+      font-size: 0.9rem;
+      touch-action: manipulation;
+    }
+
+    .mode-btn.active {
+      background-color: #00d4ff;
+      color: #0b2545;
+    }
+
+    /* CUSTOM WORD INPUT FORM (Multiplayer) */
+    .custom-word-form {
+      display: none;
+      gap: 10px;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .custom-word-form.active {
+      display: flex;
+    }
+
+    .custom-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #00d4ff;
+      background: #0b2545;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    /* SHARK VISUAL DISPLAY AREA: Responsive width */
+    .ocean-scene {
+      width: 100%;
+      max-width: 380px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border: 2px solid #134074;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+      font-size: 2.2rem;
+      margin-bottom: 20px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+    }
+
+    /* WORD BLANKS DISPLAY */
+    .word-display {
+      font-size: 1.8rem;
+      letter-spacing: 6px;
+      margin-bottom: 15px;
+      color: #00d4ff;
+      min-height: 45px;
+      word-break: break-word;
+    }
+
+    /* STATUS MESSAGE */
+    .status-text {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: #e0f1ff;
+      min-height: 25px;
+      font-weight: 600;
+    }
+
+    /* VIRTUAL KEYBOARD GRID: Enlarged touch targets for finger taps */
+    .keyboard {
+      display: flex;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 420px;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .key-btn {
+      width: calc(14% - 8px); /* Dynamic 7-column layout on small screens */
+      min-width: 42px;
+      height: 48px; /* Larger vertical height for comfortable finger targets */
+      background-color: #134074;
+      color: white;
+      border: 1px solid #00d4ff;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    .key-btn:active:not(:disabled) {
+      background-color: #00d4ff;
+      color: #0b2545;
+      transform: scale(0.95);
+    }
+
+    .key-btn:disabled {
+      background-color: #051923;
+      border-color: #134074;
+      color: #4a5a6a;
+      cursor: not-allowed;
+    }
+
+    /* RESTART BUTTON */
+    .reset-btn {
+      background-color: #00d4ff;
+      color: #0b2545;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 380px;
+      touch-action: manipulation;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #0b2545;
+      border-top: 2px solid #00d4ff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 15px;
+      box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      color: #00d4ff;
+      font-weight: bold;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <h1>Shark Attack!</h1>
+  <p class="subtitle">Guess the word before the shark reaches the swimmer!</p>
+
+  <!-- MODE SELECTOR -->
+  <div class="mode-container">
+    <button class="mode-btn active" id="singleBtn">Singleplayer</button>
+    <button class="mode-btn" id="multiBtn">Custom Word</button>
+  </div>
+
+  <!-- MULTIPLAYER INPUT FORM -->
+  <form class="custom-word-form" id="customForm">
+    <input type="password" id="customInput" class="custom-input" placeholder="Enter secret word..." required>
+    <button type="submit" class="reset-btn" style="width: auto;">Set Word</button>
+  </form>
+
+  <!-- GAME VISUAL: Shark gets closer based on wrong guesses -->
+  <div class="ocean-scene">
+    <span id="sharkIcon">🦈</span>
+    <span id="oceanGap">🌊🌊🌊🌊6️⃣</span>
+    <span id="swimmerIcon">🏊</span>
+  </div>
+
+  <!-- WORD DISPLAY & STATUS -->
+  <div class="word-display" id="wordDisplay">_ _ _ _</div>
+  <div class="status-text" id="statusText">Guesses left: 6</div>
+
+  <!-- ON-SCREEN KEYBOARD -->
+  <div class="keyboard" id="keyboard"></div>
+
+  <!-- PLAY AGAIN BUTTON -->
+  <button class="reset-btn" id="resetBtn">New Game</button>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="mobile-bottom-nav">
+    <div class="nav-item">🦈 Shark Hunt</div>
+    <div class="nav-item">🏊 Survival Mode</div>
+  </div>
+
+  <script>
+    // PREDEFINED WORDS FOR SINGLEPLAYER
+    const sampleWords = ["OCEAN", "SHARK", "CORAL", "DIVER", "ANCHOR", "WEBSLINGS", "DOLPHIN"];
+
+    // GAME STATE VARIABLES
+    let secretWord = "";
+    let guessedLetters = [];
+    let wrongGuesses = 0;
+    const maxWrong = 6;
+    let isSingleplayer = true;
+
+    // DOM ELEMENTS
+    const wordDisplay = document.getElementById("wordDisplay");
+    const statusText = document.getElementById("statusText");
+    const oceanGap = document.getElementById("oceanGap");
+    const keyboard = document.getElementById("keyboard");
+    const singleBtn = document.getElementById("singleBtn");
+    const multiBtn = document.getElementById("multiBtn");
+    const customForm = document.getElementById("customForm");
+    const customInput = document.getElementById("customInput");
+    const resetBtn = document.getElementById("resetBtn");
+
+    // INITIALIZE VIRTUAL KEYBOARD
+    function createKeyboard() {
+      keyboard.innerHTML = "";
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      alphabet.forEach(letter => {
+        const btn = document.createElement("button");
+        btn.textContent = letter;
+        btn.classList.add("key-btn");
+        btn.addEventListener("click", () => handleGuess(letter, btn));
+        keyboard.appendChild(btn);
+      });
+    }
+
+    // START A NEW GAME
+    function startNewGame() {
+      guessedLetters = [];
+      wrongGuesses = 0;
+      
+      if (isSingleplayer) {
+        const randomIndex = Math.floor(Math.random() * sampleWords.length);
+        secretWord = sampleWords[randomIndex];
+      }
+
+      createKeyboard();
+      updateDisplay();
+    }
+
+    // HANDLE GUESS
+    function handleGuess(letter, buttonElement) {
+      buttonElement.disabled = true;
+      guessedLetters.push(letter);
+
+      if (!secretWord.includes(letter)) {
+        wrongGuesses++;
+      }
+
+      updateDisplay();
+    }
+
+    // UPDATE DISPLAY ELEMENTS
+    function updateDisplay() {
+      // 1. Update blanks
+      let displayString = "";
+      let hasWon = true;
+
+      for (let char of secretWord) {
+        if (guessedLetters.includes(char)) {
+          displayString += char + " ";
+        } else {
+          displayString += "_ ";
+          hasWon = false;
+        }
+      }
+      wordDisplay.textContent = displayString.trim();
+
+      // 2. Update ocean gap visual based on wrong guesses
+      const remaining = maxWrong - wrongGuesses;
+      let waves = "🌊".repeat(Math.max(0, remaining));
+      oceanGap.textContent = `${waves}${remaining}️⃣`;
+
+      // 3. Check Win / Loss condition
+      if (hasWon && secretWord !== "") {
+        statusText.textContent = "🎉 You escaped the shark! You win!";
+        disableAllKeys();
+      } else if (wrongGuesses >= maxWrong) {
+        statusText.textContent = `CHOMP! 🦈 Game Over! The word was: ${secretWord}`;
+        wordDisplay.textContent = secretWord.split("").join(" ");
+        disableAllKeys();
+      } else {
+        statusText.textContent = `Guesses left: ${remaining}`;
+      }
+    }
+
+    function disableAllKeys() {
+      const keys = document.querySelectorAll(".key-btn");
+      keys.forEach(key => key.disabled = true);
+    }
+
+    // MODE TOGGLING
+    singleBtn.addEventListener("click", () => {
+      isSingleplayer = true;
+      singleBtn.classList.add("active");
+      multiBtn.classList.remove("active");
+      customForm.classList.remove("active");
+      startNewGame();
+    });
+
+    multiBtn.addEventListener("click", () => {
+      isSingleplayer = false;
+      multiBtn.classList.add("active");
+      singleBtn.classList.remove("active");
+      customForm.classList.add("active");
+      secretWord = "";
+      wordDisplay.textContent = "ENTER WORD BELOW";
+      statusText.textContent = "Waiting for custom word...";
+      disableAllKeys();
+    });
+
+    // SUBMIT CUSTOM WORD FOR MULTIPLAYER
+    customForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = customInput.value.trim().toUpperCase();
+      if (val && /^[A-Z]+$/.test(val)) {
+        secretWord = val;
+        customInput.value = "";
+        guessedLetters = [];
+        wrongGuesses = 0;
+        createKeyboard();
+        updateDisplay();
+      }
+    });
+
+    resetBtn.addEventListener("click", startNewGame);
+
+    // INITIAL LOAD
+    startNewGame();
+  </script>
+</body>
+</html>
