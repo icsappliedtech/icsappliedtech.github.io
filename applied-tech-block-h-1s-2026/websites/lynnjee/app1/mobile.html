@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- MOBILE-FIRST VIEWPORT: Essential for mobile responsiveness -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Project Kanban Board</title>
+  <style>
+    /* RESET & BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5; /* Light grey background */
+      color: #333;
+      /* Padding at bottom ensures content isn't blocked by fixed nav */
+      padding-bottom: 75px; 
+    }
+
+    /* CONTAINER: Centers content in a single vertical column */
+    .app-container {
+      max-width: 480px; /* Constrains width on larger screens for mobile feel */
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* APP TITLE */
+    h1 {
+      color: #333;
+      font-size: 22px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* INPUT FORM SECTION */
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: white;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    input[type="text"] {
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      width: 100%;
+      min-height: 48px; /* Touch target minimum height */
+    }
+
+    /* TOUCH-FRIENDLY ADD BUTTON */
+    button.add-btn {
+      width: 100%;
+      min-height: 48px; /* Touch target minimum height */
+      font-size: 16px;
+      font-weight: bold;
+      background-color: #007bff; /* Vibrant Blue */
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button.add-btn:active {
+      background-color: #0056b3;
+    }
+
+    /* KANBAN BOARD CONTAINER */
+    .board {
+      width: 100%;
+    }
+
+    /* COLUMN STYLING: Hidden by default; active column displayed via JS tab switcher */
+    .column {
+      display: none; 
+      background-color: #e2e8f0;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      flex-direction: column;
+      min-height: 300px;
+    }
+
+    /* Shows active column */
+    .column.active {
+      display: flex;
+    }
+
+    .column h2 {
+      font-size: 18px;
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #4a5568;
+      border-bottom: 2px solid #cbd5e0;
+      padding-bottom: 10px;
+      text-align: center;
+    }
+
+    .task-list {
+      min-height: 200px;
+      flex-grow: 1;
+    }
+
+    /* INDIVIDUAL TASK CARD STYLING */
+    .task-card {
+      background-color: white;
+      padding: 14px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+    }
+
+    /* CARD ACTION BUTTONS */
+    .task-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .task-actions button {
+      background: #f8f9fa;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      cursor: pointer;
+      min-width: 40px;
+      min-height: 40px; /* Touch target minimum size */
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .task-actions button.delete-btn {
+      color: red;
+      border-color: #f5c6cb;
+      background-color: #f8d7da;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .nav-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: bold;
+      color: #666;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-button.active {
+      color: #007bff;
+      border-top: 3px solid #007bff;
+      background-color: #f0f7ff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-container">
+    <!-- HEADER AREA -->
+    <h1>Group Project Kanban Board</h1>
+
+    <!-- TASK INPUT FORM -->
+    <div class="input-container">
+      <input type="text" id="taskInput" placeholder="Enter a new task...">
+      <button class="add-btn" onclick="addNewTask()">Add Task</button>
+    </div>
+
+    <!-- THE BOARD CONTAINING THREE COLUMNS -->
+    <div class="board">
+      <!-- COLUMN 1: TO DO (Visible by default) -->
+      <div class="column active" id="column-todo">
+        <h2>To Do</h2>
+        <div class="task-list" id="todo"></div>
+      </div>
+
+      <!-- COLUMN 2: DOING -->
+      <div class="column" id="column-doing">
+        <h2>Doing</h2>
+        <div class="task-list" id="doing"></div>
+      </div>
+
+      <!-- COLUMN 3: DONE -->
+      <div class="column" id="column-done">
+        <h2>Done</h2>
+        <div class="task-list" id="done"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-button active" onclick="switchColumn('column-todo', this)">To Do</button>
+    <button class="nav-button" onclick="switchColumn('column-doing', this)">Doing</button>
+    <button class="nav-button" onclick="switchColumn('column-done', this)">Done</button>
+  </nav>
+
+  <script>
+    // VARIABLE: Holds all task data. Loaded from localStorage or defaulted to an empty array.
+    let tasks = JSON.parse(localStorage.getItem('kanbanTasks')) || [];
+
+    // FUNCTION: Renders/draws all tasks on the screen according to their column status
+    function renderBoard() {
+      // Clear out current task elements inside columns
+      document.getElementById('todo').innerHTML = '';
+      document.getElementById('doing').innerHTML = '';
+      document.getElementById('done').innerHTML = '';
+
+      // Loop through each task in our array
+      tasks.forEach((task, index) => {
+        // Create a new div element for the task card
+        const card = document.createElement('div');
+        card.className = 'task-card';
+
+        // Set card internal HTML including task text and move/delete buttons
+        card.innerHTML = `
+          <span>${task.text}</span>
+          <div class="task-actions">
+            ${task.status !== 'todo' ? `<button onclick="moveTask(${index}, 'prev')">←</button>` : ''}
+            ${task.status !== 'done' ? `<button onclick="moveTask(${index}, 'next')">→</button>` : ''}
+            <button class="delete-btn" onclick="deleteTask(${index})">✕</button>
+          </div>
+        `;
+
+        // Append the card into the corresponding column container
+        document.getElementById(task.status).appendChild(card);
+      });
+
+      // Save updated tasks list to local storage
+      localStorage.setItem('kanbanTasks', JSON.stringify(tasks));
+    }
+
+    // FUNCTION: Adds a new task from the input box
+    function addNewTask() {
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+
+      if (text !== "") {
+        // Add new task object to array
+        tasks.push({ text: text, status: 'todo' });
+        input.value = ''; // Clear input box
+        renderBoard();    // Redraw screen
+      }
+    }
+
+    // FUNCTION: Moves a task forward or backward between statuses
+    function moveTask(index, direction) {
+      const statuses = ['todo', 'doing', 'done'];
+      let currentIdx = statuses.indexOf(tasks[index].status);
+
+      if (direction === 'next' && currentIdx < 2) {
+        tasks[index].status = statuses[currentIdx + 1];
+      } else if (direction === 'prev' && currentIdx > 0) {
+        tasks[index].status = statuses[currentIdx - 1];
+      }
+
+      renderBoard(); // Redraw screen
+    }
+
+    // FUNCTION: Deletes a task from the list
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderBoard(); // Redraw screen
+    }
+
+    // MOBILE NAVIGATION FUNCTION: Switches which column is displayed on screen
+    function switchColumn(columnId, buttonElement) {
+      // Hide all columns
+      const columns = document.querySelectorAll('.column');
+      columns.forEach(col => col.classList.remove('active'));
+
+      // Remove active tab highlight
+      const navButtons = document.querySelectorAll('.nav-button');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      // Activate selected column and tab button
+      document.getElementById(columnId).classList.add('active');
+      buttonElement.classList.add('active');
+    }
+
+    // INITIAL RENDER: Display existing tasks on load
+    renderBoard();
+  </script>
+</body>
+</html>ss

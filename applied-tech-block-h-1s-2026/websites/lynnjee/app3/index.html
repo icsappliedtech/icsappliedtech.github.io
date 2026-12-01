@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dreamy Smart Study Planner</title>
+  <style>
+    /* BASIC SETUP & PINK MARSHMALLOW BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* Very light marshmallow pink gradient background */
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #fdf0f5 100%);
+      background-attachment: fixed;
+      margin: 0;
+      padding: 30px 20px;
+      color: #6b4e5b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* MAIN CONTAINER FOR ALL APP SECTIONS */
+    .app-container {
+      width: 100%;
+      max-width: 750px;
+    }
+
+    /* HEADER STYLING WITH DREAMY GLOW */
+    h1 {
+      text-align: center;
+      font-weight: 300;
+      font-size: 2.2rem;
+      color: #8a5a6d;
+      margin-bottom: 25px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    }
+
+    /* GLASSMORPHISM CARD STYLING (FROSTED GLASS EFFECT) */
+    .glass-card {
+      /* Semi-transparent white background */
+      background: rgba(255, 255, 255, 0.45);
+      /* Blur effect behind the card creating glassy frost */
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      /* Soft white translucent border */
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 25px;
+      /* Soft, floating dreamy shadow */
+      box-shadow: 0 8px 32px 0 rgba(230, 180, 200, 0.25);
+    }
+
+    .glass-card h2 {
+      margin-top: 0;
+      color: #7a485c;
+      font-size: 1.3rem;
+      font-weight: 400;
+      border-bottom: 1px dashed rgba(138, 90, 109, 0.2);
+      padding-bottom: 10px;
+    }
+
+    /* INPUT FIELDS & LABELS */
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #7a485c;
+    }
+
+    input[type="text"], input[type="date"], input[type="number"], textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      /* Glassy translucent input boxes */
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      color: #5a3846;
+      font-family: inherit;
+      box-sizing: border-box;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, textarea:focus {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 8px rgba(255, 182, 193, 0.6);
+    }
+
+    /* GLASSY DREAMY BUTTONS */
+    button {
+      display: inline-block;
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      background: linear-gradient(135deg, #ffb6c1 0%, #ffa07a 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 182, 193, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 182, 193, 0.6);
+    }
+
+    /* SCHEDULED TASKS CONTAINER */
+    .schedule-item {
+      background: rgba(255, 255, 255, 0.5);
+      border-left: 4px solid #ffb6c1;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* INTERACTIVE QUIZ OPTION CARDS */
+    .quiz-option {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 10px 15px;
+      margin: 6px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .quiz-option:hover {
+      background: rgba(255, 240, 245, 0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN WRAPPER CONTAINER -->
+  <div class="app-container">
+
+    <!-- HEADER TITLE -->
+    <h1>☁️ Smart Study Planner ☁️</h1>
+
+    <!-- CARD 1: AUTOMATED EXAM PLANNER -->
+    <div class="glass-card">
+      <h2>📅 Automated Exam Planner</h2>
+      <label for="examTitle">Exam Subject or Topic</label>
+      <input type="text" id="examTitle" placeholder="e.g., Algebra Chapter 4">
+
+      <label for="examDate">Exam Date</label>
+      <input type="date" id="examDate">
+
+      <label for="dailyMinutes">Daily Study Minutes</label>
+      <input type="number" id="dailyMinutes" value="30">
+
+      <button onclick="generatePlan()">Generate Study Plan ✨</button>
+
+      <!-- OUTPUT CONTAINER FOR GENERATED SCHEDULE -->
+      <div id="scheduleOutput"></div>
+    </div>
+
+    <!-- CARD 2: STUDY GUIDE FORMATTER -->
+    <div class="glass-card">
+      <h2>📝 Notes to Study Guide Converter</h2>
+      <label for="rawNotes">Paste Class Notes</label>
+      <textarea id="rawNotes" rows="4" placeholder="Paste your raw notes or textbook text here..."></textarea>
+      
+      <button onclick="createStudyGuide()">Format Study Guide 🌸</button>
+
+      <div id="guideOutput" style="display: none; margin-top: 15px; padding: 12px; background: rgba(255, 255, 255, 0.7); border-radius: 12px; white-space: pre-wrap;"></div>
+    </div>
+
+    <!-- CARD 3: PRACTICE QUIZ GENERATOR -->
+    <div class="glass-card">
+      <h2>🧠 Practice Quiz & Flashcard Builder</h2>
+      <label for="quizInput">Enter Terms and Definitions (Format: <code>Term : Definition</code>)</label>
+      <textarea id="quizInput" rows="3" placeholder="Variable : A symbol that holds a number&#10;Equation : A mathematical statement showing equality"></textarea>
+
+      <button onclick="buildQuiz()">Create Practice Quiz 🎯</button>
+
+      <!-- OUTPUT CONTAINER FOR PRACTICE QUIZ -->
+      <div id="quizArea" style="margin-top: 15px;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // VARIABLE: Store study planner data in memory
+    let savedData = JSON.parse(localStorage.getItem('marshmallowStudyData')) || {
+      plan: [],
+      notes: '',
+      quizText: ''
+    };
+
+    // EVENT: Automatically restore saved data when the web page finishes loading
+    window.onload = function() {
+      if (savedData.notes) {
+        document.getElementById('rawNotes').value = savedData.notes;
+        createStudyGuide();
+      }
+      if (savedData.quizText) {
+        document.getElementById('quizInput').value = savedData.quizText;
+        buildQuiz();
+      }
+      if (savedData.plan.length > 0) {
+        displaySchedule(savedData.plan);
+      }
+    };
+
+    // FUNCTION: Calculates days remaining and generates a step-by-step daily study task list
+    function generatePlan() {
+      const title = document.getElementById('examTitle').value;
+      const dateVal = document.getElementById('examDate').value;
+      const minutes = document.getElementById('dailyMinutes').value;
+
+      if (!title || !dateVal) {
+        alert('Please fill out both the exam title and date!');
+        return;
+      }
+
+      const today = new Date();
+      const examDate = new Date(dateVal);
+      
+      // Calculate difference in days between today and the test date
+      const timeDiff = examDate - today;
+      const daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+
+      if (daysLeft <= 0) {
+        alert('Please pick a date in the future!');
+        return;
+      }
+
+      let plan = [];
+      for (let i = 1; i <= daysLeft; i++) {
+        let taskDate = new Date();
+        taskDate.setDate(today.getDate() + i);
+
+        let taskDescription = `Study ${title} for ${minutes} mins (Focus area: Section ${i} topics)`;
+        if (i === daysLeft) {
+          taskDescription = `🎯 FINAL REVIEW FOR ${title.toUpperCase()}! Relax and sleep early tonight!`;
+        }
+
+        plan.push({
+          date: taskDate.toDateString(),
+          task: taskDescription
+        });
+      }
+
+      savedData.plan = plan;
+      saveToStorage();
+      displaySchedule(plan);
+    }
+
+    // FUNCTION: Renders the schedule array into HTML divs
+    function displaySchedule(plan) {
+      const output = document.getElementById('scheduleOutput');
+      output.innerHTML = '<h3 style="color:#7a485c; margin-top: 15px;">Your Personalized Daily Plan:</h3>';
+
+      plan.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'schedule-item';
+        div.innerHTML = `<strong>${item.date}:</strong> ${item.task}`;
+        output.appendChild(div);
+      });
+    }
+
+    // FUNCTION: Formats notes into a structured study guide
+    function createStudyGuide() {
+      const notes = document.getElementById('rawNotes').value;
+      if (!notes) return;
+
+      savedData.notes = notes;
+      saveToStorage();
+
+      const output = document.getElementById('guideOutput');
+      output.style.display = 'block';
+      output.innerHTML = `<strong>📖 FORMATTED STUDY GUIDE:</strong>\n\n` + notes;
+    }
+
+    // FUNCTION: Parses terms and builds interactive multiple-choice quiz questions
+    function buildQuiz() {
+      const text = document.getElementById('quizInput').value;
+      if (!text) return;
+
+      savedData.quizText = text;
+      saveToStorage();
+
+      const lines = text.split('\n');
+      const quizArea = document.getElementById('quizArea');
+      quizArea.innerHTML = '';
+
+      lines.forEach((line, index) => {
+        const parts = line.split(':');
+        if (parts.length === 2) {
+          const term = parts[0].trim();
+          const definition = parts[1].trim();
+
+          const qDiv = document.createElement('div');
+          qDiv.style.marginBottom = '15px';
+          qDiv.innerHTML = `
+            <p style="margin: 5px 0; font-weight: 600;">Question ${index + 1}: What is "${term}"?</p>
+            <div class="quiz-option" onclick="checkAnswer(this, true)">A) ${definition}</div>
+            <div class="quiz-option" onclick="checkAnswer(this, false)">B) An unrelated concept</div>
+          `;
+          quizArea.appendChild(qDiv);
+        }
+      });
+    }
+
+    // FUNCTION: Checks whether the clicked quiz option is correct
+    function checkAnswer(element, isCorrect) {
+      if (isCorrect) {
+        element.style.background = '#d4edda';
+        element.style.borderColor = '#c3e6cb';
+        element.style.color = '#155724';
+        alert('Correct! Great job! 🎉');
+      } else {
+        element.style.background = '#f8d7da';
+        element.style.borderColor = '#f5c6cb';
+        element.style.color = '#721c24';
+        alert('Not quite! Try again. 💭');
+      }
+    }
+
+    // FUNCTION: Saves the entire app state to browser LocalStorage
+    function saveToStorage() {
+      localStorage.setItem('marshmallowStudyData', JSON.stringify(savedData));
+    }
+  </script>
+</body>
+</html>
