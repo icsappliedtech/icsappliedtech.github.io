@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily To-Do List</title>
+  
+  <!-- APP STYLES (CSS) -->
+  <style>
+    /* BASIC SETUP & MOBILE BACKGROUND */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* Soft pink background */
+      background-color: #fce4ec;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      /* Extra bottom padding prevents fixed navigation bar from blocking content */
+      padding: 20px 15px 80px 15px;
+    }
+
+    /* MAIN CONTAINER CARD (MOBILE-FIRST VERTICAL STACK) */
+    .todo-app {
+      background-color: #ffffff;
+      padding: 25px 20px;
+      border-radius: 20px;
+      /* Pink tint for subtle shadow */
+      box-shadow: 0 8px 20px rgba(233, 30, 99, 0.15);
+      width: 100%;
+      max-width: 420px;
+      border: 2px solid #f8bbd0;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      /* Deep hot pink title */
+      color: #c2185b;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    /* INPUT AREA LAYOUT (VERTICAL STACK FOR TOUCH TARGETS) */
+    .input-container {
+      display: flex;
+      flex-direction: column; /* Stack input and button on mobile screens */
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* TEXT INPUT FIELD */
+    #task-input {
+      width: 100%;
+      padding: 14px; /* Larger target for comfortable mobile typing */
+      border: 2px solid #f8bbd0;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    #task-input:focus {
+      border-color: #e91e63;
+    }
+
+    /* ADD BUTTON STYLING */
+    #add-btn {
+      width: 100%;
+      padding: 14px; /* Larger tap area for mobile users */
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    #add-btn:active {
+      transform: scale(0.98); /* Tactile press animation for touchscreens */
+      background-color: #c2185b;
+    }
+
+    /* TASK LIST CONTAINER */
+    #task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      min-height: 200px;
+    }
+
+    /* INDIVIDUAL TASK ITEM */
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background-color: #fff0f5;
+      border-bottom: 1px solid #f8bbd0;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .task-item span {
+      font-size: 16px;
+      word-break: break-word;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    /* COMPLETED TASK STYLING */
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: #b0bec5;
+    }
+
+    /* DELETE BUTTON STYLING */
+    .delete-btn {
+      background-color: #ff4081;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px; /* Enlarged touch target for easy deletion */
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .delete-btn:active {
+      background-color: #d81b60;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      display: flex;
+      border-top: 2px solid #f8bbd0;
+      box-shadow: 0 -4px 12px rgba(233, 30, 99, 0.1);
+      z-index: 1000;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: bold;
+      color: #b0bec5;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    /* ACTIVE TAB STYLING */
+    .nav-btn.active {
+      color: #e91e63;
+      border-top: 3px solid #e91e63;
+      background-color: #fff0f5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Main mobile card structure -->
+  <div class="todo-app">
+    <h1>My To-Do List ✨</h1>
+    
+    <!-- INPUT SECTION: Task creation form -->
+    <div class="input-container">
+      <input type="text" id="task-input" placeholder="Add a new task...">
+      <button id="add-btn">Add Task</button>
+    </div>
+
+    <!-- TASK LIST: Populated dynamically with JS -->
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="filter-all" onclick="setFilter('all', this)">All</button>
+    <button class="nav-btn" id="filter-active" onclick="setFilter('active', this)">Active</button>
+    <button class="nav-btn" id="filter-completed" onclick="setFilter('completed', this)">Completed</button>
+  </nav>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // SELECTING HTML ELEMENTS
+    const taskInput = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+    const taskList = document.getElementById('task-list');
+
+    // VARIABLE: Array to store all task objects
+    let tasks = [];
+    // VARIABLE: Current filter state ('all', 'active', or 'completed')
+    let currentFilter = 'all';
+
+    // FUNCTION: Load tasks from localStorage when the app starts
+    function loadTasks() {
+      const savedTasks = localStorage.getItem('myTasks');
+      if (savedTasks) {
+        tasks = JSON.parse(savedTasks);
+      }
+      renderTasks();
+    }
+
+    // FUNCTION: Save current tasks to browser storage
+    function saveTasks() {
+      localStorage.setItem('myTasks', JSON.stringify(tasks));
+    }
+
+    // FUNCTION: Set tab filter and update navigation bar state
+    function setFilter(filter, btnElement) {
+      currentFilter = filter;
+
+      // Update active nav button state
+      const navBtns = document.querySelectorAll('.nav-btn');
+      navBtns.forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+
+      renderTasks();
+    }
+
+    // FUNCTION: Display filtered tasks on the screen
+    function renderTasks() {
+      taskList.innerHTML = ''; // Clear previous list
+
+      tasks.forEach((task, index) => {
+        // Filter logic based on active navigation tab
+        if (currentFilter === 'active' && task.completed) return;
+        if (currentFilter === 'completed' && !task.completed) return;
+
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = task.text;
+        textSpan.addEventListener('click', () => toggleTask(index));
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = '✕';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.addEventListener('click', () => deleteTask(index));
+
+        li.appendChild(textSpan);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Add a new task
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text !== '') {
+        tasks.push({ text: text, completed: false });
+        taskInput.value = '';
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    // FUNCTION: Toggle task completion status
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    // FUNCTION: Delete a task
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    // EVENT LISTENERS
+    addBtn.addEventListener('click', addTask);
+    
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    // INITIALIZATION: Run load logic on page startup
+    loadTasks();
+  </script>
+</body>
+</html>

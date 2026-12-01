@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet Companion</title>
+  
+  <!-- CSS STYLES: Controls the pet display, progress bars, and layout -->
+  <style>
+    /* CENTERS THE ENTIRE CONTAINER ON THE PAGE */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER BOX */
+    .pet-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      font-size: 24px;
+    }
+
+    /* THE PET DISPLAY AREA */
+    .pet-avatar {
+      font-size: 80px;
+      margin: 15px 0;
+      transition: transform 0.2s ease;
+    }
+
+    /* ANIMATION EFFECT WHEN DRAGGED/CLICKED */
+    .pet-avatar:hover {
+      transform: scale(1.1);
+    }
+
+    /* STATS DISPLAY SECTION */
+    .stat-container {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    /* PROGRESS BAR TRACK BACKGROUND */
+    .progress-bar-bg {
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      height: 16px;
+      overflow: hidden;
+    }
+
+    /* FILL AREA FOR HUNGER & HAPPINESS BARS */
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* BAR COLORS */
+    #hunger-fill {
+      background-color: #ff7675;
+    }
+
+    #happiness-fill {
+      background-color: #74b9ff;
+    }
+
+    /* ACTION BUTTONS LAYOUT */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ACTION BUTTON STYLING */
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-feed {
+      background-color: #e67e22;
+    }
+
+    .btn-play {
+      background-color: #0984e3;
+    }
+
+    .btn:disabled {
+      background-color: #b2bec3;
+      cursor: not-allowed;
+    }
+
+    /* STATUS MESSAGE BOARD */
+    .status-text {
+      margin-top: 15px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #636e72;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN CONTAINER AREA -->
+  <div class="pet-card">
+    <h1>My Virtual Pet</h1>
+
+    <!-- DISPLAY AREA: Emoji representation of the pet -->
+    <div id="petAvatar" class="pet-avatar">🐶</div>
+
+    <!-- STAT 1: HUNGER -->
+    <div class="stat-container">
+      <div class="stat-label">
+        <span>🍖 Fullness</span>
+        <span id="hungerText">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="hunger-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- STAT 2: HAPPINESS -->
+    <div class="stat-container">
+      <div class="stat-label">
+        <span>🎾 Happiness</span>
+        <span id="happinessText">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="happiness-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS: Controls to feed or play -->
+    <div class="button-group">
+      <button id="feedBtn" class="btn btn-feed">🍖 Feed</button>
+      <button id="playBtn" class="btn btn-play">🎾 Play</button>
+    </div>
+
+    <!-- DISPLAY AREA: Shows current pet state -->
+    <div id="statusMessage" class="status-text">Your pet is happy and full!</div>
+  </div>
+
+  <!-- JAVASCRIPT: Manages pet stats, decay timers, and button events -->
+  <script>
+    // --- STATE VARIABLES ---
+    // Track stats from 0 to 100
+    let hunger = 100;
+    let happiness = 100;
+
+    // --- DOM ELEMENTS ---
+    const petAvatar = document.getElementById('petAvatar');
+    const hungerFill = document.getElementById('hunger-fill');
+    const happinessFill = document.getElementById('happiness-fill');
+    const hungerText = document.getElementById('hungerText');
+    const happinessText = document.getElementById('happinessText');
+    const statusMessage = document.getElementById('statusMessage');
+    const feedBtn = document.getElementById('feedBtn');
+    const playBtn = document.getElementById('playBtn');
+
+    // --- INITIALIZATION ---
+    // Load pet stats from local storage if previously saved
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedHunger = localStorage.getItem('petHunger');
+      const savedHappiness = localStorage.getItem('petHappiness');
+
+      if (savedHunger !== null) hunger = parseInt(savedHunger);
+      if (savedHappiness !== null) happiness = parseInt(savedHappiness);
+
+      updateUI();
+      // Start real-time stat decay timer
+      setInterval(decayStats, 3000); // Decrements stats every 3 seconds
+    });
+
+    // --- HELPER FUNCTION: SAVE TO LOCAL STORAGE ---
+    function saveStats() {
+      localStorage.setItem('petHunger', hunger);
+      localStorage.setItem('petHappiness', happiness);
+    }
+
+    // --- FUNCTION: DECAY STATS OVER TIME ---
+    function decayStats() {
+      if (hunger > 0) hunger -= 3;
+      if (happiness > 0) happiness -= 2;
+
+      // Prevent stats from going below 0
+      if (hunger < 0) hunger = 0;
+      if (happiness < 0) happiness = 0;
+
+      saveStats();
+      updateUI();
+    }
+
+    // --- FUNCTION: FEED PET ---
+    function feedPet() {
+      if (hunger >= 100) return;
+      
+      hunger += 15;
+      if (hunger > 100) hunger = 100;
+
+      saveStats();
+      updateUI();
+      statusMessage.textContent = "Yum! That was delicious! 🍖";
+    }
+
+    // --- FUNCTION: PLAY WITH PET ---
+    function playPet() {
+      if (happiness >= 100) return;
+
+      happiness += 15;
+      if (happiness > 100) happiness = 100;
+
+      // Playing reduces fullness slightly
+      hunger -= 5;
+      if (hunger < 0) hunger = 0;
+
+      saveStats();
+      updateUI();
+      statusMessage.textContent = "Wheee! Playing is so much fun! 🎾";
+    }
+
+    // --- FUNCTION: UPDATE DISPLAY AND EMOJIS ---
+    function updateUI() {
+      // Update width of visual bars
+      hungerFill.style.width = hunger + '%';
+      happinessFill.style.width = happiness + '%';
+
+      // Update percent text
+      hungerText.textContent = hunger + '%';
+      happinessText.textContent = happiness + '%';
+
+      // Determine pet mood emoji and status based on stats
+      if (hunger === 0 || happiness === 0) {
+        petAvatar.textContent = '😴';
+        statusMessage.textContent = 'Your pet is completely exhausted and hungry...';
+        feedBtn.disabled = false;
+        playBtn.disabled = true; // Disable play when pet has no energy
+      } else if (hunger < 30 || happiness < 30) {
+        petAvatar.textContent = '😢';
+        statusMessage.textContent = 'Your pet needs some love and attention!';
+        feedBtn.disabled = false;
+        playBtn.disabled = false;
+      } else {
+        petAvatar.textContent = '🐶';
+        feedBtn.disabled = false;
+        playBtn.disabled = false;
+      }
+    }
+
+    // --- EVENT LISTENERS ---
+    feedBtn.addEventListener('click', feedPet);
+    playBtn.addEventListener('click', playPet);
+  </script>
+</body>
+</html>

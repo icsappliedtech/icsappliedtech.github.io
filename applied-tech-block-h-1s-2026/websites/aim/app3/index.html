@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily To-Do List</title>
+  
+  <!-- APP STYLES (CSS) -->
+  <style>
+    /* BASIC SETUP & BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .todo-app {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      text-align: center;
+    }
+
+    /* INPUT AREA LAYOUT */
+    .input-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* TEXT INPUT FIELD */
+    #task-input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    #task-input:focus {
+      border-color: #4A90E2; /* Changes border to blue when typing */
+    }
+
+    /* ADD BUTTON STYLING */
+    #add-btn {
+      padding: 10px 15px;
+      background-color: #4A90E2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #add-btn:hover {
+      background-color: #357ABD; /* Darker blue on hover */
+    }
+
+    /* TASK LIST CONTAINER */
+    #task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* INDIVIDUAL TASK ITEM */
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      background-color: #f9f9f9;
+      border-bottom: 1px solid #eee;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    /* COMPLETED TASK STYLING */
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: #888888;
+    }
+
+    /* DELETE BUTTON STYLING */
+    .delete-btn {
+      background-color: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background-color: #cc0000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Where the app elements live -->
+  <div class="todo-app">
+    <h1>My To-Do List</h1>
+    
+    <!-- INPUT SECTION: Form for adding tasks -->
+    <div class="input-container">
+      <input type="text" id="task-input" placeholder="Add a new task...">
+      <button id="add-btn">Add</button>
+    </div>
+
+    <!-- TASK LIST: Unordered list filled dynamically by JavaScript -->
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // SELECTING HTML ELEMENTS: Storing references to UI parts
+    const taskInput = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+    const taskList = document.getElementById('task-list');
+
+    // VARIABLE: Array to store all tasks in memory
+    let tasks = [];
+
+    // FUNCTION: Load tasks from localStorage when the app starts
+    function loadTasks() {
+      const savedTasks = localStorage.getItem('myTasks');
+      if (savedTasks) {
+        tasks = JSON.parse(savedTasks); // Convert stored string back into array
+      }
+      renderTasks();
+    }
+
+    // FUNCTION: Save tasks array to localStorage
+    function saveTasks() {
+      localStorage.setItem('myTasks', JSON.stringify(tasks)); // Convert array to string
+    }
+
+    // FUNCTION: Redraw the task list in HTML based on the tasks array
+    function renderTasks() {
+      taskList.innerHTML = ''; // Clear current list content
+
+      tasks.forEach((task, index) => {
+        // Create <li> element for each task
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+
+        // Create text span
+        const textSpan = document.createElement('span');
+        textSpan.textContent = task.text;
+        // Click text to toggle completion
+        textSpan.addEventListener('click', () => toggleTask(index));
+
+        // Create delete button
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'X';
+        deleteBtn.className = 'delete-btn';
+        // Click delete button to remove task
+        deleteBtn.addEventListener('click', () => deleteTask(index));
+
+        // Append text and button inside the <li> element
+        li.appendChild(textSpan);
+        li.appendChild(deleteBtn);
+
+        // Append <li> inside the main list container
+        taskList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Add a new task
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text !== '') {
+        tasks.push({ text: text, completed: false }); // Add new task object
+        taskInput.value = ''; // Clear input field
+        saveTasks();
+        renderTasks();
+      }
+    }
+
+    // FUNCTION: Toggle task completed status
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    // FUNCTION: Delete a task
+    function deleteTask(index) {
+      tasks.splice(index, 1); // Remove item from array at given index
+      saveTasks();
+      renderTasks();
+    }
+
+    // EVENT LISTENERS: Listen for user actions
+    addBtn.addEventListener('click', addTask);
+    
+    // Allow pressing "Enter" key inside input field to add task
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        addTask();
+      }
+    });
+
+    // INITIALIZATION: Load saved tasks on initial page load
+    loadTasks();
+  </script>
+</body>
+</html>
