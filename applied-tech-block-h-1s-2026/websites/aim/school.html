@@ -1,0 +1,143 @@
+<!doctype html>
+<html class="no-js" lang="en">
+
+<head>
+  <!-- Sets the character encoding attribute for the HTML document -->
+  <meta charset="utf-8">
+
+  <!-- Page Title -->
+  <title>Aim: Sub Page</title>
+
+  <!-- Page description and keywords -->
+  <meta name="description" content="My First Website">
+  <meta name="keywords" content="international community school, ICS, bangkok, thailand">
+
+  <!-- Website author -->
+  <meta name="author" content="Aim">
+
+  <!-- Sets the initial zoom level in the browser when the page loads -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Open Graph controls how URLS are diplayed when shared on social media -->
+  <meta property="og:title" content="My First Website">
+  <meta property="og:description" content="This is my class project.">
+  <meta property="og:url" content="https://mrjasoncode.com/studentwork">
+  <meta property="og:image" content="https://mrjasoncode.com/icon.png">
+
+  <link rel="apple-touch-icon" href="icon.png">
+  <!-- Place favicon.ico in the root directory -->
+
+  <!-- Linked CSS files used by web pages -->
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Provides a way to suggest a color that browsers should use to customize the display of the page and surrounding UI -->
+  <meta name="theme-color" content="#fafafa">
+</head>
+
+<body class="bg-sub">
+
+  <!-- Navbar-->
+   <div class="nav-container">
+   <div class="navbar">
+    <h6 class="asap-condensed-regular"><a href="index.html"> Aim</a></h6>
+     <nav>
+      <ul>
+        <li><a href="about.html">About</a></li>
+        <li><a href="school.html">School</a></li>
+        <li><a href="faq.html">FAQs</a></li>
+        <li><a href="resources.html">Resources</a></li> 
+        <li><a href="games.html">Games</a></li>  
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+     </nav>
+  </div>
+   </div>
+
+  <!-- Content -->
+<div class="subpage-container">
+ <h1>School!</h1>
+ <h5>Here's a little bit about my school!</h5>
+ <div class="subpage-content"></div>
+ <p>I am currently learning at <a href="https.//ics/ac/th" target="_blank"></a> International Community School Bangkok. I'm currently in 9th Grade.
+ <img src="img/school.jpg" alt="Aim's photo">
+ <br/>
+ <br/>
+ <hr>
+ <h5> Here are the classes I attend.</h5>
+ <br/>
+
+ <div class="grid-container">
+    <div class="grid-cards">
+      <a href="#" target="_blank"><div class="grid-card">Thai Writing</div></a>
+      <a href="#" target="_blank"><div class="grid-card">English Composition</div></a>
+      <a href="#" target="_blank"><div class="grid-card">Team Sports</div></a>
+      <a href="#" target="_blank"><div class="grid-card">Biology</div></a>
+      <a href="#" target="_blank"><div class="grid-card">Geometry</div></a>
+       <a href="https://classroom.google.com/c/ODU1NzA5NjQ5Mjk1" target="_blank"><div class="grid-card">World Geography</div></a>
+      <a href="#" target="_blank"><div class="grid-card">Algebra 2</div></a>
+      <a href="https://classroom.google.com/c/ODcwNTUzMDUwODQ4" target="_blank"><div class="grid-card">Applied Tech</div></a>
+</div>
+ </div>
+
+ <br/>
+ <hr>
+
+ <a href="index.html" class="action_btn">BACK HOME!</a>
+
+ <br/>
+<br/>
+
+</div>
+
+<div class="footer-container">
+<div class="footer-content">
+  ©2026 All Rights Reserved
+</div>
+ </div>
+  <!-- Template JS FIle DO NOT TOUCH-->
+  <script src="js/vendor/modernizr-3.11.2.min.js"></script>
+  <script src="js/plugins.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+
+</html>
+</head>
+<script>
+    // Create the bee emoji element once
+    const bee = document.createElement("div");
+    bee.textContent = "🦢";
+    bee.classList.add("bee-cursor");
+    document.body.appendChild(bee);
+
+    let lastX = 0;
+
+    document.addEventListener("mousemove", function (e) {
+      // Move the bee to the cursor
+      bee.style.left = e.clientX + "px";
+      bee.style.top = e.clientY + "px";
+
+      // Flip the bee to face the direction it's flying
+      if (e.clientX > lastX) {
+        bee.style.transform = "translate(-50%, -50%) scaleX(-1)";
+      } else if (e.clientX < lastX) {
+        bee.style.transform = "translate(-50%, -50%) scaleX(1)";
+      }
+      lastX = e.clientX;
+
+      // Create a light-pink trail dot behind the bee
+      const dot = document.createElement("div");
+      dot.classList.add("bee-trail");
+      dot.style.left = e.clientX + "px";
+      dot.style.top = e.clientY + "px";
+      document.body.appendChild(dot);
+
+      // Remove the dot after the animation finishes
+      setTimeout(() => {
+        dot.remove();
+      }, 800);
+    });
+  </script>
+</body>
