@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Project Kanban Board</title>
+  <style>
+    /* BASIC SETUP & STRIPED BACKGROUND */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* CREATES LIGHT BLUE AND WHITE STRIPES VIA GRADIENT */
+      background: repeating-linear-gradient(
+        45deg,
+        #e0f2fe,
+        #e0f2fe 30px,
+        #ffffff 30px,
+        #ffffff 60px
+      );
+      color: #333;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #475569;
+    }
+
+    /* FORM TO ADD NEW TASKS */
+    .task-form {
+      max-width: 500px;
+      margin: 0 auto 30px auto;
+      display: flex;
+      gap: 10px;
+      background-color: #ffffff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .task-form input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .task-form button {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .task-form button:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* KANBAN BOARD GRID */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* INDIVIDUAL COLUMNS */
+    .column {
+      background-color: #f1f5f9;
+      border-radius: 10px;
+      padding: 15px;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .column-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* COLOR ACCENTS FOR COLUMN HEADERS */
+    .todo-header { color: #d97706; }
+    .doing-header { color: #2563eb; }
+    .done-header { color: #16a34a; }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-grow: 1;
+    }
+
+    /* TASK CARD STYLING */
+    .task-card {
+      background-color: #ffffff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    .task-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+    }
+
+    .task-actions select {
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header>
+    <h1>Group Project Kanban Board</h1>
+    <p>Organize project tasks and track your team's progress[cite: 1]!</p>
+  </header>
+
+  <!-- FORM: Add new tasks -->
+  <form class="task-form" id="taskForm">
+    <input type="text" id="taskInput" placeholder="Enter a new project task..." required>
+    <button type="submit">Add Task</button>
+  </form>
+
+  <!-- KANBAN BOARD CONTAINER -->
+  <main class="kanban-board">
+    
+    <!-- COLUMN: TO DO -->
+    <div class="column">
+      <div class="column-title todo-header">
+        <span>To Do</span>
+        <span id="todoCount">0</span>
+      </div>
+      <div class="task-list" id="todoList"></div>
+    </div>
+
+    <!-- COLUMN: DOING -->
+    <div class="column">
+      <div class="column-title doing-header">
+        <span>Doing</span>
+        <span id="doingCount">0</span>
+      </div>
+      <div class="task-list" id="doingList"></div>
+    </div>
+
+    <!-- COLUMN: DONE -->
+    <div class="column">
+      <div class="column-title done-header">
+        <span>Done</span>
+        <span id="doneCount">0</span>
+      </div>
+      <div class="task-list" id="doneList"></div>
+    </div>
+
+  </main>
+
+  <script>
+    // VARIABLE: Array to hold all tasks. Tries to load existing array from localStorage first.
+    let tasks = JSON.parse(localStorage.getItem('kanbanTasks')) || [];
+
+    // SELECT HTML ELEMENTS
+    const taskForm = document.getElementById('taskForm');
+    const taskInput = document.getElementById('taskInput');
+    
+    const todoList = document.getElementById('todoList');
+    const doingList = document.getElementById('doingList');
+    const doneList = document.getElementById('doneList');
+
+    const todoCount = document.getElementById('todoCount');
+    const doingCount = document.getElementById('doingCount');
+    const doneCount = document.getElementById('doneCount');
+
+    // EVENT LISTENER: Form submission to add a new task
+    taskForm.addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevents page reload on form submit
+
+      const taskText = taskInput.value.trim();
+      if (taskText === '') return;
+
+      // Create a new task object
+      const newTask = {
+        id: Date.now(), // Unique ID using timestamp
+        title: taskText,
+        status: 'todo'  // Default column status
+      };
+
+      tasks.push(newTask);
+      saveAndRender();
+      taskInput.value = ''; // Clear input field
+    });
+
+    // FUNCTION: Save tasks array to localStorage and redraw board elements
+    function saveAndRender() {
+      localStorage.setItem('kanbanTasks', JSON.stringify(tasks));
+      renderBoard();
+    }
+
+    // FUNCTION: Renders tasks into their respective columns
+    function renderBoard() {
+      // Clear out current items inside all three columns
+      todoList.innerHTML = '';
+      doingList.innerHTML = '';
+      doneList.innerHTML = '';
+
+      // Counters for each status
+      let counts = { todo: 0, doing: 0, done: 0 };
+
+      // Loop through every task object in the tasks array
+      tasks.forEach(function(task) {
+        counts[task.status]++;
+
+        // Create task card element
+        const card = document.createElement('div');
+        card.className = 'task-card';
+
+        // Add inner content to task card (text + dropdown selector + delete button)
+        card.innerHTML = `
+          <div class="task-title">${escapeHTML(task.title)}</div>
+          <div class="task-actions">
+            <select onchange="updateTaskStatus(${task.id}, this.value)">
+              <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>To Do</option>
+              <option value="doing" ${task.status === 'doing' ? 'selected' : ''}>Doing</option>
+              <option value="done" ${task.status === 'done' ? 'selected' : ''}>Done</option>
+            </select>
+            <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+          </div>
+        `;
+
+        // Append the card to its corresponding column list
+        if (task.status === 'todo') todoList.appendChild(card);
+        if (task.status === 'doing') doingList.appendChild(card);
+        if (task.status === 'done') doneList.appendChild(card);
+      });
+
+      // Update counters in column headers
+      todoCount.textContent = counts.todo;
+      doingCount.textContent = counts.doing;
+      doneCount.textContent = counts.done;
+    }
+
+    // FUNCTION: Move a task to a different status column
+    function updateTaskStatus(taskId, newStatus) {
+      tasks = tasks.map(function(task) {
+        if (task.id === taskId) {
+          return { ...task, status: newStatus };
+        }
+        return task;
+      });
+      saveAndRender();
+    }
+
+    // FUNCTION: Delete a task by ID
+    function deleteTask(taskId) {
+      tasks = tasks.filter(function(task) {
+        return task.id !== taskId;
+      });
+      saveAndRender();
+    }
+
+    // UTILITY FUNCTION: Prevents security vulnerabilities by converting raw text
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+
+    // INITIALIZATION: Run once when page loads to display saved tasks
+    renderBoard();
+  </script>
+</body>
+</html>

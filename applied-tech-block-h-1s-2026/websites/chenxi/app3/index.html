@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Pet Dress-Up Studio</title>
+  <style>
+    /* BASIC LAYOUT & FULL SCREEN CENTERING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      /* DEFAULT BACKGROUND COLOR */
+      background-color: #fdf2f8;
+      color: #334155;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background-color 0.3s ease;
+    }
+
+    /* MAIN APP CARD CONTAINER */
+    .app-card {
+      background-color: #ffffff;
+      border-radius: 20px;
+      padding: 25px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    h1 {
+      color: #db2777;
+      margin-bottom: 5px;
+    }
+
+    p {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* PET DISPLAY STAGE WITH LAYERED ACCESSORIES */
+    .stage {
+      position: relative;
+      background-color: #ffffff;
+      border: 3px dashed #cbd5e1;
+      border-radius: 16px;
+      height: 240px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* BASE PET CHARACTER DISPLAY */
+    .pet-avatar {
+      font-size: 6.5rem;
+      position: relative;
+      z-index: 1;
+      user-select: none;
+    }
+
+    /* ACCESSORY LAYER: HATS & HEADWEAR */
+    .layer-hat {
+      position: absolute;
+      top: 15px;
+      z-index: 3;
+      font-size: 3.2rem;
+      pointer-events: none;
+    }
+
+    /* ACCESSORY LAYER: EYEWEAR */
+    .layer-glasses {
+      position: absolute;
+      top: 75px;
+      z-index: 2;
+      font-size: 2.8rem;
+      pointer-events: none;
+    }
+
+    /* ACCESSORY LAYER: HANDHELD ITEMS */
+    .layer-item {
+      position: absolute;
+      bottom: 25px;
+      right: 90px;
+      z-index: 4;
+      font-size: 2.5rem;
+      pointer-events: none;
+    }
+
+    /* CONTROLS SECTION */
+    .controls-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    /* BACKGROUND COLOR PICKER ROW */
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f8fafc;
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .color-picker-row label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .color-picker-row input[type="color"] {
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+    }
+
+    /* SECTION CONTROL HEADERS */
+    .section-title {
+      font-weight: bold;
+      color: #475569;
+      text-align: left;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 5px;
+    }
+
+    /* BUTTON SELECTION GRIDS */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding-bottom: 5px;
+    }
+
+    .opt-btn {
+      flex: 0 0 auto;
+      min-width: 50px;
+      height: 50px;
+      background-color: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .opt-btn:hover {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background-color 0.2s;
+    }
+
+    .reset-btn:hover {
+      background-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP MAIN CONTAINER -->
+  <div class="app-card">
+    <h1>Pet Dress-Up Studio</h1>
+    <p>Design, dress, and customize your pet buddy!</p>
+
+    <!-- PET DISPLAY STAGE -->
+    <div class="stage">
+      <div id="hatDisplay" class="layer-hat"></div>
+      <div id="glassesDisplay" class="layer-glasses"></div>
+      <div id="itemDisplay" class="layer-item"></div>
+      <div id="petDisplay" class="pet-avatar">🐱</div>
+    </div>
+
+    <!-- CONTROLS & SELECTION PANELS -->
+    <div class="controls-container">
+      
+      <!-- BACKGROUND COLOR SELECTION -->
+      <div class="color-picker-row">
+        <label for="bgColorPicker">🎨 Studio Background Color:</label>
+        <input type="color" id="bgColorPicker" value="#fdf2f8">
+      </div>
+
+      <!-- SELECT PET -->
+      <div class="section-title">1. Select Companion</div>
+      <div class="btn-group">
+        <button class="opt-btn" onclick="setPet('🐱')">🐱</button>
+        <button class="opt-btn" onclick="setPet('🐶')">🐶</button>
+        <button class="opt-btn" onclick="setPet('🐰')">🐰</button>
+        <button class="opt-btn" onclick="setPet('🦊')">🦊</button>
+        <button class="opt-btn" onclick="setPet('🐼')">🐼</button>
+        <button class="opt-btn" onclick="setPet('🐸')">🐸</button>
+      </div>
+
+      <!-- SELECT HATS -->
+      <div class="section-title">2. Headwear & Hats</div>
+      <div class="btn-group">
+        <button class="opt-btn" onclick="setAccessory('hat', '')">🚫</button>
+        <button class="opt-btn" onclick="setAccessory('hat', '👑')">👑</button>
+        <button class="opt-btn" onclick="setAccessory('hat', '🎩')">🎩</button>
+        <button class="opt-btn" onclick="setAccessory('hat', '🧢')">🧢</button>
+        <button class="opt-btn" onclick="setAccessory('hat', '🎓')">🎓</button>
+        <button class="opt-btn" onclick="setAccessory('hat', 'Party')">🥳</button>
+      </div>
+
+      <!-- SELECT GLASSES -->
+      <div class="section-title">3. Eyewear</div>
+      <div class="btn-group">
+        <button class="opt-btn" onclick="setAccessory('glasses', '')">🚫</button>
+        <button class="opt-btn" onclick="setAccessory('glasses', '🕶️')">🕶️</button>
+        <button class="opt-btn" onclick="setAccessory('glasses', '👓')">👓</button>
+        <button class="opt-btn" onclick="setAccessory('glasses', '🥽')">🥽</button>
+        <button class="opt-btn" onclick="setAccessory('glasses', '🦹')">🦹</button>
+      </div>
+
+      <!-- SELECT ITEMS -->
+      <div class="section-title">4. Handheld Items</div>
+      <div class="btn-group">
+        <button class="opt-btn" onclick="setAccessory('item', '')">🚫</button>
+        <button class="opt-btn" onclick="setAccessory('item', '🎈')">🎈</button>
+        <button class="opt-btn" onclick="setAccessory('item', '🎸')">🎸</button>
+        <button class="opt-btn" onclick="setAccessory('item', '🍕')">🍕</button>
+        <button class="opt-btn" onclick="setAccessory('item', '🪄')">🪄</button>
+        <button class="opt-btn" onclick="setAccessory('item', '🏆')">🏆</button>
+      </div>
+
+      <!-- CLEAR ALL SELECTIONS -->
+      <button class="reset-btn" onclick="resetOutfit()">Reset All Outfit Items</button>
+
+    </div>
+  </div>
+
+  <script>
+    // INITIAL STATE: LOAD FROM LOCAL STORAGE OR USE DEFAULTS
+    let outfitState = JSON.parse(localStorage.getItem('petStudioSave')) || {
+      bgColor: '#fdf2f8',
+      pet: '🐱',
+      hat: '',
+      glasses: '',
+      item: ''
+    };
+
+    // SELECT HTML DISPLAY ELEMENTS
+    const bodyElement = document.body;
+    const bgColorPicker = document.getElementById('bgColorPicker');
+    const petDisplay = document.getElementById('petDisplay');
+    const hatDisplay = document.getElementById('hatDisplay');
+    const glassesDisplay = document.getElementById('glassesDisplay');
+    const itemDisplay = document.getElementById('itemDisplay');
+
+    // INITIAL RENDER ON PAGE LOAD
+    function init() {
+      renderStudio();
+      
+      // EVENT LISTENER: Update background color live when picking colors
+      bgColorPicker.addEventListener('input', function(event) {
+        outfitState.bgColor = event.target.value;
+        renderStudio();
+        saveStudioState();
+      });
+    }
+
+    // UPDATE DISPLAY VALUES
+    function renderStudio() {
+      bodyElement.style.backgroundColor = outfitState.bgColor;
+      bgColorPicker.value = outfitState.bgColor;
+      
+      petDisplay.textContent = outfitState.pet;
+      hatDisplay.textContent = outfitState.hat === 'Party' ? '🥳' : outfitState.hat;
+      glassesDisplay.textContent = outfitState.glasses;
+      itemDisplay.textContent = outfitState.item;
+    }
+
+    // SET ACTIVE PET
+    function setPet(petEmoji) {
+      outfitState.pet = petEmoji;
+      renderStudio();
+      saveStudioState();
+    }
+
+    // SET SPECIFIC ACCESSORY CATEGORY
+    function setAccessory(type, emoji) {
+      outfitState[type] = emoji;
+      renderStudio();
+      saveStudioState();
+    }
+
+    // RESET ALL OUTFITS TO EMPTY
+    function resetOutfit() {
+      outfitState.hat = '';
+      outfitState.glasses = '';
+      outfitState.item = '';
+      renderStudio();
+      saveStudioState();
+    }
+
+    // SAVE STATE OBJECT TO LOCAL STORAGE
+    function saveStudioState() {
+      localStorage.setItem('petStudioSave', JSON.stringify(outfitState));
+    }
+
+    // INITIALIZE APP
+    init();
+  </script>
+</body>
+</html>

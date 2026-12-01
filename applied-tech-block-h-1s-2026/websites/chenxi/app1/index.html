@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Water Tracker</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN & SETS UP BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER FOR THE APP CONTENT */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 320px;
+    }
+
+    h1 {
+      color: #0077b6;
+      margin-bottom: 5px;
+    }
+
+    p {
+      color: #555555;
+    }
+
+    /* THE DISPLAY AREA: Where stats appear */
+    .stat-box {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #0288d1;
+      margin: 20px 0;
+    }
+
+    /* INTERACTIVE GLASS BUTTON */
+    .glass-btn {
+      background-color: #e0f2fe;
+      border: 3px solid #0288d1;
+      border-radius: 50%;
+      width: 100px;
+      height: 100px;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s;
+    }
+
+    /* BUTTON HOVER AND CLICK ANIMATIONS */
+    .glass-btn:hover {
+      background-color: #bae6fd;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* RESET BUTTON STYLING */
+    .reset-btn {
+      margin-top: 25px;
+      background: none;
+      border: none;
+      color: #888888;
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+
+    .reset-btn:hover {
+      color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP INTERFACE STRUCTURE -->
+  <div class="app-card">
+    <h1>Water Tracker</h1>
+    <p>Target: 64 oz per day</p>
+
+    <!-- Tap icon button -->
+    <button class="glass-btn" id="waterBtn" title="Add 8 oz">🥛</button>
+
+    <!-- Current total display -->
+    <div class="stat-box">
+      <span id="waterCount">0</span> <small style="font-size: 1rem;">oz</small>
+    </div>
+
+    <!-- Clear data button -->
+    <button class="reset-btn" id="resetBtn">Reset Counter</button>
+  </div>
+
+  <script>
+    // VARIABLE: Stores the total water drank, starting at 0 or loaded from browser memory
+    let totalWater = parseInt(localStorage.getItem('savedWater')) || 0;
+
+    // SELECT HTML ELEMENTS
+    const waterBtn = document.getElementById('waterBtn');
+    const waterCountDisplay = document.getElementById('waterCount');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // INITIAL RENDER: Show saved progress immediately on load
+    waterCountDisplay.textContent = totalWater;
+
+    // EVENT LISTENER: Add 8 oz when the glass icon is clicked
+    waterBtn.addEventListener('click', function() {
+      totalWater += 8; // Add 8 ounces
+      updateDisplayAndSave();
+    });
+
+    // EVENT LISTENER: Reset counter to 0
+    resetBtn.addEventListener('click', function() {
+      totalWater = 0;
+      updateDisplayAndSave();
+    });
+
+    // FUNCTION: Updates screen text and saves to localStorage
+    function updateDisplayAndSave() {
+      waterCountDisplay.textContent = totalWater;
+      localStorage.setItem('savedWater', totalWater);
+    }
+  </script>
+</body>
+</html>

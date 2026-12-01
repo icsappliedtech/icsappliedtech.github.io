@@ -1,0 +1,16 @@
+# humanstxt.org/
+# The humans responsible & technology colophon
+
+# TEAM
+
+     Chenxi -- Designer and Developer 
+
+# THANKS
+
+    My mom and dad for having me
+
+# TECHNOLOGY COLOPHON
+
+    CSS3, HTML5
+    Apache Server Configs, jQuery, Modernizr, Normalize.css
+/Users/30chenxi_d/Desktop/Website/chenxi/humans.txt
