@@ -1,0 +1,18 @@
+# humanstxt.org/
+# The humans responsible & technology colophon
+
+# TEAM
+
+    
+Lin - Designer and Developer
+# THANKS
+
+   
+My mom and dad for having me and,
+Mr.Jason for being my teacher, 
+Myself for being a good student.
+
+# TECHNOLOGY COLOPHON
+
+    CSS3, HTML5
+    Apache Server Configs, jQuery, Modernizr, Normalize.css

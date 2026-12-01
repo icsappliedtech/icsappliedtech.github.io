@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cozy Cat Cafe Virtual Pet</title>
+
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CSS RESET & BOX-SIZING FOR PREDICTABLE MOBILE SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MOBILE-FIRST BODY CONTAINER */
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      /* Warm wooden cafe wallpaper background */
+      background: repeating-linear-gradient(
+        90deg,
+        #4a2e1b,
+        #4a2e1b 30px,
+        #3d2516 30px,
+        #3d2516 60px
+      );
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      padding-bottom: 90px; /* Space so content isn't covered by the bottom nav */
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER */
+    .app-container {
+      width: 100%;
+      max-width: 480px; /* Mobile width constraint */
+      min-height: 100vh;
+      background-color: #2c1a11; /* Cozy dark brown wood tone */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.8);
+      position: relative;
+    }
+
+    /* MOBILE HEADER & BANNER */
+    .header {
+      width: 100%;
+      text-align: center;
+      padding: 10px 0 15px 0;
+      border-bottom: 2px dashed #8b5a2b;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      color: #f3d5b5;
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .cafe-decor {
+      font-size: 1.1rem;
+      letter-spacing: 6px;
+      opacity: 0.85;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 4px 12px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    /* PET DISPLAY CONTAINER */
+    .pet-display {
+      width: 100%;
+      font-size: 6rem;
+      text-align: center;
+      padding: 25px 0;
+      background-color: #4a3525;
+      border-radius: 20px;
+      border: 3px dashed #b08968;
+      margin-bottom: 20px;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    /* STATS CONTAINER & PROGRESS BARS */
+    .stats-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-group {
+      width: 100%;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #e6ccb2;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 18px; /* Slightly taller for easy mobile viewing */
+      background-color: #1a0f0a;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* FEEDBACK MESSAGE AREA */
+    .message {
+      width: 100%;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #ddb892;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px;
+      border-radius: 10px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background-color: #1a0f0a;
+      border-top: 3px solid #8b5a2b;
+      padding: 10px 12px 14px 12px;
+      display: flex;
+      gap: 10px;
+      z-index: 1000;
+      box-shadow: 0 -5px 15px rgba(0,0,0,0.5);
+    }
+
+    /* ENLARGED TOUCH-FRIENDLY BUTTONS */
+    .btn {
+      flex: 1;
+      min-height: 54px; /* Large touch target for thumbs */
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.1s ease, filter 0.2s ease;
+      touch-action: manipulation; /* Removes tap delay on mobile */
+    }
+
+    .btn:active {
+      transform: scale(0.94);
+    }
+
+    /* BUTTON ACCENT COLORS */
+    .btn-feed { background-color: #d97706; }
+    .btn-climb { background-color: #2563eb; }
+    .btn-sleep { background-color: #7c3aed; }
+  </style>
+</head>
+<body>
+
+  <!-- SINGLE COLUMN MOBILE LAYOUT CONTAINER -->
+  <div class="app-container">
+
+    <!-- MOBILE HEADER -->
+    <div class="header">
+      <h1>☕ Cozy Cat Cafe</h1>
+      <span class="cafe-decor">☕ 🐾 🥐 🐾</span>
+    </div>
+
+    <!-- PET DISPLAY AREA -->
+    <div class="pet-display" id="petAvatar">🐱</div>
+
+    <!-- STATS SECTION -->
+    <div class="stats-section">
+      <!-- HUNGER STAT -->
+      <div class="stat-group">
+        <div class="stat-label">
+          <span>Hunger</span>
+          <span id="hungerVal">100%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="hungerBar" style="width: 100%; background-color: #22c55e;"></div>
+        </div>
+      </div>
+
+      <!-- HAPPINESS STAT -->
+      <div class="stat-group">
+        <div class="stat-label">
+          <span>Happiness</span>
+          <span id="happyVal">100%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="happyBar" style="width: 100%; background-color: #22c55e;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK MESSAGE TEXT -->
+    <p class="message" id="messageText">Welcome to the Cat Cafe!</p>
+
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR FOR TOUCH DEVICES -->
+  <nav class="bottom-nav">
+    <button class="btn btn-feed" id="feedBtn">
+      <span>🐟</span>
+      <span>Treat</span>
+    </button>
+    <button class="btn btn-climb" id="climbBtn">
+      <span>🧗</span>
+      <span>Climb</span>
+    </button>
+    <button class="btn btn-sleep" id="sleepBtn">
+      <span>💤</span>
+      <span>Rest</span>
+    </button>
+  </nav>
+
+  <!-- APP LOGIC (JAVASCRIPT UNCHANGED) -->
+  <script>
+    // INITIAL PET STATS (Try loading saved data from localStorage first)
+    let hunger = localStorage.getItem("petHunger") ? parseInt(localStorage.getItem("petHunger")) : 100;
+    let happiness = localStorage.getItem("petHappiness") ? parseInt(localStorage.getItem("petHappiness")) : 100;
+
+    // SELECTING HTML ELEMENTS TO WORK WITH IN JS
+    const petAvatar = document.getElementById("petAvatar");
+    const hungerVal = document.getElementById("hungerVal");
+    const hungerBar = document.getElementById("hungerBar");
+    const happyVal = document.getElementById("happyVal");
+    const happyBar = document.getElementById("happyBar");
+    const messageText = document.getElementById("messageText");
+
+    const feedBtn = document.getElementById("feedBtn");
+    const climbBtn = document.getElementById("climbBtn");
+    const sleepBtn = document.getElementById("sleepBtn");
+
+    // FUNCTION: Updates the screen and progress bar visuals
+    function updateUI() {
+      // Keep stats between 0 and 100
+      hunger = Math.max(0, Math.min(100, hunger));
+      happiness = Math.max(0, Math.min(100, happiness));
+
+      // Update text values
+      hungerVal.textContent = hunger + "%";
+      happyVal.textContent = happiness + "%";
+
+      // Update bar fill widths
+      hungerBar.style.width = hunger + "%";
+      happyBar.style.width = happiness + "%";
+
+      // Update bar colors based on status level
+      hungerBar.style.backgroundColor = hunger < 30 ? "#ef4444" : "#22c55e";
+      happyBar.style.backgroundColor = happiness < 30 ? "#ef4444" : "#22c55e";
+
+      // Update pet emoji based on mood
+      if (hunger === 0 || happiness === 0) {
+        petAvatar.textContent = "😿"; // Crying cat when stats hit 0
+      } else if (hunger < 40 || happiness < 40) {
+        petAvatar.textContent = "😾"; // Pouting cat when stats are low
+      } else {
+        petAvatar.textContent = "🐱"; // Happy cat
+      }
+
+      // Save updated stats to localStorage so progress isn't lost on refresh
+      localStorage.setItem("petHunger", hunger);
+      localStorage.setItem("petHappiness", happiness);
+    }
+
+    // ACTION: Treat Pet
+    feedBtn.addEventListener("click", () => {
+      hunger += 15;
+      messageText.textContent = "Purr... delicious cafe treat! (+15 Hunger)";
+      updateUI();
+    });
+
+    // ACTION: Climbing Activity
+    climbBtn.addEventListener("click", () => {
+      if (hunger <= 10) {
+        messageText.textContent = "Your cat is too hungry to climb the cat tree!";
+        return;
+      }
+      happiness += 15;
+      hunger -= 10; // Climbing burns energy!
+      messageText.textContent = "Meow! Scaled the high cat tree! (+15 Happy, -10 Hunger)";
+      updateUI();
+    });
+
+    // ACTION: Rest Pet
+    sleepBtn.addEventListener("click", () => {
+      happiness += 10;
+      hunger -= 5;
+      messageText.textContent = "Zzz... your cat took a cozy catnap! (+10 Happy)";
+      updateUI();
+    });
+
+    // TIMER: Stat decay over time (Decreases stats every 3 seconds)
+    setInterval(() => {
+      hunger -= 3;
+      happiness -= 2;
+      updateUI();
+    }, 3000);
+
+    // Initial call to set up the screen on load
+    updateUI();
+  </script>
+
+</body>
+</html>

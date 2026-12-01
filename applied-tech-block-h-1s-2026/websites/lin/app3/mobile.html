@@ -1,0 +1,432 @@
+Index.html
+Page
+1
+/
+1
+100%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overcooked Express: Burger Joint</title>
+
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* BURGER PLACE BACKGROUND AND CENTERING */
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      /* Diner-style checkered tile wall pattern */
+      background: 
+        radial-gradient(circle, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.8) 100%),
+        repeating-conic-gradient(#b91c1c 0%-25%, #991b1b 0%-50%) 0 0/60px 60px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* NEON SIGN TITLE STYLE */
+    h1 {
+      margin: 10px 0 5px 0;
+      color: #fbbf24;
+      text-shadow: 0 0 10px #f59e0b, 0 0 20px #d97706;
+      font-size: 2.2rem;
+    }
+
+    /* GAME HEADER (SCORE & TIMER) */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      width: 500px;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      background-color: rgba(0, 0, 0, 0.6);
+      padding: 8px 15px;
+      border-radius: 8px;
+      box-sizing: border-box;
+      border: 1px solid #f59e0b;
+    }
+
+    /* TICKET / ORDERS AREA (BURGER ORDER TICKET RAIL) */
+    .orders-bar {
+      width: 500px;
+      height: 65px;
+      background-color: #451a03; /* Stainless steel counter rail feel */
+      border: 3px solid #78350f;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      padding: 5px 10px;
+      gap: 10px;
+      box-sizing: border-box;
+      overflow-x: auto;
+    }
+
+    .order-card {
+      background-color: #fef08a;
+      color: #78350f;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border: 2px dashed #b45309;
+      min-width: 100px;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    /* KITCHEN GRID CONTAINER */
+    .kitchen-container {
+      position: relative;
+      width: 500px;
+    }
+
+    .kitchen-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 90px);
+      grid-template-rows: repeat(2, 90px);
+      gap: 8px;
+      background-color: #78350f; /* Dark wood grill counter border */
+      padding: 12px;
+      border-radius: 15px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+      border: 4px solid #b45309;
+    }
+
+    /* INDIVIDUAL KITCHEN TILES */
+    .tile {
+      background-color: #d97706; /* Stainless steel / warm diner station look */
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      position: relative;
+      border: 2px solid #92400e;
+      transition: transform 0.1s;
+      color: #fff;
+    }
+
+    .tile:hover {
+      transform: scale(1.03);
+    }
+
+    .tile-icon {
+      font-size: 2rem;
+    }
+
+    /* STATION SPECIFIC COLORS */
+    .station-crate { background-color: #b45309; }
+    .station-prep { background-color: #0284c7; }
+    .station-cook { background-color: #dc2626; }
+    .station-serve { background-color: #16a34a; }
+
+    /* ANIMATED CHEF CHARACTER */
+    .chef-avatar {
+      position: absolute;
+      font-size: 2.5rem;
+      top: 30px;
+      left: 30px;
+      z-index: 10;
+      pointer-events: none;
+      transition: left 0.6s linear, top 0.6s linear;
+    }
+
+    /* WALKING ANIMATION CLASS */
+    .walking {
+      animation: walkBob 0.2s infinite alternate;
+    }
+
+    /* KEYFRAMES FOR WALKING BOUNCE */
+    @keyframes walkBob {
+      0% { transform: translateY(0) rotate(-5deg); }
+      100% { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    /* CHEF INVENTORY / HELD ITEM DISPLAY */
+    .inventory-bar {
+      margin-top: 15px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid #f59e0b;
+    }
+
+    /* GAME OVER OVERLAY */
+    .message {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #f43f5e;
+      height: 20px;
+      font-weight: bold;
+    }
+
+    .btn-reset {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      background-color: #fbbf24;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d97706;
+    }
+
+    .btn-reset:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d97706;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP STRUCTURE (HTML) -->
+  <h1>🍔 Burger Shack</h1>
+
+  <!-- STATS HEADER -->
+  <div class="game-header">
+    <span>Score: <span id="scoreVal">0</span></span>
+    <span>Time Left: <span id="timeVal">60</span>s</span>
+  </div>
+
+  <!-- ORDER TICKETS -->
+  <div class="orders-bar" id="ordersBar"></div>
+
+  <!-- KITCHEN STATIONS & ANIMATED CHARACTER -->
+  <div class="kitchen-container">
+    
+    <!-- THE ANIMATED CHEF -->
+    <div class="chef-avatar" id="chef">👨‍🍳</div>
+
+    <div class="kitchen-grid">
+      <!-- Crate: Raw Meat -->
+      <div class="tile station-crate" id="st-meat" onclick="walkToAndAct('meat_crate', 'st-meat')">
+        <span class="tile-icon">🥩</span>
+        <span>Raw Patty</span>
+      </div>
+
+      <!-- Crate: Raw Bun -->
+      <div class="tile station-crate" id="st-bun" onclick="walkToAndAct('bun_crate', 'st-bun')">
+        <span class="tile-icon">🍞</span>
+        <span>Bun</span>
+      </div>
+
+      <!-- Prep Station -->
+      <div class="tile station-prep" id="st-prep" onclick="walkToAndAct('prep', 'st-prep')">
+        <span class="tile-icon">🔪</span>
+        <span>Prep Counter</span>
+      </div>
+
+      <!-- Grill Station -->
+      <div class="tile station-cook" id="st-cook" onclick="walkToAndAct('cook', 'st-cook')">
+        <span class="tile-icon">🔥</span>
+        <span>Burger Grill</span>
+      </div>
+
+      <!-- Plate Counter -->
+      <div class="tile" id="st-plate" onclick="walkToAndAct('plate', 'st-plate')" style="background-color: #475569;">
+        <span class="tile-icon" id="plateIcon">🍽️</span>
+        <span id="plateLabel">Plate</span>
+      </div>
+
+      <!-- Delivery Counter -->
+      <div class="tile station-serve" id="st-serve" onclick="walkToAndAct('serve', 'st-serve')" style="grid-column: span 5;">
+        <span class="tile-icon">🛎️</span>
+        <span>Pick-Up Counter (Serve Order)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY DISPLAY -->
+  <div class="inventory-bar">
+    Holding: <span id="holdingText">Nothing</span>
+  </div>
+
+  <p class="message" id="msgText"></p>
+  <button class="btn-reset" onclick="resetGame()">Restart Shift</button>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // GAME STATE VARIABLES
+    let score = 0;
+    let timeLeft = 60;
+    let gameTimer = null;
+    let activeOrders = [];
+    let holdingItem = null;
+    let plateContents = [];
+    let isWalking = false;
+
+    // DOM ELEMENTS
+    const scoreVal = document.getElementById("scoreVal");
+    const timeVal = document.getElementById("timeVal");
+    const ordersBar = document.getElementById("ordersBar");
+    const holdingText = document.getElementById("holdingText");
+    const plateLabel = document.getElementById("plateLabel");
+    const msgText = document.getElementById("msgText");
+    const chef = document.getElementById("chef");
+
+    // POSSIBLE RECIPES
+    const recipes = [
+      { name: "Classic Burger", items: ["cooked_meat", "bun"] }
+    ];
+
+    // INITIALIZE GAME
+    function startGame() {
+      score = 0;
+      timeLeft = 60;
+      holdingItem = null;
+      plateContents = [];
+      activeOrders = [];
+
+      updateUI();
+      addOrder();
+
+      // Start countdown timer
+      clearInterval(gameTimer);
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        timeVal.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          clearInterval(gameTimer);
+          msgText.textContent = "Shift ended! Final Score: " + score;
+        }
+      }, 1000);
+    }
+
+    // ADD A RANDOM ORDER
+    function addOrder() {
+      const randomRecipe = recipes[Math.floor(Math.random() * recipes.length)];
+      activeOrders.push(randomRecipe);
+      renderOrders();
+    }
+
+    // RENDER ORDER TICKETS
+    function renderOrders() {
+      ordersBar.innerHTML = "";
+      activeOrders.forEach(order => {
+        const card = document.createElement("div");
+        card.className = "order-card";
+        card.textContent = order.name;
+        ordersBar.appendChild(card);
+      });
+    }
+
+    // ANIMATE CHEF WALKING TO TARGET STATION
+    function walkToAndAct(actionType, stationElementId) {
+      if (timeLeft <= 0 || isWalking) return;
+
+      const stationTile = document.getElementById(stationElementId);
+      
+      const targetX = stationTile.offsetLeft + (stationTile.offsetWidth / 2) - 20;
+      const targetY = stationTile.offsetTop + (stationTile.offsetHeight / 2) - 20;
+
+      isWalking = true;
+      chef.classList.add("walking");
+      chef.style.left = targetX + "px";
+      chef.style.top = targetY + "px";
+
+      setTimeout(() => {
+        chef.classList.remove("walking");
+        isWalking = false;
+        interact(actionType);
+      }, 600);
+    }
+
+    // INTERACT WITH KITCHEN STATIONS
+    function interact(station) {
+      msgText.textContent = "";
+
+      if (station === 'meat_crate') holdingItem = 'raw_patty';
+      if (station === 'bun_crate') holdingItem = 'bun';
+
+      if (station === 'cook') {
+        if (holdingItem === 'raw_patty') {
+          holdingItem = 'cooked_meat';
+          msgText.textContent = "Grilled the patty to perfection!";
+        }
+      }
+
+      if (station === 'plate') {
+        if (holdingItem) {
+          plateContents.push(holdingItem);
+          holdingItem = null;
+        }
+      }
+
+      if (station === 'serve') {
+        checkPlateDelivery();
+      }
+
+      updateUI();
+    }
+
+    // CHECK DELIVERED PLATE
+    function checkPlateDelivery() {
+      if (plateContents.length === 0) {
+        msgText.textContent = "Plate is empty!";
+        return;
+      }
+
+      let matchedIndex = -1;
+      for (let i = 0; i < activeOrders.length; i++) {
+        const recipe = activeOrders[i];
+        if (recipe.items.length === plateContents.length &&
+            recipe.items.every(item => plateContents.includes(item))) {
+          matchedIndex = i;
+          break;
+        }
+      }
+
+      if (matchedIndex !== -1) {
+        score += 100;
+        msgText.textContent = "Order Served! +100 Points!";
+        activeOrders.splice(matchedIndex, 1);
+        plateContents = [];
+        addOrder();
+      } else {
+        msgText.textContent = "Incorrect burger stack! Plate cleared.";
+        plateContents = [];
+      }
+    }
+
+    // UPDATE UI
+    function updateUI() {
+      scoreVal.textContent = score;
+      holdingText.textContent = holdingItem ? formatName(holdingItem) : "Nothing";
+
+      if (plateContents.length === 0) {
+        plateLabel.textContent = "Plate";
+      } else {
+        plateLabel.textContent = plateContents.map(formatName).join(" + ");
+      }
+    }
+
+    function formatName(str) {
+      return str.replace("_", " ").replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    function resetGame() {
+      startGame();
+    }
+
+    // START GAME
+    startGame();
+  </script>
+
+</body>
+</html>

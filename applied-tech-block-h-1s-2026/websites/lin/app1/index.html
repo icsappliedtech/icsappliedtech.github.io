@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic 8 Ball</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE ENTIRE APP ON THE SCREEN */
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #0f172a; /* Dark blue background */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #ffffff;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    /* THE OUTER BLACK EIGHT BALL CONTAINER */
+    .eight-ball {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle at 30% 30%, #4b5563, #000000); /* Gives the ball a shiny 3D look */
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      transition: transform 0.2s ease;
+      user-select: none;
+    }
+
+    /* SHAKE ANIMATION CLASS (TRIGGERED BY JS) */
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    /* KEYFRAMES FOR THE SHAKING EFFECT */
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 0) rotate(-5deg); }
+      40% { transform: translate(10px, 0) rotate(5deg); }
+      60% { transform: translate(-10px, 0) rotate(-5deg); }
+      80% { transform: translate(10px, 0) rotate(5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* THE INNER DISPLAY WINDOW WHERE ANSWERS APPEAR */
+    .window {
+      width: 140px;
+      height: 140px;
+      background-color: #1e1b4b; /* Dark purple window interior */
+      border: 6px solid #312e81;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    /* THE TEXT DISPLAY FOR ANSWERS AND INSTRUCTIONS */
+    .prediction-text {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #38bdf8; /* Bright blue text */
+      transition: opacity 0.3s ease;
+    }
+
+    /* SUBTITLE INSTRUCTION */
+    .instruction {
+      margin-top: 25px;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP STRUCTURE (HTML) -->
+  <h1>Magic 8 Ball</h1>
+
+  <!-- THE INTERACTIVE 8 BALL -->
+  <div class="eight-ball" id="ball">
+    <div class="window">
+      <!-- THE DISPLAY AREA: Where stats/predictions appear -->
+      <span class="prediction-text" id="prediction">8</span>
+    </div>
+  </div>
+
+  <p class="instruction">Ask a question out loud and click the ball for an answer!</p>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // LIST OF POSSIBLE ANSWERS (ARRAY)
+    const answers = [
+      "It is certain.",
+      "It is decidedly so.",
+      "Without a doubt.",
+      "Yes - definitely.",
+      "You may rely on it.",
+      "As I see it, yes.",
+      "Most likely.",
+      "Outlook good.",
+      "Yes.",
+      "Signs point to yes.",
+      "Reply hazy, try again.",
+      "Ask again later.",
+      "Better not tell you now.",
+      "Cannot predict now.",
+      "Concentrate and ask again.",
+      "Don't count on it.",
+      "My reply is no.",
+      "My sources say no.",
+      "Outlook not so good.",
+      "Very doubtful."
+    ];
+
+    // SELECTING HTML ELEMENTS TO WORK WITH IN JS
+    const ballElement = document.getElementById("ball");
+    const predictionElement = document.getElementById("prediction");
+
+    // FUNCTION: Generates a random answer and animates the ball
+    function getPrediction() {
+      // 1. ADD THE SHAKE CLASS TO TRIGGER CSS ANIMATION
+      ballElement.classList.add("shake");
+
+      // 2. TEMPORARILY CLEAR TEXT DURING SHAKE
+      predictionElement.style.opacity = "0";
+
+      // 3. WAIT FOR ANIMATION TO FINISH (500ms), THEN DISPLAY ANSWER
+      setTimeout(() => {
+        // SELECT A RANDOM ITEM FROM THE ARRAY
+        const randomIndex = Math.floor(Math.random() * answers.length);
+        const randomAnswer = answers[randomIndex];
+
+        // UPDATE TEXT CONTENT AND FADE BACK IN
+        predictionElement.textContent = randomAnswer;
+        predictionElement.style.opacity = "1";
+
+        // REMOVE SHAKE CLASS SO IT CAN SHAKE AGAIN NEXT CLICK
+        ballElement.classList.remove("shake");
+      }, 500);
+    }
+
+    // EVENT LISTENER: Listens for a click on the 8 ball
+    ballElement.addEventListener("click", getPrediction);
+  </script>
+
+</body>
+</html>
