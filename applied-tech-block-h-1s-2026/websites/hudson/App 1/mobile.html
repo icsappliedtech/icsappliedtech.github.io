@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily To-Do List</title>
+  
+  <style>
+    /* GLOBAL BOX SIZING FOR CLEAN SIZING */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* FULL HEIGHT MOBILE BACKDROP */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f6;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* MAIN MOBILE-FIRST CONTAINER COLUMN */
+    .todo-app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px; /* Constrains width on larger screens */
+      margin: 0 auto;
+      padding: 20px;
+      padding-bottom: 80px; /* Space so bottom nav doesn't cover content */
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TITLE STYLING */
+    h2 {
+      margin-top: 10px;
+      margin-bottom: 20px;
+      color: #333;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    /* VERTICAL INPUT LAYOUT FOR MOBILE TOUCH */
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* LARGE TOUCH TARGET INPUT FIELD */
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px; /* Prevents auto-zoom on mobile safari */
+      outline: none;
+    }
+
+    /* ENLARGED TOUCH BUTTON */
+    button.add-btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      width: 100%;
+      min-height: 48px; /* Standard accessible tap target */
+    }
+
+    button.add-btn:active {
+      background-color: #218838;
+    }
+
+    /* UNORDERED LIST AREA */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* INDIVIDUAL TASK ITEM: EASY TOUCH TARGETS */
+    li {
+      background: #f8f9fa;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 5px solid #007bff;
+      min-height: 52px;
+    }
+
+    /* COMPLETED TASK STYLING */
+    li.completed {
+      text-decoration: line-through;
+      color: #888;
+      border-left-color: #6c757d;
+      opacity: 0.7;
+    }
+
+    /* LARGER DELETE BUTTON FOR FINGER TAPS */
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      min-height: 36px;
+      min-width: 36px;
+      margin-left: 10px;
+    }
+
+    .delete-btn:active {
+      background: #c82333;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #007bff;
+      font-size: 12px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN CONTAINER: Reorganized for Mobile Vertical Column -->
+  <div class="todo-app">
+    <h2>Daily To-Do List</h2>
+    
+    <!-- INPUT AREA: Stacked Vertically for Easy Mobile Input -->
+    <div class="input-container">
+      <input type="text" id="task-input" placeholder="Add a new task...">
+      <button class="add-btn" id="add-btn">Add Task</button>
+    </div>
+
+    <!-- TASK LIST AREA: Dynamic Container for Items -->
+    <ul id="task-list"></ul>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR FOR MOBILE UI -->
+  <div class="bottom-nav">
+    <div class="nav-item">
+      <span class="nav-icon">📝</span>
+      <span>Tasks</span>
+    </div>
+    <div class="nav-item" style="color: #888;">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <script>
+    // VARIABLE: Load saved tasks from localStorage OR start with an empty array
+    let tasks = JSON.parse(localStorage.getItem("myTodoList")) || [];
+
+    // GET HTML ELEMENTS BY THEIR IDS
+    const taskInput = document.getElementById("task-input");
+    const addBtn = document.getElementById("add-btn");
+    const taskList = document.getElementById("task-list");
+
+    // FUNCTION: Renders all tasks onto the screen
+    function renderTasks() {
+      // Clear current elements inside list
+      taskList.innerHTML = "";
+
+      // Loop through each task in our array
+      tasks.forEach((task, index) => {
+        // Create <li> element for the task item
+        const li = document.createElement("li");
+        if (task.completed) {
+          li.classList.add("completed");
+        }
+
+        // Add task text on click to toggle completion status
+        const textSpan = document.createElement("span");
+        textSpan.textContent = task.text;
+        textSpan.style.cursor = "pointer";
+        textSpan.style.flex = "1";
+        textSpan.addEventListener("click", () => toggleTask(index));
+
+        // Create Delete Button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "✕";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.addEventListener("click", () => deleteTask(index));
+
+        // Append text and delete button to <li>, then <li> to <ul>
+        li.appendChild(textSpan);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      // Save updated array to browser storage
+      localStorage.setItem("myTodoList", JSON.stringify(tasks));
+    }
+
+    // FUNCTION: Add a new task to array
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") return; // Prevent adding empty tasks
+
+      // Push new task object into our list array
+      tasks.push({ text: text, completed: false });
+      
+      // Reset input field and update display
+      taskInput.value = "";
+      renderTasks();
+    }
+
+    // FUNCTION: Toggle task status (complete vs incomplete)
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    // FUNCTION: Remove task from array
+    function deleteTask(index) {
+      tasks.splice(index, 1); // Remove 1 element at the given index
+      renderTasks();
+    }
+
+    // EVENT LISTENERS: Listen for button click or "Enter" key press
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    // INITIAL RENDER: Show tasks on initial load
+    renderTasks();
+  </script>
+</body>
+</html>

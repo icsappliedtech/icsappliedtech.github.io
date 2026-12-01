@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Open World 12-Pet Pixel Sanctuary</title>
+  
+  <style>
+    /* ==========================================================================
+       1. GLOBAL STYLES & OVERLAY SETUP
+       ========================================================================== */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #121212; /* DARK BACKGROUND FOR THE PAGE */
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* CONTROLS HUD OVERLAY: Floating panel in the top-left corner */
+    .hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 2px solid #50fa7b;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .hud h1 {
+      margin: 0 0 5px 0;
+      font-size: 16px;
+      color: #50fa7b;
+      letter-spacing: 1px;
+    }
+
+    .hud p {
+      margin: 3px 0;
+      font-size: 12px;
+      color: #ccc;
+    }
+
+    /* ==========================================================================
+       2. CANVAS VIEWPORT & CONTAINER
+       ========================================================================== */
+    #game-container {
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 4px solid #333;
+    }
+
+    canvas {
+      display: block;
+      background-color: #000;
+      image-rendering: pixelated; /* ENFORCES CRISP RETRO PIXEL ART STYLING */
+    }
+
+    /* ==========================================================================
+       3. ANIMAL CARE MODAL (APPEARS WHEN PROXIMITY IS REACHED)
+       ========================================================================== */
+    .care-modal {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 35, 0.95);
+      border: 2px solid #ff79c6;
+      border-radius: 15px;
+      padding: 15px 25px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+      z-index: 200;
+    }
+
+    .care-modal h2 {
+      margin: 0 0 3px 0;
+      font-size: 18px;
+      color: #ff79c6;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      background: #bd93f9;
+      color: #1e1e2f;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .custom-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .custom-row input[type="text"] {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid #666;
+      color: white;
+      border-radius: 5px;
+      padding: 4px 8px;
+      width: 110px;
+      text-align: center;
+    }
+
+    .custom-row input[type="color"] {
+      border: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-bar-bg {
+      background: #333;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 2px 0 6px 0;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s ease;
+    }
+
+    #hunger-fill { background: #ff5555; }
+    #happiness-fill { background: #ff79c6; }
+    #xp-fill { background: #ffb86c; }
+
+    .action-btn-group {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      background: #50fa7b;
+      border: none;
+      color: #1e1e2f;
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: transform 0.1s;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .special-treat-btn {
+      background: #ffb86c;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADS UP DISPLAY (HUD) INSTRUCTIONS -->
+  <div class="hud">
+    <h1>🏞️ 12-Pet Pixel Sanctuary</h1>
+    <p>🎮 <b>Move:</b> WASD or Arrow Keys</p>
+    <p>🐾 Explore all biomes to find all 12 pets!</p>
+  </div>
+
+  <!-- MAIN GAME CANVAS CONTAINER -->
+  <div id="game-container">
+    <canvas id="worldCanvas" width="800" height="600"></canvas>
+
+    <!-- INTERACTIVE POPUP MODAL (APPEARS WHEN NEAR ANIMAL) -->
+    <div id="care-modal" class="care-modal hidden">
+      <h2 id="modal-title">Pet Name</h2>
+      <div id="modal-stage" class="stage-badge">Baby Stage</div>
+      
+      <!-- PET CUSTOMIZATION CONTROLS -->
+      <div class="custom-row">
+        <input type="text" id="pet-name-input" placeholder="Name..." maxlength="10">
+        <label style="font-size: 11px;">Color:</label>
+        <input type="color" id="pet-color-picker" value="#ffb86c">
+      </div>
+
+      <!-- HUNGER STAT BAR -->
+      <div class="stat-label">
+        <span>Hunger</span>
+        <span id="hunger-val">100%</span>
+      </div>
+      <div class="stat-bar-bg">
+        <div id="hunger-fill" class="stat-bar-fill"></div>
+      </div>
+
+      <!-- HAPPINESS STAT BAR -->
+      <div class="stat-label">
+        <span>Happiness</span>
+        <span id="happiness-val">100%</span>
+      </div>
+      <div class="stat-bar-bg">
+        <div id="happiness-fill" class="stat-bar-fill"></div>
+      </div>
+
+      <!-- GROWTH XP STAT BAR -->
+      <div class="stat-label">
+        <span>Growth XP</span>
+        <span id="xp-val">0 / 100</span>
+      </div>
+      <div class="stat-bar-bg">
+        <div id="xp-fill" class="stat-bar-fill"></div>
+      </div>
+
+      <!-- CARE ACTION BUTTONS & SPECIAL TREATS -->
+      <div class="action-btn-group">
+        <button class="action-btn" onclick="feedCurrentPet()">🍖 Feed (+15 XP)</button>
+        <button class="action-btn" onclick="petCurrentPet()">💖 Pet (+10 XP)</button>
+        <button class="action-btn special-treat-btn" onclick="giveSpecialTreat()">🌟 Special Treat (+35 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CANVAS & ENGINE SETUP
+       ========================================================================== */
+    const canvas = document.getElementById("worldCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // WORLD MAP DIMENSIONS (LARGE OPEN WORLD)
+    const WORLD_WIDTH = 1600;
+    const WORLD_HEIGHT = 1200;
+    const VIEWPORT_WIDTH = 800;
+    const VIEWPORT_HEIGHT = 600;
+
+    // KEYBOARD STATE TRACKER
+    const keys = {};
+    window.addEventListener("keydown", e => keys[e.key] = true);
+    window.addEventListener("keyup", e => keys[e.key] = false);
+
+    /* ==========================================================================
+       2. PIXEL ART MATRICES (8x8 GRID DESIGNS FOR 12 PET SPECIES & 3 STAGES)
+       ==========================================================================
+       Legend: 
+       0 = Transparent
+       1 = Custom Primary Color
+       2 = Secondary Color (Eyes/Details)
+       3 = Accent Color (Nose/Beak/Feature)
+    */
+    const pixelArtMap = {
+      // 1. DOG
+      Dog: {
+        baby:  [[0,0,1,0,0,1,0,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,2,1,0,0,1,2,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[2,2,1,0,0,1,2,2],[2,1,1,1,1,1,1,2],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[1,0,0,0,0,0,0,1]]
+      },
+      // 2. RABBIT
+      Rabbit: {
+        baby:  [[0,1,0,0,0,0,1,0],[0,1,0,0,0,0,1,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,1,0,0,0,0,1,0],[0,2,1,0,0,1,2,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,2,0,0,0,0,2,1],[1,2,0,0,0,0,2,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 3. CAT
+      Cat: {
+        baby:  [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,1]]
+      },
+      // 4. BEAR
+      Bear: {
+        baby:  [[1,1,0,0,0,0,1,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,3,3,3,3,1,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[1,1,0,0,0,0,1,1],[1,2,1,1,1,1,2,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,3,3,3,3,1,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,1,0,0,0,0,1,1],[1,2,1,1,1,1,2,1],[1,1,1,1,1,1,1,1],[1,1,2,1,1,2,1,1],[1,1,3,3,3,3,1,1],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 5. PARROT
+      Parrot: {
+        baby:  [[0,0,0,1,1,0,0,0],[0,0,1,1,2,1,3,0],[0,0,1,1,1,1,3,0],[0,0,0,1,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,0,3,3,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,0,1,1,1,0,0,0],[0,1,1,1,2,1,3,0],[0,2,1,1,1,1,3,0],[0,2,2,1,1,1,0,0],[0,0,0,1,1,0,0,0],[0,0,0,3,3,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[0,1,1,1,1,1,0,0],[1,1,1,1,2,1,3,0],[2,2,1,1,1,1,3,0],[2,2,2,1,1,1,0,0],[0,0,1,1,1,0,0,0],[0,0,3,0,0,3,0,0],[0,3,3,0,0,3,3,0],[0,0,0,0,0,0,0,0]]
+      },
+      // 6. OWL
+      Owl: {
+        baby:  [[0,1,0,0,0,0,1,0],[0,1,1,1,1,1,1,0],[0,2,2,1,1,2,2,0],[0,2,2,3,3,2,2,0],[0,0,1,1,1,1,0,0],[0,0,1,1,1,1,0,0],[0,0,3,0,0,3,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,2,2,1,1,2,2,0],[0,2,2,3,3,2,2,0],[0,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,0],[0,0,3,0,0,3,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,1,0,0,0,0,1,1],[1,1,1,1,1,1,1,1],[1,2,2,1,1,2,2,1],[1,2,2,3,3,2,2,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[0,3,3,0,0,3,3,0],[0,0,0,0,0,0,0,0]]
+      },
+      // 7. FOX
+      Fox: {
+        baby:  [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,3,3,3,3,3,3,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[1,0,0,0,0,0,0,1],[1,2,0,0,0,0,2,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,3,3,3,3,3,3,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,0,0,0,0,0,0,1],[1,2,0,0,0,0,2,1],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,3,3,3,3,3,3,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[0,0,0,0,0,0,3,3]]
+      },
+      // 8. DEER
+      Deer: {
+        baby:  [[0,3,0,0,0,0,3,0],[0,1,0,0,0,0,1,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,0,1,0,0,1,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[3,3,0,0,0,0,3,3],[0,3,0,0,0,0,3,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[0,1,0,1,1,0,1,0],[0,0,0,0,0,0,0,0]],
+        adult: [[3,0,3,0,0,3,0,3],[0,3,3,0,0,3,3,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[1,1,1,1,1,1,1,1],[1,1,0,1,1,0,1,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 9. SPIDER
+      Spider: {
+        baby:  [[0,0,0,0,0,0,0,0],[0,0,1,1,1,1,0,0],[0,1,2,1,1,2,1,0],[0,1,1,1,1,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,0,0,0,0,0,0,0],[1,0,1,1,1,1,0,1],[0,1,1,2,2,1,1,0],[1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,0],[1,0,1,0,0,1,0,1],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,0,0,1,1,0,0,1],[0,1,1,1,1,1,1,0],[1,1,2,1,1,2,1,1],[0,1,1,3,3,1,1,0],[1,1,1,1,1,1,1,1],[0,1,0,1,1,0,1,0],[1,0,0,1,1,0,0,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 10. BAT
+      Bat: {
+        baby:  [[0,0,0,0,0,0,0,0],[0,1,0,0,0,0,1,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,0,1,3,3,1,0,0],[0,0,1,1,1,1,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[1,1,1,1,1,1,1,1],[1,1,2,1,1,2,1,1],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[1,0,0,0,0,0,0,1],[1,1,0,0,0,0,1,1],[1,1,1,1,1,1,1,1],[1,1,2,1,1,2,1,1],[1,1,1,3,3,1,1,1],[1,0,1,1,1,1,0,1],[1,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 11. FROG
+      Frog: {
+        baby:  [[0,2,0,0,0,0,2,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,0,1,1,1,1,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,2,0,0,0,0,2,0],[0,1,1,1,1,1,1,0],[0,1,2,1,1,2,1,0],[0,1,1,3,3,1,1,0],[0,1,1,1,1,1,1,0],[1,0,1,0,0,1,0,1],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[2,2,0,0,0,0,2,2],[1,1,1,1,1,1,1,1],[1,1,2,1,1,2,1,1],[1,1,1,3,3,1,1,1],[0,1,1,1,1,1,1,0],[1,0,1,0,0,1,0,1],[1,1,0,0,0,0,1,1],[0,0,0,0,0,0,0,0]]
+      },
+      // 12. SNAKE
+      Snake: {
+        baby:  [[0,0,0,0,0,0,0,0],[0,0,1,1,1,0,0,0],[0,1,2,1,2,1,3,0],[0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        teen:  [[0,0,1,1,1,0,0,0],[0,1,2,1,2,1,3,0],[0,0,1,1,1,0,0,0],[0,0,0,1,1,1,0,0],[0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+        adult: [[0,0,1,1,1,0,0,0],[0,1,2,1,2,1,3,0],[0,0,1,1,1,0,0,0],[0,0,0,1,1,1,0,0],[0,0,1,1,1,0,0,0],[0,1,1,1,0,0,0,0],[0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,0]]
+      }
+    };
+
+    // RANGER PLAYER OBJECT
+    const player = {
+      x: 300,
+      y: 300,
+      size: 18,
+      speed: 4,
+      color: "#f1fa8c"
+    };
+
+    // ANIMAL DATASET (CONTAINING ALL 12 PETS DISTRIBUTED ACROSS BIOMES)
+    let animals = [
+      // MEADOW PETS (Top-Left)
+      { id: "dog1", type: "Dog", x: 250, y: 250, color: "#ffb86c", hunger: 80, happiness: 90, xp: 0, name: "Rover", biome: "Meadow" },
+      { id: "bunny1", type: "Rabbit", x: 500, y: 200, color: "#ff79c6", hunger: 60, happiness: 85, xp: 45, name: "BunBun", biome: "Meadow" },
+      { id: "cat1", type: "Cat", x: 200, y: 450, color: "#f1fa8c", hunger: 75, happiness: 80, xp: 15, name: "Whiskers", biome: "Meadow" },
+      { id: "bear1", type: "Bear", x: 600, y: 400, color: "#8be9fd", hunger: 50, happiness: 70, xp: 80, name: "Barnaby", biome: "Meadow" },
+
+      // FOREST PETS (Top-Right)
+      { id: "parrot1", type: "Parrot", x: 1200, y: 300, color: "#50fa7b", hunger: 90, happiness: 95, xp: 100, name: "Polly", biome: "Forest" },
+      { id: "owl1", type: "Owl", x: 1400, y: 180, color: "#bd93f9", hunger: 65, happiness: 85, xp: 30, name: "Hooty", biome: "Forest" },
+      { id: "fox1", type: "Fox", x: 950, y: 450, color: "#ffb86c", hunger: 85, happiness: 90, xp: 50, name: "Sly", biome: "Forest" },
+      { id: "deer1", type: "Deer", x: 1350, y: 480, color: "#ff79c6", hunger: 70, happiness: 75, xp: 10, name: "Bambi", biome: "Forest" },
+
+      // CAVE PETS (Bottom)
+      { id: "spider1", type: "Spider", x: 300, y: 900, color: "#bd93f9", hunger: 40, happiness: 70, xp: 10, name: "Webster", biome: "Cave" },
+      { id: "bat1", type: "Bat", x: 750, y: 1000, color: "#ff79c6", hunger: 80, happiness: 85, xp: 60, name: "Fang", biome: "Cave" },
+      { id: "frog1", type: "Frog", x: 1100, y: 850, color: "#50fa7b", hunger: 95, happiness: 90, xp: 20, name: "Hopper", biome: "Cave" },
+      { id: "snake1", type: "Snake", x: 1450, y: 1050, color: "#f1fa8c", hunger: 60, happiness: 65, xp: 90, name: "Slinky", biome: "Cave" }
+    ];
+
+    // LOAD SAVED DATA FROM LOCAL STORAGE IF AVAILABLE
+    const savedAnimals = localStorage.getItem("openWorldSanctuaryData");
+    if (savedAnimals) {
+      animals = JSON.parse(savedAnimals);
+    }
+
+    let activePet = null;
+
+    // HELPER FUNCTION: GET EVOLUTION STAGE FROM XP
+    function getStageKey(xp) {
+      if (xp >= 100) return "adult";
+      if (xp >= 40) return "teen";
+      return "baby";
+    }
+
+    /* ==========================================================================
+       3. DRAWING DETAILED TILE-BASED BACKGROUNDS & ENVIRONMENT
+       ========================================================================== */
+    function drawWorldBiomes(camX, camY) {
+      const tileSize = 40;
+
+      // 1. SUNNY MEADOW (Top-Left: 0..800 x 0..600)
+      for (let x = 0; x < 800; x += tileSize) {
+        for (let y = 0; y < 600; y += tileSize) {
+          const drawX = x - camX;
+          const drawY = y - camY;
+          if (drawX > -tileSize && drawX < VIEWPORT_WIDTH && drawY > -tileSize && drawY < VIEWPORT_HEIGHT) {
+            ctx.fillStyle = ((x / tileSize + y / tileSize) % 2 === 0) ? "#2e5c1e" : "#275019";
+            ctx.fillRect(drawX, drawY, tileSize, tileSize);
+            ctx.fillStyle = "#386f25";
+            ctx.fillRect(drawX + 8, drawY + 8, 4, 12);
+            ctx.fillRect(drawX + 24, drawY + 20, 4, 10);
+          }
+        }
+      }
+
+      // 2. DEEP FOREST (Top-Right: 800..1600 x 0..600)
+      for (let x = 800; x < 1600; x += tileSize) {
+        for (let y = 0; y < 600; y += tileSize) {
+          const drawX = x - camX;
+          const drawY = y - camY;
+          if (drawX > -tileSize && drawX < VIEWPORT_WIDTH && drawY > -tileSize && drawY < VIEWPORT_HEIGHT) {
+            ctx.fillStyle = "#0d3315";
+            ctx.fillRect(drawX, drawY, tileSize, tileSize);
+            // Draw Pixel Tree Canopy Detail
+            ctx.fillStyle = "#1b5e20";
+            ctx.fillRect(drawX + 6, drawY + 6, 28, 28);
+            ctx.fillStyle = "#2e7d32";
+            ctx.fillRect(drawX + 10, drawY + 10, 20, 20);
+          }
+        }
+      }
+
+      // 3. CRYSTAL CAVE (Bottom: 0..1600 x 600..1200)
+      for (let x = 0; x < 1600; x += tileSize) {
+        for (let y = 600; y < 1200; y += tileSize) {
+          const drawX = x - camX;
+          const drawY = y - camY;
+          if (drawX > -tileSize && drawX < VIEWPORT_WIDTH && drawY > -tileSize && drawY < VIEWPORT_HEIGHT) {
+            ctx.fillStyle = ((x / tileSize + y / tileSize) % 2 === 0) ? "#181824" : "#12121c";
+            ctx.fillRect(drawX, drawY, tileSize, tileSize);
+            // Draw Cave Stone Details & Crystals
+            ctx.fillStyle = "#2a2a3d";
+            ctx.fillRect(drawX + 4, drawY + 4, 12, 12);
+            ctx.fillStyle = "#bd93f9";
+            ctx.fillRect(drawX + 26, drawY + 20, 6, 12);
+          }
+        }
+      }
+
+      // BIOME BOUNDARY LINES
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(800 - camX, -camY);
+      ctx.lineTo(800 - camX, 600 - camY);
+      ctx.moveTo(-camX, 600 - camY);
+      ctx.lineTo(1600 - camX, 600 - camY);
+      ctx.stroke();
+
+      // REGION LABELS
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      ctx.fillText("🌿 SUNNY MEADOW", 40 - camX, 40 - camY);
+      ctx.fillText("🌲 DEEP FOREST", 840 - camX, 40 - camY);
+      ctx.fillText("🦇 CRYSTAL CAVE", 40 - camX, 640 - camY);
+    }
+
+    /* ==========================================================================
+       4. DRAWING CUSTOM PIXEL ART PETS
+       ========================================================================== */
+    function drawPixelPet(pet, camX, camY) {
+      const stageKey = getStageKey(pet.xp);
+      const grid = pixelArtMap[pet.type][stageKey];
+      
+      // Scale multiplier based on evolution stage
+      let scale = 3;
+      if (stageKey === "teen") scale = 4;
+      if (stageKey === "adult") scale = 5;
+
+      const pixelSize = scale;
+      const totalSize = 8 * pixelSize;
+      const startX = pet.x - camX - totalSize / 2;
+      const startY = pet.y - camY - totalSize / 2;
+
+      // Draw Pixel Grid Matrix
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const val = grid[r][c];
+          if (val !== 0) {
+            if (val === 1) ctx.fillStyle = pet.color; // Custom Color
+            else if (val === 2) ctx.fillStyle = "#222222"; // Eye/Detail
+            else if (val === 3) ctx.fillStyle = "#ff5555"; // Nose/Feature Accent
+
+            ctx.fillRect(startX + c * pixelSize, startY + r * pixelSize, pixelSize, pixelSize);
+          }
+        }
+      }
+
+      // DRAW PET NAME TAG
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(pet.name, pet.x - camX, pet.y - camY - totalSize / 2 - 8);
+    }
+
+    /* ==========================================================================
+       5. GAME LOOP & MOVEMENT LOGIC
+       ========================================================================== */
+    function updatePlayerMovement() {
+      if (keys["ArrowUp"] || keys["w"] || keys["W"]) player.y -= player.speed;
+      if (keys["ArrowDown"] || keys["s"] || keys["S"]) player.y += player.speed;
+      if (keys["ArrowLeft"] || keys["a"] || keys["A"]) player.x -= player.speed;
+      if (keys["ArrowRight"] || keys["d"] || keys["D"]) player.x += player.speed;
+
+      player.x = Math.max(10, Math.min(WORLD_WIDTH - 10, player.x));
+      player.y = Math.max(10, Math.min(WORLD_HEIGHT - 10, player.y));
+    }
+
+    function checkPetProximity() {
+      let foundNearPet = false;
+
+      animals.forEach(pet => {
+        const dx = player.x - pet.x;
+        const dy = player.y - pet.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < 50) {
+          foundNearPet = true;
+          if (activePet !== pet) {
+            activePet = pet;
+            openCareModal(pet);
+          }
+        }
+      });
+
+      if (!foundNearPet && activePet !== null) {
+        activePet = null;
+        document.getElementById("care-modal").classList.add("hidden");
+      }
+    }
+
+    function renderGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let camX = player.x - VIEWPORT_WIDTH / 2;
+      let camY = player.y - VIEWPORT_HEIGHT / 2;
+
+      camX = Math.max(0, Math.min(WORLD_WIDTH - VIEWPORT_WIDTH, camX));
+      camY = Math.max(0, Math.min(WORLD_HEIGHT - VIEWPORT_HEIGHT, camY));
+
+      // Draw Environment & Background Tiles
+      drawWorldBiomes(camX, camY);
+
+      // Draw Pixel Pets
+      animals.forEach(pet => drawPixelPet(pet, camX, camY));
+
+      // Draw Ranger Player (Pixel Style Circle)
+      ctx.beginPath();
+      ctx.arc(player.x - camX, player.y - camY, player.size, 0, Math.PI * 2);
+      ctx.fillStyle = player.color;
+      ctx.fill();
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillStyle = "#f1fa8c";
+      ctx.textAlign = "center";
+      ctx.fillText("RANGER", player.x - camX, player.y - camY - 22);
+    }
+
+    function gameLoop() {
+      updatePlayerMovement();
+      checkPetProximity();
+      renderGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ==========================================================================
+       6. CARE MODAL & INTERACTION HANDLERS
+       ========================================================================== */
+    function openCareModal(pet) {
+      const modal = document.getElementById("care-modal");
+      modal.classList.remove("hidden");
+
+      document.getElementById("pet-name-input").value = pet.name;
+      document.getElementById("pet-color-picker").value = pet.color;
+      updateModalStats();
+    }
+
+    function updateModalStats() {
+      if (!activePet) return;
+      const stageKey = getStageKey(activePet.xp);
+
+      document.getElementById("modal-title").textContent = activePet.name;
+      document.getElementById("modal-stage").textContent = `${stageKey.toUpperCase()} STAGE (${activePet.type})`;
+
+      document.getElementById("hunger-val").textContent = activePet.hunger + "%";
+      document.getElementById("hunger-fill").style.width = activePet.hunger + "%";
+
+      document.getElementById("happiness-val").textContent = activePet.happiness + "%";
+      document.getElementById("happiness-fill").style.width = activePet.happiness + "%";
+
+      document.getElementById("xp-val").textContent = `${activePet.xp} / 100`;
+      document.getElementById("xp-fill").style.width = Math.min(100, activePet.xp) + "%";
+    }
+
+    function addXP(amount) {
+      if (!activePet) return;
+      activePet.xp = Math.min(100, activePet.xp + amount);
+      updateModalStats();
+      saveData();
+    }
+
+    function feedCurrentPet() {
+      if (!activePet) return;
+      activePet.hunger = Math.min(100, activePet.hunger + 20);
+      addXP(15);
+    }
+
+    function petCurrentPet() {
+      if (!activePet) return;
+      activePet.happiness = Math.min(100, activePet.happiness + 15);
+      addXP(10);
+    }
+
+    function giveSpecialTreat() {
+      if (!activePet) return;
+      activePet.hunger = 100;
+      activePet.happiness = 100;
+      addXP(35);
+    }
+
+    // CUSTOMIZATION INPUT EVENTS
+    document.getElementById("pet-name-input").addEventListener("input", (e) => {
+      if (activePet) {
+        activePet.name = e.target.value || activePet.type;
+        updateModalStats();
+        saveData();
+      }
+    });
+
+    document.getElementById("pet-color-picker").addEventListener("input", (e) => {
+      if (activePet) {
+        activePet.color = e.target.value;
+        saveData();
+      }
+    });
+
+    function saveData() {
+      localStorage.setItem("openWorldSanctuaryData", JSON.stringify(animals));
+    }
+
+    // STAT DECAY OVER TIME
+    setInterval(() => {
+      animals.forEach(pet => {
+        pet.hunger = Math.max(0, pet.hunger - 2);
+        pet.happiness = Math.max(0, pet.happiness - 1);
+      });
+      if (activePet) updateModalStats();
+      saveData();
+    }, 4000);
+
+    // START GAME LOOP
+    gameLoop();
+  </script>
+</body>
+</html>

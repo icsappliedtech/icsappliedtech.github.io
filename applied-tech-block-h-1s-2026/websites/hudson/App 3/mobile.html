@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinite Wordle Generator</title>
+  <style>
+    /* ==========================================
+       1. GLOBAL STYLES & MOBILE CONTAINER
+       ========================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121213;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      /* Padding at bottom so content isn't hidden by the fixed bottom nav */
+      padding-bottom: 70px;
+    }
+
+    /* SINGLE VERTICAL COLUMN APP LAYOUT */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 10px 0 5px 0;
+      letter-spacing: 2px;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+
+    /* SCORE DISPLAY AREA */
+    .score-board {
+      font-size: 1rem;
+      margin-bottom: 15px;
+      color: #a7a7a8;
+      text-align: center;
+    }
+
+    /* ==========================================
+       2. GAME GRID & TILES
+       ========================================== */
+    #grid {
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 15px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    /* ENLARGED TILES FOR BETTER VISIBILITY ON MOBILE */
+    .tile {
+      width: 55px;
+      height: 55px;
+      border: 2px solid #3a3a3c;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    /* TILE COLOR STATES */
+    .correct {
+      background-color: #538d4e;
+      border-color: #538d4e;
+    }
+
+    .present {
+      background-color: #b59f3b;
+      border-color: #b59f3b;
+    }
+
+    .absent {
+      background-color: #3a3a3c;
+      border-color: #3a3a3c;
+    }
+
+    /* ==========================================
+       3. CONTROLS & TOUCH-FRIENDLY BUTTONS
+       ========================================== */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 300px;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    /* LARGER INPUT & BUTTON TOUCH TARGETS FOR FINGERS */
+    input {
+      padding: 12px;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      text-align: center;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #3a3a3c;
+      background-color: #121213;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: #538d4e;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+      /* Minimum 44px tap target height for touch accessibility */
+      min-height: 48px;
+    }
+
+    button:hover {
+      background-color: #457541;
+    }
+
+    #next-btn {
+      background-color: #2b70c9;
+      display: none;
+    }
+
+    #next-btn:hover {
+      background-color: #1e5296;
+    }
+
+    /* MESSAGE DISPLAY */
+    #message {
+      height: 25px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #f87171;
+      text-align: center;
+    }
+
+    /* ==========================================
+       4. MOBILE BOTTOM NAVIGATION BAR
+       ========================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #18181c;
+      border-top: 1px solid #3a3a3c;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #a7a7a8;
+      font-size: 0.75rem;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      color: #538d4e;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SINGLE VERTICAL COLUMN CONTAINER -->
+  <div class="app-container">
+    <h1>INFINITE WORDLE</h1>
+
+    <div class="score-board">
+      Played: <span id="played-count">0</span> | Won: <span id="won-count">0</span>
+    </div>
+
+    <!-- GAME GRID -->
+    <div id="grid"></div>
+
+    <!-- TOUCH CONTROLS -->
+    <div class="controls">
+      <input type="text" id="guess-input" maxlength="5" placeholder="5 Letters">
+      <button id="submit-btn">GUESS</button>
+      <button id="next-btn">NEXT WORD ➔</button>
+    </div>
+
+    <!-- STATUS & ERROR MESSAGE -->
+    <div id="message">Loading complete dictionary...</div>
+  </div>
+
+  <!-- FIXED MOBILE NAVIGATION BAR -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <span class="nav-icon">🎮</span>
+      <span>Play</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">📊</span>
+      <span>Stats</span>
+    </div>
+    <div class="nav-item">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <script>
+    // FALLBACK WORDS (Used only if offline or fetch fails)
+    const FALLBACK_WORDS = ["APPLE", "BRAIN", "CLOCK", "DRIVE", "EARTH", "FLAME", "GRAPE", "HOUSE", "IMAGE", "PLANT", "SHARK", "SMART", "WATER"];
+
+    // SET DATA STRUCTURE: Holds full dictionary for validation
+    let validDictionary = new Set();
+
+    const MAX_ATTEMPTS = 6;
+    let secretWord = "";
+    let currentAttempt = 0;
+
+    // SCORE TRACKING (Saved in localStorage)
+    let gamesPlayed = parseInt(localStorage.getItem("wordle_played")) || 0;
+    let gamesWon = parseInt(localStorage.getItem("wordle_won")) || 0;
+
+    // DOM ELEMENTS
+    const grid = document.getElementById("grid");
+    const guessInput = document.getElementById("guess-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const message = document.getElementById("message");
+    const playedDisplay = document.getElementById("played-count");
+    const wonDisplay = document.getElementById("won-count");
+
+    // FUNCTION: Pre-loads complete dictionary on app startup
+    async function loadFullDictionary() {
+      try {
+        const response = await fetch("https://raw.githubusercontent.com/tabatkins/wordle-list/main/words");
+        const text = await response.text();
+        const wordsArray = text.split("\n").map(w => w.trim().toUpperCase());
+        validDictionary = new Set(wordsArray);
+        message.textContent = "";
+      } catch (error) {
+        validDictionary = new Set(FALLBACK_WORDS);
+        message.textContent = "";
+      }
+    }
+
+    // ASYNC FUNCTION: Generates a brand-new target word dynamically from a web API
+    async function generateNewSecretWord() {
+      try {
+        const response = await fetch("https://random-word-api.herokuapp.com/word?length=5");
+        const data = await response.json();
+        secretWord = data[0].toUpperCase();
+        validDictionary.add(secretWord);
+      } catch (error) {
+        const randomIndex = Math.floor(Math.random() * FALLBACK_WORDS.length);
+        secretWord = FALLBACK_WORDS[randomIndex];
+      }
+    }
+
+    // FUNCTION: Initializes a fresh game round
+    async function initGame() {
+      grid.innerHTML = "";
+      
+      message.style.color = "#a7a7a8";
+      message.textContent = "Generating new word...";
+      
+      await generateNewSecretWord();
+
+      currentAttempt = 0;
+      message.textContent = "";
+      message.style.color = "#f87171";
+      guessInput.value = "";
+      guessInput.disabled = false;
+      submitBtn.style.display = "block";
+      nextBtn.style.display = "none";
+
+      playedDisplay.textContent = gamesPlayed;
+      wonDisplay.textContent = gamesWon;
+
+      // Create empty 6x5 grid
+      for (let i = 0; i < MAX_ATTEMPTS; i++) {
+        const row = document.createElement("div");
+        row.className = "row";
+        for (let j = 0; j < 5; j++) {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.id = `tile-${i}-${j}`;
+          row.appendChild(tile);
+        }
+        grid.appendChild(row);
+      }
+    }
+
+    // FUNCTION: Handles guess evaluation
+    function handleGuess() {
+      const guess = guessInput.value.toUpperCase();
+
+      // 1. Length Check
+      if (guess.length !== 5) {
+        message.style.color = "#f87171";
+        message.textContent = "Please enter a 5-letter word!";
+        return;
+      }
+
+      // 2. High-Speed Instant Local Validation Check
+      if (!validDictionary.has(guess)) {
+        message.style.color = "#f87171";
+        message.textContent = "Not in word list!";
+        return;
+      }
+
+      message.textContent = "";
+
+      // Evaluate guess logic
+      const secretLetters = secretWord.split("");
+      const guessLetters = guess.split("");
+
+      // FIRST PASS: Green (Exact match)
+      for (let i = 0; i < 5; i++) {
+        const tile = document.getElementById(`tile-${currentAttempt}-${i}`);
+        tile.textContent = guessLetters[i];
+
+        if (guessLetters[i] === secretLetters[i]) {
+          tile.classList.add("correct");
+          secretLetters[i] = null;
+          guessLetters[i] = null;
+        }
+      }
+
+      // SECOND PASS: Yellow (Wrong spot) & Grey (Absent)
+      for (let i = 0; i < 5; i++) {
+        if (guessLetters[i] !== null) {
+          const tile = document.getElementById(`tile-${currentAttempt}-${i}`);
+          const foundIndex = secretLetters.indexOf(guessLetters[i]);
+
+          if (foundIndex !== -1) {
+            tile.classList.add("present");
+            secretLetters[foundIndex] = null;
+          } else {
+            tile.classList.add("absent");
+          }
+        }
+      }
+
+      // Check Win
+      if (guess === secretWord) {
+        message.style.color = "#4ade80";
+        message.textContent = "🎉 You Won! Great job!";
+        gamesPlayed++;
+        gamesWon++;
+        saveStats();
+        endGame();
+        return;
+      }
+
+      currentAttempt++;
+      guessInput.value = "";
+
+      // Check Loss
+      if (currentAttempt === MAX_ATTEMPTS) {
+        message.style.color = "#f87171";
+        message.textContent = `Game Over! The word was: ${secretWord}`;
+        gamesPlayed++;
+        saveStats();
+        endGame();
+      }
+    }
+
+    function saveStats() {
+      localStorage.setItem("wordle_played", gamesPlayed);
+      localStorage.setItem("wordle_won", gamesWon);
+      playedDisplay.textContent = gamesPlayed;
+      wonDisplay.textContent = gamesWon;
+    }
+
+    function endGame() {
+      guessInput.disabled = true;
+      submitBtn.style.display = "none";
+      nextBtn.style.display = "block";
+    }
+
+    // EVENT LISTENERS
+    submitBtn.addEventListener("click", handleGuess);
+    nextBtn.addEventListener("click", initGame);
+    
+    guessInput.addEventListener("keyup", function(event) {
+      if (event.key === "Enter" && !guessInput.disabled) {
+        handleGuess();
+      }
+    });
+
+    // STARTUP PROCESS
+    async function startApp() {
+      await loadFullDictionary();
+      await initGame();
+    }
+
+    startApp();
+  </script>
+</body>
+</html>

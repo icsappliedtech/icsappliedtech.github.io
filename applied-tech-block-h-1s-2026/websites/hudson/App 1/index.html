@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily To-Do List - Desktop</title>
+  
+  <style>
+    /* GLOBAL BOX SIZING: Ensures padding doesn't break layout widths */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* DESKTOP PAGE BACKDROP: Centers the app nicely on a wide monitor */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e9ecef;
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    /* MAIN DESKTOP CARD CONTAINER: Wider layout with a soft drop shadow */
+    .todo-app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 720px; /* Wider width suited for laptop & desktop screens */
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden; /* Keeps header corners rounded */
+    }
+
+    /* DESKTOP TOP NAVIGATION BAR: Replaces the mobile bottom bar */
+    .top-nav {
+      background-color: #007bff;
+      color: white;
+      padding: 16px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-item {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    /* HOVER EFFECT: Gives visual feedback when moving a mouse cursor over links */
+    .nav-item:hover, .nav-item.active {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* MAIN CONTENT PADDING AREA */
+    .app-content {
+      padding: 30px;
+    }
+
+    /* HEADING STYLING */
+    h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: #333;
+      font-size: 24px;
+    }
+
+    /* HORIZONTAL INPUT LAYOUT: Places text box and button side-by-side */
+    .input-container {
+      display: flex;
+      flex-direction: row; /* Side-by-side instead of stacked */
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    /* DESKTOP TEXT INPUT FIELD */
+    input[type="text"] {
+      flex: 1; /* Takes up all remaining space next to the button */
+      padding: 12px 16px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    /* FOCUS EFFECT: Highlights the box when you click inside to type */
+    input[type="text"]:focus {
+      border-color: #007bff;
+    }
+
+    /* DESKTOP ADD BUTTON */
+    button.add-btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background-color 0.2s;
+    }
+
+    button.add-btn:hover {
+      background-color: #218838;
+    }
+
+    /* UNORDERED LIST AREA */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    /* INDIVIDUAL TASK ITEM: Sleek desktop row with hover highlight */
+    li {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 5px solid #007bff;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    li:hover {
+      background: #f1f3f5;
+    }
+
+    /* COMPLETED TASK STYLING */
+    li.completed {
+      text-decoration: line-through;
+      color: #888;
+      border-left-color: #6c757d;
+      opacity: 0.7;
+    }
+
+    /* COMPACT DELETE BUTTON FOR MOUSE CLICKS */
+    .delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      margin-left: 15px;
+      transition: background-color 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: #c82333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN DESKTOP CARD CONTAINER -->
+  <div class="todo-app">
+    
+    <!-- TOP NAVIGATION HEADER: Designed for desktop screens -->
+    <div class="top-nav">
+      <div class="brand-title">
+        <span>📝</span>
+        <span>TaskMaster Desktop</span>
+      </div>
+      <div class="nav-links">
+        <span class="nav-item active">My Tasks</span>
+        <span class="nav-item">Settings</span>
+      </div>
+    </div>
+
+    <!-- APP WORKSPACE -->
+    <div class="app-content">
+      <h2>Daily To-Do List</h2>
+      
+      <!-- INPUT AREA: Side-by-side row for keyboard & mouse efficiency -->
+      <div class="input-container">
+        <input type="text" id="task-input" placeholder="Type a new task and press Enter...">
+        <button class="add-btn" id="add-btn">Add Task</button>
+      </div>
+
+      <!-- TASK LIST AREA: Dynamic container where JavaScript injects tasks -->
+      <ul id="task-list"></ul>
+    </div>
+
+  </div>
+
+  <script>
+    // VARIABLE: Load saved tasks from localStorage OR start with an empty array
+    let tasks = JSON.parse(localStorage.getItem("myTodoList")) || [];
+
+    // DOM ELEMENTS: Grab HTML elements by their IDs so JavaScript can control them
+    const taskInput = document.getElementById("task-input");
+    const addBtn = document.getElementById("add-btn");
+    const taskList = document.getElementById("task-list");
+
+    // FUNCTION: Renders all tasks onto the screen
+    function renderTasks() {
+      // Clear current list before redrawing
+      taskList.innerHTML = "";
+
+      // Loop through every task object inside our tasks array
+      tasks.forEach((task, index) => {
+        // Create a new <li> element
+        const li = document.createElement("li");
+        if (task.completed) {
+          li.classList.add("completed");
+        }
+
+        // Create text span and allow clicking it to mark complete/incomplete
+        const textSpan = document.createElement("span");
+        textSpan.textContent = task.text;
+        textSpan.style.cursor = "pointer";
+        textSpan.style.flex = "1";
+        textSpan.addEventListener("click", () => toggleTask(index));
+
+        // Create Delete Button
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.addEventListener("click", () => deleteTask(index));
+
+        // Put the text and delete button inside the <li>, then put <li> inside <ul>
+        li.appendChild(textSpan);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      // Save updated array to browser localStorage so tasks stay after refreshing
+      localStorage.setItem("myTodoList", JSON.stringify(tasks));
+    }
+
+    // FUNCTION: Add a new task to the array
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") return; // Stop if the input box is empty
+
+      // Add new task object to the list
+      tasks.push({ text: text, completed: false });
+      
+      // Clear input box and refresh the list on screen
+      taskInput.value = "";
+      renderTasks();
+    }
+
+    // FUNCTION: Flip a task between completed and active
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      renderTasks();
+    }
+
+    // FUNCTION: Remove a task from the array
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      renderTasks();
+    }
+
+    // EVENT LISTENERS: Run addTask() when clicking the button OR pressing Enter
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    // INITIAL RENDER: Display saved tasks as soon as the page opens
+    renderTasks();
+  </script>
+</body>
+</html>
