@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👽 Alien Space Runner</title>
+  <style>
+    /* RESET AND BASE LAYOUT STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* CENTERS THE GAME CARD ON THE SCREEN */
+    body {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #00f2fe;
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+    }
+
+    p {
+      color: #a7a9be;
+      margin-bottom: 15px;
+      font-size: 0.95rem;
+    }
+
+    /* GAME CANVAS STYLING WITH A NEON BORDER */
+    #gameCanvas {
+      background-color: #0b0c10;
+      border: 3px solid #4facfe;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(79, 172, 254, 0.4);
+      cursor: pointer;
+    }
+
+    /* RESTART BUTTON */
+    .restart-btn {
+      margin-top: 15px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+      color: #0b0c10;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.8);
+    }
+
+    .restart-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GAME HEADING & CONTROLS INSTRUCTION -->
+  <h1>👽 Alien Space Runner</h1>
+  <p>Press <strong>SPACEBAR</strong>, <strong>UP ARROW</strong>, or <strong>CLICK</strong> to Jump!</p>
+
+  <!-- CANVAS DISPLAY SURFACE -->
+  <canvas id="gameCanvas" width="600" height="300"></canvas>
+
+  <!-- CONTROLS -->
+  <button class="restart-btn" id="restartBtn">Play / Restart Game</button>
+
+  <script>
+    // ==========================================
+    // 1. SETUP CANVAS & CONTEXT
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // ==========================================
+    // 2. GAME VARIABLES & PHYSICS CONSTANTS
+    // ==========================================
+    const gravity = 0.6;
+    const groundY = 230; // Y coordinate for ground level
+
+    let score = 0;
+    let highScore = localStorage.getItem('alienRunnerHighScore') || 0;
+    let gameOver = false;
+    let gameStarted = false;
+    let frameCount = 0;
+
+    // PLAYER CHARACTER OBJECT
+    const player = {
+      x: 60,
+      y: groundY - 35,
+      width: 35,
+      height: 35,
+      velocityY: 0,
+      jumpPower: -11,
+      isGrounded: true,
+      emoji: '👽'
+    };
+
+    // MOVING BACKGROUND STARS ARRAY
+    const stars = [];
+    for (let i = 0; i < 40; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (groundY - 20),
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 1.5 + 0.5
+      });
+    }
+
+    // OBSTACLES ARRAY
+    let obstacles = [];
+
+    // ==========================================
+    // 3. INPUT HANDLING
+    // ==========================================
+
+    function triggerJump() {
+      if (!gameStarted) {
+        gameStarted = true;
+        return;
+      }
+
+      if (gameOver) {
+        resetGame();
+        return;
+      }
+
+      // Jump only if the player is touching the ground
+      if (player.isGrounded) {
+        player.velocityY = player.jumpPower;
+        player.isGrounded = false;
+      }
+    }
+
+    // Listen for Space or ArrowUp keys
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') {
+        e.preventDefault(); // Prevents page from scrolling down
+        triggerJump();
+      }
+    });
+
+    // Listen for canvas clicks / mobile taps
+    canvas.addEventListener('click', triggerJump);
+    restartBtn.addEventListener('click', () => {
+      if (gameOver || !gameStarted) {
+        resetGame();
+      }
+    });
+
+    // ==========================================
+    // 4. GAME LOGIC & SPANNING OBSTACLES
+    // ==========================================
+
+    function resetGame() {
+      score = 0;
+      frameCount = 0;
+      gameOver = false;
+      gameStarted = true;
+      obstacles = [];
+      player.y = groundY - player.height;
+      player.velocityY = 0;
+      player.isGrounded = true;
+    }
+
+    // Spawns space meteor rocks periodically
+    function spawnObstacle() {
+      // Spawn roughly every 90-130 frames
+      if (frameCount % Math.floor(90 + Math.random() * 40) === 0) {
+        obstacles.push({
+          x: canvas.width,
+          y: groundY - 30,
+          width: 30,
+          height: 30,
+          speed: 5 + Math.floor(score / 100), // Speed increases as score increases!
+          emoji: '🪨'
+        });
+      }
+    }
+
+    // Check collision between alien bounding box and obstacle
+    function checkCollision(p, o) {
+      return (
+        p.x < o.x + o.width - 5 &&
+        p.x + p.width - 5 > o.x &&
+        p.y < o.y + o.height &&
+        p.y + p.height > o.y
+      );
+    }
+
+    function update() {
+      if (!gameStarted || gameOver) return;
+
+      frameCount++;
+      score++;
+
+      // Update High Score
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('alienRunnerHighScore', highScore);
+      }
+
+      // --- MOVING BACKGROUND LOGIC ---
+      // Move background stars to the left to create space scrolling motion
+      stars.forEach(star => {
+        star.x -= star.speed;
+        if (star.x < 0) star.x = canvas.width; // Wrap back to right side
+      });
+
+      // --- PLAYER PHYSICS ---
+      player.velocityY += gravity;
+      player.y += player.velocityY;
+
+      // Ground Collision Check
+      if (player.y >= groundY - player.height) {
+        player.y = groundY - player.height;
+        player.velocityY = 0;
+        player.isGrounded = true;
+      }
+
+      // --- OBSTACLES LOGIC ---
+      spawnObstacle();
+
+      obstacles.forEach((obs, index) => {
+        obs.x -= obs.speed; // Move obstacle left toward alien
+
+        // Check for collision with alien
+        if (checkCollision(player, obs)) {
+          gameOver = true;
+        }
+
+        // Remove off-screen obstacles to keep performance clean
+        if (obs.x + obs.width < 0) {
+          obstacles.splice(index, 1);
+        }
+      });
+    }
+
+    // ==========================================
+    // 5. DRAWING & RENDERING
+    // ==========================================
+
+    function draw() {
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // --- DRAW MOVING STARFIELD BACKGROUND ---
+      ctx.fillStyle = '#ffffff';
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // --- DRAW GLOWING SPACE GROUND ---
+      ctx.strokeStyle = '#00f2fe';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(canvas.width, groundY);
+      ctx.stroke();
+
+      // Draw ground terrain pattern underneath line
+      ctx.fillStyle = '#121324';
+      ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+      // --- DRAW OBSTACLES ---
+      obstacles.forEach(obs => {
+        ctx.font = `${obs.height}px Segoe UI`;
+        ctx.fillText(obs.emoji, obs.x, obs.y + obs.height - 2);
+      });
+
+      // --- DRAW ALIEN PLAYER ---
+      ctx.font = `${player.height}px Segoe UI`;
+      ctx.fillText(player.emoji, player.x, player.y + player.height - 2);
+
+      // --- DRAW SCORE & HUD ---
+      ctx.fillStyle = '#4facfe';
+      ctx.font = 'bold 16px Segoe UI';
+      ctx.fillText(`Score: ${score}`, 20, 30);
+      ctx.fillText(`High Score: ${highScore}`, 450, 30);
+
+      // --- OVERLAY MESSAGES ---
+      if (!gameStarted) {
+        ctx.fillStyle = '#00f2fe';
+        ctx.font = 'bold 22px Segoe UI';
+        ctx.fillText('PRESS SPACEBAR / CLICK TO START', 110, 150);
+      } else if (gameOver) {
+        ctx.fillStyle = '#ff4b5c';
+        ctx.font = 'bold 28px Segoe UI';
+        ctx.fillText('💥 GAME OVER!', 210, 130);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '18px Segoe UI';
+        ctx.fillText('Click or Press Space to Try Again', 160, 170);
+      }
+    }
+
+    // ==========================================
+    // 6. MAIN GAME LOOP
+    // ==========================================
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop); // Continuously loops at 60 FPS
+    }
+
+    // Start game animation loop
+    gameLoop();
+  </script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- VIEWPORT META TAG: Scales web page to device width to prevent mobile scaling issues -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wild Animal Soundboard</title>
+  <style>
+    /* RESET AND BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY CONTAINER: Jungle theme with bottom padding reserved for navigation bar */
+    body {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #333333;
+      padding-bottom: 80px; /* Prevents bottom nav bar from covering list content */
+      min-height: 100vh;
+    }
+
+    /* STICKY HEADER: Pinned top title for quick reference on mobile */
+    header {
+      background-color: #1b4332;
+      color: #ffffff;
+      text-align: center;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER */
+    .app-container {
+      max-width: 480px; /* Restricts maximum width on desktop to mimic a phone layout */
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* MAIN CARD CONTAINERS */
+    .soundboard-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    p.subtitle {
+      color: #52b788;
+      font-weight: 600;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT FOR ANIMAL BUTTONS */
+    .sound-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ENLARGED TOUCH TARGETS FOR EASY THUMB TAPPING */
+    .animal-btn {
+      width: 100%;
+      min-height: 56px; /* Generous touch target meeting mobile accessibility standards */
+      background-color: #f0fff4;
+      border: 3px solid #b7e4c7;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #2d6a4f;
+      cursor: pointer;
+      display: flex;
+      flex-direction: row; /* Horizontal button layout fits phone lists naturally */
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+      transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+
+    .animal-btn .emoji {
+      font-size: 2.2rem;
+    }
+
+    /* ACTIVE TOUCH FEEDBACK */
+    .animal-btn:active {
+      transform: scale(0.97);
+      background-color: #b7e4c7;
+    }
+
+    /* VISUAL GLOW EFFECT WHEN ANIMAL SOUND IS PLAYING */
+    .animal-btn.playing {
+      border-color: #1b4332;
+      background-color: #d8f3dc;
+      box-shadow: 0 0 15px rgba(27, 67, 50, 0.5);
+    }
+
+    /* TAB CONTENT PANELS */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 2px solid #b7e4c7;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+    }
+
+    .nav-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      color: #52b788;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-button.active {
+      color: #1b4332;
+      background-color: #e8f5e9;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header>
+    <h1>🦁 Wild Animal Soundboard</h1>
+  </header>
+
+  <!-- MAIN SINGLE COLUMN APP CONTAINER -->
+  <main class="app-container">
+
+    <!-- TAB 1: SOUNDS LIST -->
+    <section id="tab-sounds" class="tab-content active">
+      <div class="soundboard-card">
+        <p class="subtitle">Tap an animal button to play its synthesized call!</p>
+
+        <!-- SINGLE VERTICAL COLUMN LIST -->
+        <div class="sound-grid">
+          <button class="animal-btn" id="btnBear">
+            <span class="emoji">🐻</span>
+            <span>Bear Roar</span>
+          </button>
+
+          <button class="animal-btn" id="btnGoat">
+            <span class="emoji">🐐</span>
+            <span>Goat Scream</span>
+          </button>
+
+          <button class="animal-btn" id="btnLion">
+            <span class="emoji">🦁</span>
+            <span>Lion Growl</span>
+          </button>
+
+          <button class="animal-btn" id="btnElephant">
+            <span class="emoji">🐘</span>
+            <span>Elephant Trumpet</span>
+          </button>
+
+          <button class="animal-btn" id="btnFrog">
+            <span class="emoji">🐸</span>
+            <span>Frog Croak</span>
+          </button>
+
+          <button class="animal-btn" id="btnDuck">
+            <span class="emoji">🦆</span>
+            <span>Duck Quack</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ABOUT / INFO SCREEN -->
+    <section id="tab-info" class="tab-content">
+      <div class="soundboard-card">
+        <h2 style="color: #1b4332; margin-bottom: 10px;">Audio Synthesizer</h2>
+        <p style="color: #52b788; line-height: 1.5; font-weight: normal;">
+          This application uses the native Web Audio API to synthesize real-time sound frequencies directly in your browser without external audio files!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-button active" onclick="switchTab('tab-sounds', this)">
+      <span style="font-size: 20px;">🔊</span>
+      Sounds
+    </button>
+    <button class="nav-button" onclick="switchTab('tab-info', this)">
+      <span style="font-size: 20px;">ℹ️</span>
+      About
+    </button>
+  </nav>
+
+  <script>
+    // NAVIGATION SWITCHER: Toggles active view panels
+    function switchTab(tabId, clickedBtn) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      const navButtons = document.querySelectorAll('.nav-button');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      clickedBtn.classList.add('active');
+    }
+
+    // ==========================================
+    // 1. WEB AUDIO CONTEXT INITIALIZATION
+    // ==========================================
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function triggerGlow(buttonElement) {
+      buttonElement.classList.add('playing');
+      setTimeout(() => {
+        buttonElement.classList.remove('playing');
+      }, 500);
+    }
+
+    // ==========================================
+    // 2. ANIMAL SOUND SYNTHESIZERS
+    // ==========================================
+
+    function playBearRoar() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(80, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.8);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(400, now);
+      filter.frequency.linearRampToValueAtTime(150, now + 0.8);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.6, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.8);
+    }
+
+    function playGoatScream() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.7);
+
+      lfo.frequency.setValueAtTime(14, now);
+      lfoGain.gain.setValueAtTime(35, now);
+
+      lfo.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(now);
+      osc.start(now);
+      osc.stop(now + 0.7);
+      lfo.stop(now + 0.7);
+    }
+
+    function playLionGrowl() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(30, now + 0.9);
+
+      gain.gain.setValueAtTime(0.5, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.9);
+    }
+
+    function playElephantTrumpet() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
+      osc.frequency.setValueAtTime(600, now + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(450, now + 0.8);
+
+      lfo.frequency.setValueAtTime(8, now);
+      lfoGain.gain.setValueAtTime(15, now);
+      lfo.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(now);
+      osc.start(now);
+      osc.stop(now + 0.8);
+      lfo.stop(now + 0.8);
+    }
+
+    function playFrogCroak() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.linearRampToValueAtTime(85, now + 0.25);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.3, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function playDuckQuack() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(350, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.2);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    // ==========================================
+    // 3. EVENT LISTENERS
+    // ==========================================
+    document.getElementById('btnBear').addEventListener('click', function() {
+      triggerGlow(this);
+      playBearRoar();
+    });
+
+    document.getElementById('btnGoat').addEventListener('click', function() {
+      triggerGlow(this);
+      playGoatScream();
+    });
+
+    document.getElementById('btnLion').addEventListener('click', function() {
+      triggerGlow(this);
+      playLionGrowl();
+    });
+
+    document.getElementById('btnElephant').addEventListener('click', function() {
+      triggerGlow(this);
+      playElephantTrumpet();
+    });
+
+    document.getElementById('btnFrog').addEventListener('click', function() {
+      triggerGlow(this);
+      playFrogCroak();
+    });
+
+    document.getElementById('btnDuck').addEventListener('click', function() {
+      triggerGlow(this);
+      playDuckQuack();
+    });
+  </script>
+</body>
+</html>

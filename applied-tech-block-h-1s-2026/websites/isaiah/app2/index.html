@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Clicker Clone</title>
+  <style>
+    /* RESET AND BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* CENTERS THE APP ON THE SCREEN */
+    body {
+      background-color: #f3e5ab; /* Warm cookie dough background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .game-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+
+    h1 {
+      color: #5c3d2e;
+      margin-bottom: 10px;
+    }
+
+    /* DISPLAY AREA FOR COOKIE STATS */
+    .stats-box {
+      background-color: #fff8e7;
+      border: 2px solid #e0c097;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .cookie-count {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #8b4513;
+    }
+
+    .cps-count {
+      font-size: 1rem;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    /* CLICKABLE COOKIE BUTTON */
+    .cookie-btn {
+      font-size: 80px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      margin: 15px 0;
+      display: inline-block;
+    }
+
+    /* ANIMATION WHEN CLICKING THE COOKIE */
+    .cookie-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* UPGRADES SHOP SECTION */
+    .shop-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #5c3d2e;
+      margin-top: 15px;
+      margin-bottom: 10px;
+      border-top: 2px dashed #e0c097;
+      padding-top: 15px;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* INDIVIDUAL UPGRADE BUTTONS */
+    .upgrade-btn {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .upgrade-btn:hover {
+      background-color: #45a049;
+    }
+
+    /* STYLING FOR DISABLED UPGRADES (WHEN YOU CAN'T AFFORD THEM) */
+    .upgrade-btn:disabled {
+      background-color: #cccccc;
+      color: #666666;
+      cursor: not-allowed;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      margin-top: 20px;
+      background: none;
+      border: 1px solid #d32f2f;
+      color: #d32f2f;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .reset-btn:hover {
+      background-color: #ffebee;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN APP CONTAINER -->
+  <div class="game-card">
+    <h1>🍪 Cookie Clicker</h1>
+
+    <!-- THE DISPLAY AREA: Shows cookie totals and per-second speed -->
+    <div class="stats-box">
+      <div class="cookie-count" id="cookieDisplay">0 Cookies</div>
+      <div class="cps-count" id="cpsDisplay">0 cookies per second</div>
+    </div>
+
+    <!-- MAIN CLICKABLE COOKIE ICON -->
+    <button id="cookieButton" class="cookie-btn" title="Click me!">🍪</button>
+
+    <!-- SHOP SECTION FOR UPGRADES -->
+    <div class="shop-title">Upgrades Store</div>
+    <div class="shop-list">
+      <!-- UPGRADE 1: Increases cookies gained per click -->
+      <button id="buyCursor" class="upgrade-btn">
+        <span>☝️ Super Finger (+1/click)</span>
+        <span id="cursorCost">15 Cookies</span>
+      </button>
+
+      <!-- UPGRADE 2: Adds auto-cookies per second -->
+      <button id="buyBaker" class="upgrade-btn">
+        <span>👨‍🍳 Grandma Baker (+1/sec)</span>
+        <span id="bakerCost">50 Cookies</span>
+      </button>
+
+      <!-- UPGRADE 3: Higher auto-cookies per second -->
+      <button id="buyFactory" class="upgrade-btn">
+        <span>🏭 Cookie Factory (+10/sec)</span>
+        <span id="factoryCost">200 Cookies</span>
+      </button>
+    </div>
+
+    <!-- RESET GAME BUTTON -->
+    <button id="resetButton" class="reset-btn">Reset Game Progress</button>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. GAME STATE VARIABLES
+    // ==========================================
+    // Stores total cookies and clicking/auto stats
+    let cookies = 0;
+    let clickPower = 1;
+    let autoCPS = 0;
+
+    // Base costs for shop upgrades
+    let cursorCost = 15;
+    let bakerCost = 50;
+    let factoryCost = 200;
+
+    // Total count of owned upgrades
+    let cursorsOwned = 0;
+    let bakersOwned = 0;
+    let factoriesOwned = 0;
+
+    // ==========================================
+    // 2. DOM ELEMENT REFERENCES
+    // ==========================================
+    const cookieDisplay = document.getElementById('cookieDisplay');
+    const cpsDisplay = document.getElementById('cpsDisplay');
+    const cookieBtn = document.getElementById('cookieButton');
+    const buyCursorBtn = document.getElementById('buyCursor');
+    const buyBakerBtn = document.getElementById('buyBaker');
+    const buyFactoryBtn = document.getElementById('buyFactory');
+    const cursorCostDisplay = document.getElementById('cursorCost');
+    const bakerCostDisplay = document.getElementById('bakerCost');
+    const factoryCostDisplay = document.getElementById('factoryCost');
+    const resetBtn = document.getElementById('resetButton');
+
+    // ==========================================
+    // 3. FUNCTIONS
+    // ==========================================
+
+    // FUNCTION: Updates screen text and buttons based on cookie count
+    function updateUI() {
+      cookieDisplay.textContent = Math.floor(cookies) + " Cookies";
+      cpsDisplay.textContent = autoCPS + " cookies per second";
+
+      // Update button text with current costs and quantity owned
+      cursorCostDisplay.textContent = cursorCost + " Cookies (" + cursorsOwned + ")";
+      bakerCostDisplay.textContent = bakerCost + " Cookies (" + bakersOwned + ")";
+      factoryCostDisplay.textContent = factoryCost + " Cookies (" + factoriesOwned + ")";
+
+      // Enable shop buttons only when player has enough cookies
+      buyCursorBtn.disabled = cookies < cursorCost;
+      buyBakerBtn.disabled = cookies < bakerCost;
+      buyFactoryBtn.disabled = cookies < factoryCost;
+    }
+
+    // FUNCTION: Saves game data into browser localStorage
+    function saveProgress() {
+      const gameData = {
+        cookies: cookies,
+        clickPower: clickPower,
+        autoCPS: autoCPS,
+        cursorCost: cursorCost,
+        bakerCost: bakerCost,
+        factoryCost: factoryCost,
+        cursorsOwned: cursorsOwned,
+        bakersOwned: bakersOwned,
+        factoriesOwned: factoriesOwned
+      };
+      localStorage.setItem('cookieClickerSave', JSON.stringify(gameData));
+    }
+
+    // FUNCTION: Loads saved game data from memory on initial startup
+    function loadProgress() {
+      const savedData = localStorage.getItem('cookieClickerSave');
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        cookies = data.cookies || 0;
+        clickPower = data.clickPower || 1;
+        autoCPS = data.autoCPS || 0;
+        cursorCost = data.cursorCost || 15;
+        bakerCost = data.bakerCost || 50;
+        factoryCost = data.factoryCost || 200;
+        cursorsOwned = data.cursorsOwned || 0;
+        bakersOwned = data.bakersOwned || 0;
+        factoriesOwned = data.factoriesOwned || 0;
+      }
+      updateUI();
+    }
+
+    // ==========================================
+    // 4. EVENT LISTENERS
+    // ==========================================
+
+    // Click the main cookie button
+    cookieBtn.addEventListener('click', function() {
+      cookies += clickPower;
+      updateUI();
+      saveProgress();
+    });
+
+    // Buy Super Finger (+1 click power)
+    buyCursorBtn.addEventListener('click', function() {
+      if (cookies >= cursorCost) {
+        cookies -= cursorCost;
+        clickPower += 1;
+        cursorsOwned += 1;
+        cursorCost = Math.floor(cursorCost * 1.5); // Increase price by 50%
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    // Buy Grandma Baker (+1 cookie/sec)
+    buyBakerBtn.addEventListener('click', function() {
+      if (cookies >= bakerCost) {
+        cookies -= bakerCost;
+        autoCPS += 1;
+        bakersOwned += 1;
+        bakerCost = Math.floor(bakerCost * 1.5);
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    // Buy Cookie Factory (+10 cookies/sec)
+    buyFactoryBtn.addEventListener('click', function() {
+      if (cookies >= factoryCost) {
+        cookies -= factoryCost;
+        autoCPS += 10;
+        factoriesOwned += 1;
+        factoryCost = Math.floor(factoryCost * 1.5);
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    // Reset progress completely
+    resetBtn.addEventListener('click', function() {
+      if (confirm("Are you sure you want to reset all your cookie progress?")) {
+        localStorage.removeItem('cookieClickerSave');
+        cookies = 0;
+        clickPower = 1;
+        autoCPS = 0;
+        cursorCost = 15;
+        bakerCost = 50;
+        factoryCost = 200;
+        cursorsOwned = 0;
+        bakersOwned = 0;
+        factoriesOwned = 0;
+        updateUI();
+      }
+    });
+
+    // ==========================================
+    // 5. GAME LOOP & INITIALIZATION
+    // ==========================================
+
+    // Automatically add passive cookies every 1000ms (1 second)
+    setInterval(function() {
+      if (autoCPS > 0) {
+        cookies += autoCPS;
+        updateUI();
+        saveProgress();
+      }
+    }, 1000);
+
+    // Initialize game state on page load
+    loadProgress();
+  </script>
+</body>
+</html>

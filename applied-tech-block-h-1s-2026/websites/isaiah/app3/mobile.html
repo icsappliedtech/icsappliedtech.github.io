@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- VIEWPORT META TAG: Scales web page to mobile screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👽 Alien Space Runner</title>
+  <style>
+    /* IMPORT GOOGLE SANS WEB FONT */
+    @import url('https://fonts.cdnfonts.com/css/google-sans');
+
+    /* RESET AND BASE LAYOUT STYLES WITH LARGER GOOGLE SANS FONTS */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY CONTAINER: Uses Flexbox to center all game content on the screen */
+    body {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 80px; /* Leaves room for fixed bottom navigation bar */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; /* CENTERING: Keeps entire app vertically centered */
+    }
+
+    /* STICKY TOP HEADER: Pinned header for mobile screens */
+    header {
+      background-color: #0b0c10;
+      color: #00f2fe;
+      text-align: center;
+      padding: 16px;
+      width: 100%;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 242, 254, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.6rem; /* INCREASED: Larger header text for high legibility */
+      text-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER: Centered vertically and horizontally */
+    .app-container {
+      max-width: 480px; /* Limits width on desktop to mimic mobile screen dimension */
+      width: 100%;
+      margin: auto; /* CENTERING: Automatically balances space around container */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; /* CENTERING: Keeps game content centered inside container */
+      gap: 16px;
+      flex-grow: 1; /* Pushes container to occupy full available vertical space */
+    }
+
+    /* TAB CONTENT PANELS */
+    .tab-content {
+      display: none;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    /* MAIN GAME CARD CONTAINER */
+    .game-card {
+      background: rgba(11, 12, 16, 0.85);
+      border: 1px solid #302b63;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    p.instructions {
+      color: #a7a9be;
+      font-size: 1.1rem; /* INCREASED: Larger instruction text */
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    /* CANVAS RESPONSIVE SCALING */
+    #gameCanvas {
+      background-color: #0b0c10;
+      border: 3px solid #4facfe;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+      cursor: pointer;
+      width: 100%; /* Expands canvas dynamically to mobile screen width */
+      height: auto;
+      aspect-ratio: 2 / 1; /* Locks internal 600x300 proportion */
+      touch-action: manipulation; /* Disables unwanted double-tap zoom delay on mobile */
+    }
+
+    /* ENLARGED TOUCH TARGET BUTTONS (58px MIN HEIGHT) */
+    .touch-btn {
+      width: 100%;
+      min-height: 58px; /* Touch target standard for mobile accessibility */
+      font-size: 1.25rem; /* INCREASED: Larger button text */
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+
+    .jump-btn {
+      background: linear-gradient(90deg, #00f2fe 0%, #4facfe 100%);
+      color: #0b0c10;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+    }
+
+    .jump-btn:active {
+      transform: scale(0.97);
+      background: #00f2fe;
+    }
+
+    .restart-btn {
+      background: transparent;
+      color: #4facfe;
+      border: 2px solid #4facfe;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.97);
+      background: rgba(79, 172, 254, 0.2);
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background-color: #0b0c10;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 2px solid #302b63;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .nav-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      font-size: 14px; /* INCREASED: Larger nav button labels */
+      font-weight: bold;
+      color: #a7a9be;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .nav-button.active {
+      color: #00f2fe;
+      background-color: rgba(0, 242, 254, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header>
+    <h1>👽 Alien Space Runner</h1>
+  </header>
+
+  <!-- MAIN SINGLE COLUMN APP CONTAINER (CENTERED) -->
+  <main class="app-container">
+
+    <!-- TAB 1: GAME SCREEN -->
+    <section id="tab-game" class="tab-content active">
+      <div class="game-card">
+        <p class="instructions">Tap the screen or Jump button to leap over meteor rocks!</p>
+
+        <!-- CANVAS DISPLAY SURFACE -->
+        <canvas id="gameCanvas" width="600" height="300"></canvas>
+      </div>
+
+      <!-- ENLARGED TOUCH ACTION BUTTONS -->
+      <button class="touch-btn jump-btn" id="mobileJumpBtn">🚀 JUMP!</button>
+      <button class="touch-btn restart-btn" id="restartBtn">🔄 Restart Game</button>
+    </section>
+
+    <!-- TAB 2: INSTRUCTIONS & STATS SCREEN -->
+    <section id="tab-info" class="tab-content">
+      <div class="game-card">
+        <h2 style="color: #00f2fe; margin-bottom: 12px; font-size: 1.5rem;">How to Play</h2>
+        <p style="color: #ffffff; line-height: 1.6; text-align: left; margin-bottom: 10px; font-size: 1.1rem;">
+          • Tap <strong>JUMP!</strong> or tap anywhere on the game screen to leap.<br>
+          • Avoid incoming 🪨 space rocks.<br>
+          • Speed increases as your score climbs!
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-button active" onclick="switchTab('tab-game', this)">
+      <span style="font-size: 20px;">🎮</span>
+      Play Game
+    </button>
+    <button class="nav-button" onclick="switchTab('tab-info', this)">
+      <span style="font-size: 20px;">ℹ️</span>
+      How to Play
+    </button>
+  </nav>
+
+  <script>
+    // NAVIGATION SWITCHER: Toggles active view panels
+    function switchTab(tabId, clickedBtn) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      const navButtons = document.querySelectorAll('.nav-button');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      clickedBtn.classList.add('active');
+    }
+
+    // ==========================================
+    // 1. SETUP CANVAS & CONTEXT
+    // ==========================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const restartBtn = document.getElementById('restartBtn');
+    const mobileJumpBtn = document.getElementById('mobileJumpBtn');
+
+    // ==========================================
+    // 2. GAME VARIABLES & PHYSICS CONSTANTS
+    // ==========================================
+    const gravity = 0.6;
+    const groundY = 230; // Y coordinate for ground level
+
+    let score = 0;
+    let highScore = localStorage.getItem('alienRunnerHighScore') || 0;
+    let gameOver = false;
+    let gameStarted = false;
+    let frameCount = 0;
+
+    // PLAYER CHARACTER OBJECT
+    const player = {
+      x: 60,
+      y: groundY - 35,
+      width: 35,
+      height: 35,
+      velocityY: 0,
+      jumpPower: -11,
+      isGrounded: true,
+      emoji: '👽'
+    };
+
+    // MOVING BACKGROUND STARS ARRAY
+    const stars = [];
+    for (let i = 0; i < 40; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * (groundY - 20),
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 1.5 + 0.5
+      });
+    }
+
+    // OBSTACLES ARRAY
+    let obstacles = [];
+
+    // ==========================================
+    // 3. INPUT HANDLING (INSTANT JUMP RESPONSE)
+    // ==========================================
+
+    function triggerJump() {
+      if (!gameStarted) {
+        gameStarted = true;
+        return;
+      }
+
+      if (gameOver) {
+        resetGame();
+        return;
+      }
+
+      // Jump only if the player is touching the ground
+      if (player.isGrounded) {
+        player.velocityY = player.jumpPower;
+        player.isGrounded = false;
+      }
+    }
+
+    // Listen for Space or ArrowUp keys (KeyDown fires on immediate press)
+    window.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'ArrowUp') && !e.repeat) {
+        e.preventDefault(); // Prevents page from scrolling down
+        triggerJump();
+      }
+    });
+
+    // INSTANT TOUCH & CLICK: 'pointerdown' replaces 'click' to remove tap release latency
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      triggerJump();
+    });
+
+    // Dedicated Mobile Jump Button Listener using pointerdown for instant response
+    mobileJumpBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerJump();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      if (gameOver || !gameStarted) {
+        resetGame();
+      }
+    });
+
+    // ==========================================
+    // 4. GAME LOGIC & SPANNING OBSTACLES
+    // ==========================================
+
+    function resetGame() {
+      score = 0;
+      frameCount = 0;
+      gameOver = false;
+      gameStarted = true;
+      obstacles = [];
+      player.y = groundY - player.height;
+      player.velocityY = 0;
+      player.isGrounded = true;
+    }
+
+    // Spawns space meteor rocks periodically
+    function spawnObstacle() {
+      // Spawn roughly every 90-130 frames
+      if (frameCount % Math.floor(90 + Math.random() * 40) === 0) {
+        obstacles.push({
+          x: canvas.width,
+          y: groundY - 30,
+          width: 30,
+          height: 30,
+          speed: 5 + Math.floor(score / 100), // Speed increases as score increases!
+          emoji: '🪨'
+        });
+      }
+    }
+
+    // Check collision between alien bounding box and obstacle
+    function checkCollision(p, o) {
+      return (
+        p.x < o.x + o.width - 5 &&
+        p.x + p.width - 5 > o.x &&
+        p.y < o.y + o.height &&
+        p.y + p.height > o.y
+      );
+    }
+
+    function update() {
+      if (!gameStarted || gameOver) return;
+
+      frameCount++;
+      score++;
+
+      // Update High Score
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('alienRunnerHighScore', highScore);
+      }
+
+      // --- MOVING BACKGROUND LOGIC ---
+      // Move background stars to the left to create space scrolling motion
+      stars.forEach(star => {
+        star.x -= star.speed;
+        if (star.x < 0) star.x = canvas.width; // Wrap back to right side
+      });
+
+      // --- PLAYER PHYSICS ---
+      player.velocityY += gravity;
+      player.y += player.velocityY;
+
+      // Ground Collision Check
+      if (player.y >= groundY - player.height) {
+        player.y = groundY - player.height;
+        player.velocityY = 0;
+        player.isGrounded = true;
+      }
+
+      // --- OBSTACLES LOGIC ---
+      spawnObstacle();
+
+      obstacles.forEach((obs, index) => {
+        obs.x -= obs.speed; // Move obstacle left toward alien
+
+        // Check for collision with alien
+        if (checkCollision(player, obs)) {
+          gameOver = true;
+        }
+
+        // Remove off-screen obstacles to keep performance clean
+        if (obs.x + obs.width < 0) {
+          obstacles.splice(index, 1);
+        }
+      });
+    }
+
+    // ==========================================
+    // 5. DRAWING & RENDERING WITH GOOGLE SANS
+    // ==========================================
+
+    function draw() {
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // --- DRAW MOVING STARFIELD BACKGROUND ---
+      ctx.fillStyle = '#ffffff';
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // --- DRAW GLOWING SPACE GROUND ---
+      ctx.strokeStyle = '#00f2fe';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(canvas.width, groundY);
+      ctx.stroke();
+
+      // Draw ground terrain pattern underneath line
+      ctx.fillStyle = '#121324';
+      ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+      // Reset alignment to default left for drawing entities
+      ctx.textAlign = 'left';
+
+      // --- DRAW OBSTACLES ---
+      obstacles.forEach(obs => {
+        ctx.font = `${obs.height}px "Google Sans", sans-serif`;
+        ctx.fillText(obs.emoji, obs.x, obs.y + obs.height - 2);
+      });
+
+      // --- DRAW ALIEN PLAYER ---
+      ctx.font = `${player.height}px "Google Sans", sans-serif`;
+      ctx.fillText(player.emoji, player.x, player.y + player.height - 2);
+
+      // --- DRAW SCORE & HUD (ENLARGED GOOGLE SANS) ---
+      ctx.fillStyle = '#4facfe';
+      ctx.font = 'bold 20px "Google Sans", sans-serif'; // ALL FONT: Canvas HUD in Google Sans
+
+      // Top Left Score
+      ctx.textAlign = 'left';
+      ctx.fillText(`Score: ${score}`, 20, 35);
+
+      // Top Right High Score
+      ctx.textAlign = 'right';
+      ctx.fillText(`High Score: ${highScore}`, 580, 35);
+
+      // --- OVERLAY MESSAGES (ENLARGED & CENTERED GOOGLE SANS) ---
+      if (!gameStarted) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#00f2fe';
+        ctx.font = 'bold 24px "Google Sans", sans-serif'; // ALL FONT: Start prompt in Google Sans
+        ctx.fillText('PRESS SPACEBAR / TAP TO START', canvas.width / 2, 150);
+      } else if (gameOver) {
+        ctx.textAlign = 'center';
+
+        // Enlarge Game Over Header
+        ctx.fillStyle = '#ff4b5c';
+        ctx.font = 'bold 34px "Google Sans", sans-serif'; // ALL FONT: Game Over in Google Sans
+        ctx.fillText('💥 GAME OVER!', canvas.width / 2, 130);
+
+        // Enlarge Game Over Subtext
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px "Google Sans", sans-serif'; // ALL FONT: Subtext in Google Sans
+        ctx.fillText('Tap Jump or Restart to Try Again', canvas.width / 2, 170);
+      }
+    }
+
+    // ==========================================
+    // 6. MAIN GAME LOOP
+    // ==========================================
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop); // Continuously loops at 60 FPS
+    }
+
+    // Start game animation loop
+    gameLoop();
+  </script>
+</body>
+</html>

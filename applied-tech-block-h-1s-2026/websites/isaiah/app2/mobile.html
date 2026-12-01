@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- VIEWPORT META TAG: Forces mobile devices to scale the page to actual screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Clicker Mobile</title>
+  <style>
+    /* RESET AND BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY CONTAINER: Mobile dough theme with extra bottom padding for navigation bar */
+    body {
+      background-color: #f3e5ab; /* Warm cookie dough background */
+      color: #333333;
+      padding-bottom: 80px; /* Reserves space so bottom nav never covers content */
+      min-height: 100vh;
+    }
+
+    /* STICKY HEADER: Keeps title fixed at the top of mobile screens */
+    header {
+      background-color: #5c3d2e;
+      color: #ffffff;
+      text-align: center;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT */
+    .app-container {
+      max-width: 480px; /* Restricts width on larger screens to keep mobile card proportions */
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* CARD CONTAINERS FOR MOBILE SECTIONS */
+    .game-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    /* DISPLAY AREA FOR COOKIE STATS */
+    .stats-box {
+      background-color: #fff8e7;
+      border: 2px solid #e0c097;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .cookie-count {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #8b4513;
+    }
+
+    .cps-count {
+      font-size: 1rem;
+      color: #666666;
+      margin-top: 4px;
+    }
+
+    /* ENLARGED COOKIE TAP TARGET FOR MOBILE THUMBS */
+    .cookie-btn {
+      font-size: 110px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      margin: 20px 0;
+      display: inline-block;
+      min-height: 140px; /* Generous touch area */
+      width: 100%;
+    }
+
+    .cookie-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* UPGRADES SHOP LIST */
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* ENLARGED UPGRADE BUTTON TOUCH TARGETS */
+    .upgrade-btn {
+      background-color: #4caf50;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 52px; /* Meets mobile touch target standard (48px+) */
+      transition: background-color 0.2s ease;
+    }
+
+    .upgrade-btn:active {
+      background-color: #388e3c;
+    }
+
+    .upgrade-btn:disabled {
+      background-color: #cccccc;
+      color: #666666;
+      cursor: not-allowed;
+    }
+
+    /* ENLARGED RESET BUTTON TOUCH TARGET */
+    .reset-btn {
+      width: 100%;
+      min-height: 48px;
+      background: #ffffff;
+      border: 2px solid #d32f2f;
+      color: #d32f2f;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .reset-btn:active {
+      background-color: #ffebee;
+    }
+
+    /* TAB CONTENT PANELS: Switchable screens */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 2px solid #e0c097;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    /* INDIVIDUAL TAB NAVIGATION BUTTONS */
+    .nav-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: bold;
+      color: #777777;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-button.active {
+      color: #8b4513;
+      background-color: #fff8e7;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header>
+    <h1>🍪 Cookie Clicker</h1>
+  </header>
+
+  <!-- SINGLE COLUMN MAIN CONTAINER -->
+  <main class="app-container">
+
+    <!-- TAB 1: BAKE / CLICKER SCREEN -->
+    <section id="tab-bake" class="tab-content active">
+      <div class="game-card">
+        <div class="stats-box">
+          <div class="cookie-count" id="cookieDisplay">0 Cookies</div>
+          <div class="cps-count" id="cpsDisplay">0 cookies per second</div>
+        </div>
+        <button id="cookieButton" class="cookie-btn" title="Tap me!">🍪</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHOP SCREEN -->
+    <section id="tab-shop" class="tab-content">
+      <div class="game-card">
+        <h2>Bakery Shop</h2>
+        <div class="shop-list">
+          <button id="buyCursor" class="upgrade-btn">
+            <span>☝️ Super Finger (+1/click)</span>
+            <span id="cursorCost">15 Cookies</span>
+          </button>
+
+          <button id="buyBaker" class="upgrade-btn">
+            <span>👨‍🍳 Grandma Baker (+1/sec)</span>
+            <span id="bakerCost">50 Cookies</span>
+          </button>
+
+          <button id="buyFactory" class="upgrade-btn">
+            <span>🏭 Cookie Factory (+10/sec)</span>
+            <span id="factoryCost">200 Cookies</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS & RESET SCREEN -->
+    <section id="tab-settings" class="tab-content">
+      <div class="game-card">
+        <h2>Game Management</h2>
+        <p style="margin-top: 10px; color: #666666;">Need a fresh start? Resetting clears all saved cookies and upgrades.</p>
+        <button id="resetButton" class="reset-btn">Reset Game Progress</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-button active" onclick="switchTab('tab-bake', this)">
+      <span style="font-size: 20px;">🍪</span>
+      Bake
+    </button>
+    <button class="nav-button" onclick="switchTab('tab-shop', this)">
+      <span style="font-size: 20px;">🛒</span>
+      Shop
+    </button>
+    <button class="nav-button" onclick="switchTab('tab-settings', this)">
+      <span style="font-size: 20px;">⚙️</span>
+      Settings
+    </button>
+  </nav>
+
+  <script>
+    // MOBILE TAB NAVIGATION SWITCHER
+    function switchTab(tabId, clickedBtn) {
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      const navButtons = document.querySelectorAll('.nav-button');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      clickedBtn.classList.add('active');
+    }
+
+    // ==========================================
+    // 1. GAME STATE VARIABLES (ORIGINAL LOGIC)
+    // ==========================================
+    let cookies = 0;
+    let clickPower = 1;
+    let autoCPS = 0;
+
+    let cursorCost = 15;
+    let bakerCost = 50;
+    let factoryCost = 200;
+
+    let cursorsOwned = 0;
+    let bakersOwned = 0;
+    let factoriesOwned = 0;
+
+    // ==========================================
+    // 2. DOM ELEMENT REFERENCES (ORIGINAL LOGIC)
+    // ==========================================
+    const cookieDisplay = document.getElementById('cookieDisplay');
+    const cpsDisplay = document.getElementById('cpsDisplay');
+    const cookieBtn = document.getElementById('cookieButton');
+    const buyCursorBtn = document.getElementById('buyCursor');
+    const buyBakerBtn = document.getElementById('buyBaker');
+    const buyFactoryBtn = document.getElementById('buyFactory');
+    const cursorCostDisplay = document.getElementById('cursorCost');
+    const bakerCostDisplay = document.getElementById('bakerCost');
+    const factoryCostDisplay = document.getElementById('factoryCost');
+    const resetBtn = document.getElementById('resetButton');
+
+    // ==========================================
+    // 3. FUNCTIONS (ORIGINAL LOGIC)
+    // ==========================================
+    function updateUI() {
+      cookieDisplay.textContent = Math.floor(cookies) + " Cookies";
+      cpsDisplay.textContent = autoCPS + " cookies per second";
+
+      cursorCostDisplay.textContent = cursorCost + " Cookies (" + cursorsOwned + ")";
+      bakerCostDisplay.textContent = bakerCost + " Cookies (" + bakersOwned + ")";
+      factoryCostDisplay.textContent = factoryCost + " Cookies (" + factoriesOwned + ")";
+
+      buyCursorBtn.disabled = cookies < cursorCost;
+      buyBakerBtn.disabled = cookies < bakerCost;
+      buyFactoryBtn.disabled = cookies < factoryCost;
+    }
+
+    function saveProgress() {
+      const gameData = {
+        cookies: cookies,
+        clickPower: clickPower,
+        autoCPS: autoCPS,
+        cursorCost: cursorCost,
+        bakerCost: bakerCost,
+        factoryCost: factoryCost,
+        cursorsOwned: cursorsOwned,
+        bakersOwned: bakersOwned,
+        factoriesOwned: factoriesOwned
+      };
+      localStorage.setItem('cookieClickerSave', JSON.stringify(gameData));
+    }
+
+    function loadProgress() {
+      const savedData = localStorage.getItem('cookieClickerSave');
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        cookies = data.cookies || 0;
+        clickPower = data.clickPower || 1;
+        autoCPS = data.autoCPS || 0;
+        cursorCost = data.cursorCost || 15;
+        bakerCost = data.bakerCost || 50;
+        factoryCost = data.factoryCost || 200;
+        cursorsOwned = data.cursorsOwned || 0;
+        bakersOwned = data.bakersOwned || 0;
+        factoriesOwned = data.factoriesOwned || 0;
+      }
+      updateUI();
+    }
+
+    // ==========================================
+    // 4. EVENT LISTENERS (ORIGINAL LOGIC)
+    // ==========================================
+    cookieBtn.addEventListener('click', function() {
+      cookies += clickPower;
+      updateUI();
+      saveProgress();
+    });
+
+    buyCursorBtn.addEventListener('click', function() {
+      if (cookies >= cursorCost) {
+        cookies -= cursorCost;
+        clickPower += 1;
+        cursorsOwned += 1;
+        cursorCost = Math.floor(cursorCost * 1.5);
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    buyBakerBtn.addEventListener('click', function() {
+      if (cookies >= bakerCost) {
+        cookies -= bakerCost;
+        autoCPS += 1;
+        bakersOwned += 1;
+        bakerCost = Math.floor(bakerCost * 1.5);
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    buyFactoryBtn.addEventListener('click', function() {
+      if (cookies >= factoryCost) {
+        cookies -= factoryCost;
+        autoCPS += 10;
+        factoriesOwned += 1;
+        factoryCost = Math.floor(factoryCost * 1.5);
+        updateUI();
+        saveProgress();
+      }
+    });
+
+    resetBtn.addEventListener('click', function() {
+      if (confirm("Are you sure you want to reset all your cookie progress?")) {
+        localStorage.removeItem('cookieClickerSave');
+        cookies = 0;
+        clickPower = 1;
+        autoCPS = 0;
+        cursorCost = 15;
+        bakerCost = 50;
+        factoryCost = 200;
+        cursorsOwned = 0;
+        bakersOwned = 0;
+        factoriesOwned = 0;
+        updateUI();
+      }
+    });
+
+    // ==========================================
+    // 5. GAME LOOP & INITIALIZATION
+    // ==========================================
+    setInterval(function() {
+      if (autoCPS > 0) {
+        cookies += autoCPS;
+        updateUI();
+        saveProgress();
+      }
+    }, 1000);
+
+    loadProgress();
+  </script>
+</body>
+</html>

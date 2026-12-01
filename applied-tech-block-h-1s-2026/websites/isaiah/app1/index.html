@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wild Animal Soundboard</title>
+  <style>
+    /* RESET AND BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* CENTERS THE APP WITH A SAFARI/JUNGLE GREEN GRADIENT */
+    body {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #333333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .soundboard-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #1b4332;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #52b788;
+      font-weight: 600;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+    }
+
+    /* GRID LAYOUT FOR ANIMAL BUTTONS */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    /* INDIVIDUAL ANIMAL BUTTON STYLING */
+    .animal-btn {
+      background-color: #f0fff4;
+      border: 3px solid #b7e4c7;
+      border-radius: 16px;
+      padding: 20px 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #2d6a4f;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+      user-select: none;
+    }
+
+    .animal-btn .emoji {
+      font-size: 2.8rem;
+    }
+
+    /* HOVER AND CLICK ANIMATIONS */
+    .animal-btn:hover {
+      background-color: #d8f3dc;
+      border-color: #74c69d;
+    }
+
+    .animal-btn:active {
+      transform: scale(0.95);
+      background-color: #b7e4c7;
+    }
+
+    /* VISUAL GLOW EFFECT WHEN ANIMAL SOUND IS PLAYING */
+    .animal-btn.playing {
+      border-color: #1b4332;
+      background-color: #d8f3dc;
+      box-shadow: 0 0 15px rgba(27, 67, 50, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="soundboard-card">
+    <h1>🦁 Wild Animal Soundboard</h1>
+    <p>Tap an animal button to play its synthesized call!</p>
+
+    <!-- GRID OF ANIMAL SOUND BUTTONS -->
+    <div class="sound-grid">
+      <!-- BEAR BUTTON -->
+      <button class="animal-btn" id="btnBear">
+        <span class="emoji">🐻</span>
+        <span>Bear Roar</span>
+      </button>
+
+      <!-- GOAT BUTTON -->
+      <button class="animal-btn" id="btnGoat">
+        <span class="emoji">🐐</span>
+        <span>Goat Scream</span>
+      </button>
+
+      <!-- LION BUTTON -->
+      <button class="animal-btn" id="btnLion">
+        <span class="emoji">🦁</span>
+        <span>Lion Growl</span>
+      </button>
+
+      <!-- ELEPHANT BUTTON -->
+      <button class="animal-btn" id="btnElephant">
+        <span class="emoji">🐘</span>
+        <span>Elephant Trumpet</span>
+      </button>
+
+      <!-- FROG BUTTON -->
+      <button class="animal-btn" id="btnFrog">
+        <span class="emoji">🐸</span>
+        <span>Frog Croak</span>
+      </button>
+
+      <!-- DUCK BUTTON -->
+      <button class="animal-btn" id="btnDuck">
+        <span class="emoji">🦆</span>
+        <span>Duck Quack</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. WEB AUDIO CONTEXT INITIALIZATION
+    // ==========================================
+    // Web Audio Context handles synthesizing sound waves inside the browser
+    let audioCtx = null;
+
+    // FUNCTION: Creates or resumes audio context after first user touch/click
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // FUNCTION: Adds a temporary visual glow effect to active button
+    function triggerGlow(buttonElement) {
+      buttonElement.classList.add('playing');
+      setTimeout(() => {
+        buttonElement.classList.remove('playing');
+      }, 500);
+    }
+
+    // ==========================================
+    // 2. ANIMAL SOUND SYNTHESIZERS
+    // ==========================================
+
+    // ANIMAL 1: 🐻 BEAR ROAR (Low-pitched rumbling growl with filter modulation)
+    function playBearRoar() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = 'sawtooth';
+      // Low rumble starting at 80Hz dropping to 40Hz
+      osc.frequency.setValueAtTime(80, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 0.8);
+
+      // Lowpass filter softens raw tone into a deep animal roar
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(400, now);
+      filter.frequency.linearRampToValueAtTime(150, now + 0.8);
+
+      // Volume envelope
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.6, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.8);
+    }
+
+    // ANIMAL 2: 🐐 GOAT SCREAM (High pitch screech with rapid wobble)
+    function playGoatScream() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      // Low Frequency Oscillator (LFO) creates the pitch wobble (scream effect)
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(320, now); // Higher screechy pitch
+      osc.frequency.exponentialRampToValueAtTime(220, now + 0.7);
+
+      lfo.frequency.setValueAtTime(14, now); // Fast 14Hz pitch wobble
+      lfoGain.gain.setValueAtTime(35, now);  // High wobble intensity
+
+      lfo.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(now);
+      osc.start(now);
+      osc.stop(now + 0.7);
+      lfo.stop(now + 0.7);
+    }
+
+    // ANIMAL 3: 🦁 LION GROWL (Rumbling pitch drop)
+    function playLionGrowl() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(120, now);
+      osc.frequency.exponentialRampToValueAtTime(30, now + 0.9);
+
+      gain.gain.setValueAtTime(0.5, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.9);
+    }
+
+    // ANIMAL 4: 🐘 ELEPHANT TRUMPET (Upward brassy sweep with vibrato)
+    function playElephantTrumpet() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      // Sharp upward pitch sweep like an elephant horn call
+      osc.frequency.setValueAtTime(200, now);
+      osc.frequency.exponentialRampToValueAtTime(600, now + 0.2);
+      osc.frequency.setValueAtTime(600, now + 0.2);
+      osc.frequency.exponentialRampToValueAtTime(450, now + 0.8);
+
+      lfo.frequency.setValueAtTime(8, now); // Vibrato
+      lfoGain.gain.setValueAtTime(15, now);
+      lfo.connect(osc.frequency);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      lfo.start(now);
+      osc.start(now);
+      osc.stop(now + 0.8);
+      lfo.stop(now + 0.8);
+    }
+
+    // ANIMAL 5: 🐸 FROG CROAK (Low pulsing square wave burst)
+    function playFrogCroak() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(110, now);
+      osc.frequency.linearRampToValueAtTime(85, now + 0.25);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.3, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    // ANIMAL 6: 🦆 DUCK QUACK (Mid-range nasal pitch drop)
+    function playDuckQuack() {
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(350, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.2);
+
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(0.4, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    // ==========================================
+    // 3. EVENT LISTENERS
+    // ==========================================
+    document.getElementById('btnBear').addEventListener('click', function() {
+      triggerGlow(this);
+      playBearRoar();
+    });
+
+    document.getElementById('btnGoat').addEventListener('click', function() {
+      triggerGlow(this);
+      playGoatScream();
+    });
+
+    document.getElementById('btnLion').addEventListener('click', function() {
+      triggerGlow(this);
+      playLionGrowl();
+    });
+
+    document.getElementById('btnElephant').addEventListener('click', function() {
+      triggerGlow(this);
+      playElephantTrumpet();
+    });
+
+    document.getElementById('btnFrog').addEventListener('click', function() {
+      triggerGlow(this);
+      playFrogCroak();
+    });
+
+    document.getElementById('btnDuck').addEventListener('click', function() {
+      triggerGlow(this);
+      playDuckQuack();
+    });
+  </script>
+</body>
+</html>
