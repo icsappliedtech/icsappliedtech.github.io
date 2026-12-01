@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Word Scramble Game</title>
+  <style>
+    /* ----------------------------------------------------
+       THE STYLING SECTION: Mobile-First Responsive Layout
+       ---------------------------------------------------- */
+
+    /* RESETS AND TOUCH OPTIMIZATIONS FOR MOBILE */
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation; /* Prevents double-tap zoom on touchscreens */
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fbcfe8; /* Soft Baby Pink */
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* CONTAINER CARD FIT FOR MOBILE SCREENS */
+    .game-card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 480px; /* Standard mobile container width */
+      min-height: 100vh;
+      padding: 20px 20px 85px 20px; /* Bottom padding keeps content clear of navigation */
+      box-shadow: 0 0 25px rgba(219, 112, 147, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* HEADER STYLING */
+    h1 {
+      color: #9d174d;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      font-size: 28px;
+      text-align: center;
+    }
+
+    /* SCORE BOARD & DIFFICULTY INDICATOR */
+    .score-board {
+      font-size: 20px;
+      font-weight: bold;
+      color: #be185d;
+      margin-bottom: 10px;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    /* COLOR BADGES BASED ON DIFFICULTY */
+    .badge-easy { background-color: #d1fae5; color: #065f46; }
+    .badge-medium { background-color: #fef3c7; color: #92400e; }
+    .badge-hard { background-color: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
+
+    /* MOBILE TAB PANELS */
+    .tab-panel {
+      width: 100%;
+      display: none; /* Controlled by mobile bottom navigation */
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tab-panel.active-panel {
+      display: flex;
+    }
+
+    /* THE SCRAMBLED WORD DISPLAY BOX */
+    .scrambled-word {
+      width: 100%;
+      font-size: 32px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      color: #831843;
+      background-color: #fdf2f8;
+      padding: 20px 10px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      border: 2px dashed #f472b6;
+      text-align: center;
+    }
+
+    /* MOBILE TOUCH-FRIENDLY INPUTS */
+    input[type="text"], select {
+      width: 100%;
+      min-height: 50px; /* Standard minimum touch target height */
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #fbcfe8;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      text-align: center;
+      background-color: #fff;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: #ec4899;
+      outline: none;
+    }
+
+    /* MOBILE ACTION BUTTONS WITH ENLARGED TOUCH TARGETS */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      flex: 1;
+      min-height: 50px; /* Touch target size */
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.1s, opacity 0.2s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-submit { background-color: #db2777; }
+    .btn-hint { background-color: #f59e0b; }
+    .btn-next { background-color: #ec4899; }
+    .btn-add { background-color: #be185d; }
+
+    /* FEEDBACK MESSAGE AREA */
+    .message {
+      font-weight: bold;
+      font-size: 16px;
+      min-height: 24px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .correct { color: #059669; }
+    .wrong { color: #dc2626; }
+    .hint-text { color: #d97706; font-style: italic; }
+
+    /* CUSTOMIZATION PANEL FORM STYLING */
+    .custom-section {
+      width: 100%;
+      text-align: left;
+    }
+
+    .custom-section h3 {
+      margin-top: 0;
+      color: #831843;
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 65px;
+      background-color: #ffffff;
+      border-top: 2px solid #fbcfe8;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: #9d174d;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active-tab {
+      background-color: #fdf2f8;
+      color: #ec4899;
+      border-top: 3px solid #ec4899;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: Mobile-Optimized Main Container
+       ---------------------------------------------------- -->
+  <div class="game-card">
+    <h1>🌸 Word Scramble</h1>
+    
+    <!-- SCORE DISPLAY -->
+    <div class="score-board">Score: <span id="score">0</span></div>
+
+    <!-- DIFFICULTY LEVEL INDICATOR -->
+    <div id="difficulty-badge" class="difficulty-badge badge-easy">Easy (+10 pts)</div>
+
+    <!-- TAB 1: MAIN GAMEPLAY PANEL -->
+    <div id="panel-game" class="tab-panel active-panel">
+      <!-- SCRAMBLED WORD CONTAINER -->
+      <div id="scrambled-word" class="scrambled-word">LOADING</div>
+
+      <!-- USER GUESS INPUT -->
+      <input type="text" id="user-input" placeholder="Type your guess here..." autocomplete="off">
+
+      <!-- ACTION BUTTONS -->
+      <div class="btn-group">
+        <button class="btn btn-submit" id="submit-btn">Check</button>
+        <button class="btn btn-hint" id="hint-btn">💡 Hint</button>
+        <button class="btn btn-next" id="next-btn">Skip ➔</button>
+      </div>
+
+      <!-- FEEDBACK MESSAGE AREA -->
+      <div id="message" class="message"></div>
+    </div>
+
+    <!-- TAB 2: CUSTOM WORD CREATOR PANEL -->
+    <div id="panel-custom" class="tab-panel">
+      <div class="custom-section">
+        <h3>➕ Add Your Own Word</h3>
+        <input type="text" id="new-word" placeholder="Enter new word (e.g. ALGORITHM)">
+        <input type="text" id="new-hint" placeholder="Enter hint (e.g. A step-by-step rule)">
+        
+        <select id="new-difficulty">
+          <option value="easy">Easy (10 Points)</option>
+          <option value="medium">Medium (15 Points)</option>
+          <option value="hard">Hard (20 Points)</option>
+        </select>
+
+        <button class="btn btn-add" id="add-btn" style="width: 100%;">Add Word to Game</button>
+      </div>
+    </div>
+
+    <!-- FIXED MOBILE BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active-tab" onclick="switchTab('panel-game', this)">
+        <span>🎮</span> Play
+      </button>
+      <button class="nav-btn" onclick="switchTab('panel-custom', this)">
+        <span>✏️</span> Create
+      </button>
+    </nav>
+  </div>
+
+  <!-- ----------------------------------------------------
+       THE LOGIC SECTION: Preserving All Original Game Logic
+       ---------------------------------------------------- -->
+  <script>
+    // 1. EXTENDED WORDS ARRAY (With Easy, Medium, and Hard words)
+    const defaultWords = [
+      // Easy Words (+10 pts)
+      { word: "CAT", hint: "A small furry pet that meows", difficulty: "easy" },
+      { word: "PINK", hint: "A soft, light red color", difficulty: "easy" },
+      { word: "CODE", hint: "Instructions written for a computer", difficulty: "easy" },
+      { word: "GAME", hint: "An activity played for fun", difficulty: "easy" },
+      { word: "STAR", hint: "A bright glowing object in the night sky", difficulty: "easy" },
+
+      // Medium Words (+15 pts)
+      { word: "FLOWER", hint: "A colorful plant part that blooms", difficulty: "medium" },
+      { word: "PYTHON", hint: "A popular programming language named after a snake", difficulty: "medium" },
+      { word: "BUTTERFLY", hint: "An insect with colorful wings", difficulty: "medium" },
+      { word: "BROWSER", hint: "Software used to open web pages like Chrome", difficulty: "medium" },
+      { word: "KEYBOARD", hint: "Used for typing text into a computer", difficulty: "medium" },
+
+      // Hard Words (+20 pts)
+      { word: "JAVASCRIPT", hint: "The programming language of web interactive features", difficulty: "hard" },
+      { word: "KALEIDOSCOPE", hint: "A tube containing loose, colored objects", difficulty: "hard" },
+      { word: "CYBERSECURITY", hint: "Protection of computer systems from threats", difficulty: "hard" },
+      { word: "AUTHENTICATION", hint: "The process of verifying who a user is", difficulty: "hard" },
+      { word: "EXTRAORDINARY", hint: "Very unusual or remarkable", difficulty: "hard" }
+    ];
+
+    // Load custom words from browser storage, or start with default words
+    let wordList = JSON.parse(localStorage.getItem("scramble_words_pink")) || defaultWords;
+
+    // STATE VARIABLES
+    let currentWordObj = {};
+    let scrambledWord = "";
+    let score = 0;
+
+    // CONNECTING TO HTML ELEMENTS
+    const scrambledDisplay = document.getElementById("scrambled-word");
+    const userInput = document.getElementById("user-input");
+    const messageDisplay = document.getElementById("message");
+    const scoreDisplay = document.getElementById("score");
+    const badgeDisplay = document.getElementById("difficulty-badge");
+
+    const submitBtn = document.getElementById("submit-btn");
+    const hintBtn = document.getElementById("hint-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const addBtn = document.getElementById("add-btn");
+
+    // FUNCTION: Switch Mobile Tabs
+    function switchTab(panelId, btnElement) {
+      // Hide all panels
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(panel => panel.classList.remove('active-panel'));
+
+      // Remove active highlight from navigation buttons
+      const navButtons = document.querySelectorAll('.nav-btn');
+      navButtons.forEach(btn => btn.classList.remove('active-tab'));
+
+      // Display selected panel and set button active state
+      document.getElementById(panelId).classList.add('active-panel');
+      btnElement.classList.add('active-tab');
+    }
+
+    // HELPER FUNCTION: Scramble letters of a string randomly
+    function scrambleString(str) {
+      let array = str.split("");
+      for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        let temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+      }
+      return array.join("");
+    }
+
+    // FUNCTION: Pick a random word and display it scrambled
+    function loadNewWord() {
+      // Pick random word object
+      const randomIndex = Math.floor(Math.random() * wordList.length);
+      currentWordObj = wordList[randomIndex];
+
+      // Make sure scrambled version isn't identical to the original word
+      do {
+        scrambledWord = scrambleString(currentWordObj.word);
+      } while (scrambledWord === currentWordObj.word && currentWordObj.word.length > 1);
+
+      // Update Difficulty Badge on screen
+      if (currentWordObj.difficulty === "hard") {
+        badgeDisplay.textContent = "Hard (+20 pts)";
+        badgeDisplay.className = "difficulty-badge badge-hard";
+      } else if (currentWordObj.difficulty === "medium") {
+        badgeDisplay.textContent = "Medium (+15 pts)";
+        badgeDisplay.className = "difficulty-badge badge-medium";
+      } else {
+        badgeDisplay.textContent = "Easy (+10 pts)";
+        badgeDisplay.className = "difficulty-badge badge-easy";
+      }
+
+      // Reset inputs & messages
+      scrambledDisplay.textContent = scrambledWord;
+      userInput.value = "";
+      messageDisplay.textContent = "";
+      messageDisplay.className = "message";
+    }
+
+    // FUNCTION: Check user's guess & calculate variable score
+    function checkAnswer() {
+      const userGuess = userInput.value.trim().toUpperCase();
+
+      if (!userGuess) {
+        messageDisplay.textContent = "Please enter a word first!";
+        messageDisplay.className = "message wrong";
+        return;
+      }
+
+      if (userGuess === currentWordObj.word) {
+        // VARIABLE POINT ALLOCATION BASED ON DIFFICULTY
+        let pointsWon = 10; // Default Easy
+        if (currentWordObj.difficulty === "medium") pointsWon = 15;
+        if (currentWordObj.difficulty === "hard") pointsWon = 20;
+
+        score += pointsWon;
+        scoreDisplay.textContent = score;
+        messageDisplay.textContent = `🎉 Correct! +${pointsWon} Points`;
+        messageDisplay.className = "message correct";
+        
+        // Wait 1.5 seconds then load next word
+        setTimeout(loadNewWord, 1500);
+      } else {
+        messageDisplay.textContent = "❌ Incorrect, try again!";
+        messageDisplay.className = "message wrong";
+      }
+    }
+
+    // FUNCTION: Show Hint
+    function showHint() {
+      messageDisplay.textContent = `💡 Hint: ${currentWordObj.hint}`;
+      messageDisplay.className = "message hint-text";
+    }
+
+    // FUNCTION: Add Custom Word to Game List
+    function addCustomWord() {
+      const newWordInput = document.getElementById("new-word");
+      const newHintInput = document.getElementById("new-hint");
+      const newDifficultyInput = document.getElementById("new-difficulty");
+
+      const wordValue = newWordInput.value.trim().toUpperCase();
+      const hintValue = newHintInput.value.trim();
+      const difficultyValue = newDifficultyInput.value;
+
+      if (!wordValue || !hintValue) {
+        alert("Please enter both a word and a hint!");
+        return;
+      }
+
+      // Add new word object to list
+      wordList.push({ word: wordValue, hint: hintValue, difficulty: difficultyValue });
+
+      // Save updated list to browser localStorage
+      localStorage.setItem("scramble_words_pink", JSON.stringify(wordList));
+
+      // Clear inputs
+      newWordInput.value = "";
+      newHintInput.value = "";
+
+      alert(`Success! "${wordValue}" (${difficultyValue.toUpperCase()}) was added to your dictionary!`);
+      
+      // Automatically switch back to game tab after adding a word
+      const playTabBtn = document.querySelectorAll('.nav-btn')[0];
+      switchTab('panel-game', playTabBtn);
+    }
+
+    // EVENT LISTENERS: Connect clicks & key presses to logic
+    submitBtn.addEventListener("click", checkAnswer);
+    hintBtn.addEventListener("click", showHint);
+    nextBtn.addEventListener("click", loadNewWord);
+    addBtn.addEventListener("click", addCustomWord);
+
+    // Allow pressing "Enter" key inside guess input to submit
+    userInput.addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // Start game on page load
+    loadNewWord();
+  </script>
+</body>
+</html>

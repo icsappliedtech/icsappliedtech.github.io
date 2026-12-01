@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poshy's Digital Closet</title>
+  
+  <!-- GOOGLE FONTS: Aesthetic Fashion Cursive Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ----------------------------------------------------
+       THE STYLING SECTION: Posh's Luxury Pink Aesthetic
+       ---------------------------------------------------- */
+
+    body {
+      font-family: 'Playfair Display', serif;
+      background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f472b6 100%);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .closet-container {
+      background-color: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(157, 23, 77, 0.2);
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid #f472b6;
+    }
+
+    /* CURSIVE HEADER */
+    header {
+      background-color: #f472b6;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-family: 'Great Vibes', cursive;
+      font-size: 52px;
+      letter-spacing: 1px;
+      font-weight: 500;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* LAYOUT CONTAINER */
+    .main-content {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      min-height: 560px;
+    }
+
+    /* AVATAR DISPLAY (LEFT SIDE) */
+    .avatar-section {
+      flex: 1;
+      min-width: 320px;
+      background: radial-gradient(circle, #ffffff 0%, #fde8e8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      border-right: 2px dashed #fbcfe8;
+    }
+
+    .avatar-svg {
+      width: 300px;
+      height: 480px;
+      filter: drop-shadow(0px 10px 15px rgba(0, 0, 0, 0.12));
+    }
+
+    /* WARDROBE SIDEBAR (RIGHT SIDE) */
+    .wardrobe-section {
+      flex: 1.3;
+      min-width: 340px;
+      padding: 25px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background-color: #ffffff;
+      max-height: 560px;
+      overflow-y: auto;
+    }
+
+    /* CURSIVE SECTION TITLES */
+    .category-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 32px;
+      font-weight: bold;
+      color: #9d174d;
+      margin-bottom: 4px;
+      border-bottom: 2px solid #fbcfe8;
+      padding-bottom: 0px;
+    }
+
+    /* BUTTON SELECTION GROUPS */
+    .option-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .btn-option {
+      padding: 8px 12px;
+      border: 1.5px solid #f472b6;
+      background-color: #fdf2f8;
+      color: #831843;
+      border-radius: 12px;
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-option:hover, .btn-option.active {
+      background-color: #ec4899;
+      color: white;
+      border-color: #ec4899;
+      transform: translateY(-2px);
+    }
+
+    /* PRESET PALETTE BUTTONS */
+    .palette-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.2);
+    }
+
+    /* COLOR PICKER ALIGNMENT */
+    .color-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .color-picker-group label {
+      font-size: 14px;
+      color: #831843;
+      font-style: italic;
+      width: 140px;
+    }
+
+    input[type="color"] {
+      border: 1.5px solid #fbcfe8;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: Realistic Avatar & Fashion Outlines
+       ---------------------------------------------------- -->
+  <div class="closet-container">
+    <header>
+      <h1>Posh's Digital Closet</h1>
+    </header>
+
+    <div class="main-content">
+      
+      <!-- AVATAR DISPLAY (DETAILED SVG AVATAR WITH REALISTIC SHADING) -->
+      <div class="avatar-section">
+        <svg class="avatar-svg" viewBox="0 0 200 460">
+          <defs>
+            <!-- GRADIENTS FOR REALISTIC SIMS SKIN SHADING -->
+            <radialGradient id="skin-gradient" cx="40%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffdfd3" />
+              <stop offset="100%" stop-color="#f3b89f" />
+            </radialGradient>
+            <!-- GRADIENT FOR BLONDE HIGHLIGHTS -->
+            <linearGradient id="hair-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="50%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#ca8a04" />
+            </linearGradient>
+          </defs>
+
+          <!-- BASE AVATAR BODY (SIMS MODEL SILHOUETTE) -->
+          <g id="body-group">
+            <!-- Legs -->
+            <path d="M 86 230 L 87 410 L 97 410 L 96 230 Z" fill="url(#skin-gradient)" />
+            <path d="M 104 230 L 103 410 L 113 410 L 114 230 Z" fill="url(#skin-gradient)" />
+            <!-- Torso & Neck -->
+            <path d="M 78 100 Q 100 95 122 100 L 114 235 Q 100 240 86 235 Z" fill="url(#skin-gradient)" />
+            <rect x="94" y="80" width="12" height="22" rx="4" fill="url(#skin-gradient)" />
+            <!-- Head Contour -->
+            <path d="M 80 55 Q 100 25 120 55 Q 122 80 100 90 Q 78 80 80 55 Z" fill="url(#skin-gradient)" />
+            <!-- Arms -->
+            <path d="M 78 102 Q 62 160 66 220 Q 72 220 74 215 Q 70 160 82 108 Z" fill="url(#skin-gradient)" />
+            <path d="M 122 102 Q 138 160 134 220 Q 128 220 126 215 Q 130 160 118 108 Z" fill="url(#skin-gradient)" />
+            
+            <!-- SIMS FACIAL MAKEUP FEATURES -->
+            <ellipse cx="91" cy="58" rx="3.5" ry="2" fill="#374151" />
+            <ellipse cx="109" cy="58" rx="3.5" ry="2" fill="#374151" />
+            <path d="M 86 56 Q 91 53 96 56" stroke="#111827" stroke-width="1.2" fill="none" />
+            <path d="M 104 56 Q 109 53 114 56" stroke="#111827" stroke-width="1.2" fill="none" />
+            <circle cx="87" cy="65" r="4" fill="#f43f5e" opacity="0.25" />
+            <circle cx="113" cy="65" r="4" fill="#f43f5e" opacity="0.25" />
+            <path d="M 94 74 Q 100 72 106 74 Q 100 81 94 74 Z" fill="#e11d48" />
+
+            <!-- VOLUMINOUS HAIR -->
+            <path id="hair" d="M 72 58 Q 100 10 128 58 Q 142 110 132 170 Q 120 120 122 80 Q 100 35 78 80 Q 80 120 68 170 Q 58 110 72 58 Z" fill="url(#hair-gradient)" />
+          </g>
+
+          <!-- TOPS / DRESSES LAYER -->
+          <g id="top-layer">
+            <!-- Tweed Jacket (Default) -->
+            <path id="top-garment" d="M 76 100 L 124 100 L 128 170 L 106 170 L 100 125 L 94 170 L 72 170 Z" fill="#f472b6" stroke="#9d174d" stroke-width="1.5" />
+          </g>
+
+          <!-- BOTTOMS LAYER -->
+          <g id="bottom-layer">
+            <!-- Mini Skirt (Default) -->
+            <path id="bottom-garment" d="M 80 168 L 120 168 L 128 215 L 72 215 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5" />
+          </g>
+
+          <!-- BALLET FLATS LAYER (DETAILED SILHOUETTE WITH BOWS) -->
+          <g id="shoes-layer">
+            <!-- Left Shoe -->
+            <path id="left-shoe" d="M 84 405 Q 92 400 98 408 Q 98 418 84 418 Z" fill="#111827" stroke="#000" stroke-width="0.8" />
+            <circle cx="91" cy="406" r="1.5" fill="#ffffff" />
+            <!-- Right Shoe -->
+            <path id="right-shoe" d="M 102 408 Q 108 400 116 405 Q 116 418 102 418 Z" fill="#111827" stroke="#000" stroke-width="0.8" />
+            <circle cx="109" cy="406" r="1.5" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- WARDROBE SIDEBAR CONTROLS -->
+      <div class="wardrobe-section">
+        
+        <!-- TOPS & DRESSES -->
+        <div>
+          <div class="category-title">Tops & Gowns</div>
+          <div class="option-group">
+            <button class="btn-option active" onclick="changeTop('jacket')">The 'I Have Nothing to Wear' Tweed Jacket</button>
+            <button class="btn-option" onclick="changeTop('corset')">The Main Character Satin Corset</button>
+            <button class="btn-option" onclick="changeTop('gown')">The Drama Queen Ballgown</button>
+          </div>
+          <div class="color-picker-group">
+            <label for="top-color">Garment Color:</label>
+            <input type="color" id="top-color" value="#f472b6" onchange="updateColors()">
+          </div>
+          <!-- PRESET SWATCHES -->
+          <div class="palette-group">
+            <div class="color-swatch" style="background: #facc15;" onclick="setPreset('top', '#facc15')"></div>
+            <div class="color-swatch" style="background: #f472b6;" onclick="setPreset('top', '#f472b6')"></div>
+            <div class="color-swatch" style="background: #ef4444;" onclick="setPreset('top', '#ef4444')"></div>
+            <div class="color-swatch" style="background: #3b82f6;" onclick="setPreset('top', '#3b82f6')"></div>
+            <div class="color-swatch" style="background: #ffffff;" onclick="setPreset('top', '#ffffff')"></div>
+            <div class="color-swatch" style="background: #111827;" onclick="setPreset('top', '#111827')"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOMS -->
+        <div>
+          <div class="category-title">Bottoms</div>
+          <div class="option-group">
+            <button class="btn-option active" onclick="changeBottom('skirt')">The 'As If!' Plaid Skirt</button>
+            <button class="btn-option" onclick="changeBottom('trousers')">The CEO Wide-Leg Trousers</button>
+            <button class="btn-option" onclick="changeBottom('none')">None (Gown Mode)</button>
+          </div>
+          <div class="color-picker-group">
+            <label for="bottom-color">Bottoms Color:</label>
+            <input type="color" id="bottom-color" value="#facc15" onchange="updateColors()">
+          </div>
+          <!-- PRESET SWATCHES -->
+          <div class="palette-group">
+            <div class="color-swatch" style="background: #facc15;" onclick="setPreset('bottom', '#facc15')"></div>
+            <div class="color-swatch" style="background: #f472b6;" onclick="setPreset('bottom', '#f472b6')"></div>
+            <div class="color-swatch" style="background: #ef4444;" onclick="setPreset('bottom', '#ef4444')"></div>
+            <div class="color-swatch" style="background: #3b82f6;" onclick="setPreset('bottom', '#3b82f6')"></div>
+            <div class="color-swatch" style="background: #ffffff;" onclick="setPreset('bottom', '#ffffff')"></div>
+            <div class="color-swatch" style="background: #111827;" onclick="setPreset('bottom', '#111827')"></div>
+          </div>
+        </div>
+
+        <!-- FOOTWEAR & BEAUTY -->
+        <div>
+          <div class="category-title">Ballet Flats & Glam</div>
+          <div class="color-picker-group">
+            <label for="shoe-color">Ballet Flats Color:</label>
+            <input type="color" id="shoe-color" value="#111827" onchange="updateColors()">
+          </div>
+          <div class="palette-group">
+            <div class="color-swatch" style="background: #facc15;" onclick="setPreset('shoe', '#facc15')"></div>
+            <div class="color-swatch" style="background: #f472b6;" onclick="setPreset('shoe', '#f472b6')"></div>
+            <div class="color-swatch" style="background: #ef4444;" onclick="setPreset('shoe', '#ef4444')"></div>
+            <div class="color-swatch" style="background: #3b82f6;" onclick="setPreset('shoe', '#3b82f6')"></div>
+            <div class="color-swatch" style="background: #ffffff;" onclick="setPreset('shoe', '#ffffff')"></div>
+            <div class="color-swatch" style="background: #111827;" onclick="setPreset('shoe', '#111827')"></div>
+          </div>
+          
+          <div class="color-picker-group" style="margin-top: 10px;">
+            <label for="hair-color">Hair Color Tint:</label>
+            <input type="color" id="hair-color" value="#facc15" onchange="updateHair(this.value)">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------
+       THE LOGIC SECTION: Changing Styles and Palette Values
+       ---------------------------------------------------- -->
+  <script>
+    // CONNECTING TO SVG ELEMENTS
+    const topGarment = document.getElementById("top-garment");
+    const bottomGarment = document.getElementById("bottom-garment");
+    const hair = document.getElementById("hair");
+    const leftShoe = document.getElementById("left-shoe");
+    const rightShoe = document.getElementById("right-shoe");
+
+    // COLOR PICKER ELEMENTS
+    const topColorInput = document.getElementById("top-color");
+    const bottomColorInput = document.getElementById("bottom-color");
+    const shoeColorInput = document.getElementById("shoe-color");
+
+    // FUNCTION: Change Top Outfits
+    function changeTop(style) {
+      if (style === 'jacket') {
+        topGarment.setAttribute("d", "M 76 100 L 124 100 L 128 170 L 106 170 L 100 125 L 94 170 L 72 170 Z");
+        topGarment.style.display = "block";
+        bottomGarment.style.display = "block";
+      } else if (style === 'corset') {
+        topGarment.setAttribute("d", "M 78 108 Q 100 115 122 108 L 118 168 Q 100 172 82 168 Z");
+        topGarment.style.display = "block";
+        bottomGarment.style.display = "block";
+      } else if (style === 'gown') {
+        topGarment.setAttribute("d", "M 78 108 L 122 108 L 155 400 Q 100 415 45 400 Z");
+        topGarment.style.display = "block";
+        bottomGarment.style.display = "none";
+      }
+    }
+
+    // FUNCTION: Change Bottom Outfits
+    function changeBottom(style) {
+      if (style === 'skirt') {
+        bottomGarment.setAttribute("d", "M 80 168 L 120 168 L 128 215 L 72 215 Z");
+        bottomGarment.style.display = "block";
+      } else if (style === 'trousers') {
+        bottomGarment.setAttribute("d", "M 82 168 L 118 168 L 122 405 L 102 405 L 100 220 L 98 405 L 78 405 Z");
+        bottomGarment.style.display = "block";
+      } else {
+        bottomGarment.style.display = "none";
+      }
+    }
+
+    // FUNCTION: Update All Colors from Inputs
+    function updateColors() {
+      topGarment.setAttribute("fill", topColorInput.value);
+      bottomGarment.setAttribute("fill", bottomColorInput.value);
+      leftShoe.setAttribute("fill", shoeColorInput.value);
+      rightShoe.setAttribute("fill", shoeColorInput.value);
+    }
+
+    // FUNCTION: Set Color Swatches
+    function setPreset(category, hexColor) {
+      if (category === 'top') {
+        topColorInput.value = hexColor;
+      } else if (category === 'bottom') {
+        bottomColorInput.value = hexColor;
+      } else if (category === 'shoe') {
+        shoeColorInput.value = hexColor;
+      }
+      updateColors();
+    }
+
+    // FUNCTION: Update Hair Color
+    function updateHair(colorHex) {
+      hair.setAttribute("fill", colorHex);
+    }
+  </script>
+</body>
+</html>

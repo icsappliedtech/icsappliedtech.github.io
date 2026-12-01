@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aesthetic Photobooth Studio Pro</title>
+  
+  <!-- IMPORTING GOOGLE CURSIVE FONT FOR AESTHETIC TEXT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ----------------------------------------------------
+       THE STYLING SECTION: Mobile-First Responsive Layout
+       ---------------------------------------------------- */
+    
+    /* RESETS AND TOUCH OPTIMIZATIONS FOR MOBILE */
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation; /* Prevents double-tap zoom on touchscreens */
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fdf2f8; /* Soft pink background */
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* MAIN CONTAINER CARD OPTIMIZED FOR MOBILE SCREENS */
+    .app-card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 480px; /* Mobile container width limit */
+      min-height: 100vh;
+      padding: 20px 20px 85px 20px; /* Bottom padding keeps content clear of navigation bar */
+      box-shadow: 0 0 25px rgba(244, 114, 182, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* CURSIVE TITLE STYLING */
+    h1 {
+      font-family: 'Caveat', cursive;
+      color: #9d174d;
+      margin-top: 5px;
+      font-size: 38px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    /* MOBILE TAB PANELS */
+    .tab-panel {
+      width: 100%;
+      display: none; /* Controlled by mobile bottom navigation */
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tab-panel.active-panel {
+      display: flex;
+    }
+
+    /* WEBCAM DISPLAY CONTAINER */
+    .camera-container {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 255px;
+      background-color: #111;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 15px;
+      cursor: crosshair;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* COUNTDOWN OVERLAY ON CAMERA */
+    .countdown-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      color: white;
+      font-size: 80px;
+      font-weight: bold;
+      display: none; /* Shown during capture sequence */
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+    }
+
+    /* PLACED EMOJI STICKERS OVERLAY */
+    .placed-sticker {
+      position: absolute;
+      font-size: 35px;
+      user-select: none;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    /* CONTROLS SECTION */
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #831843;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* MOBILE TOUCH-FRIENDLY INPUT FIELDS AND SELECT DROPDOWNS */
+    select, input[type="text"], input[type="color"] {
+      width: 100%;
+      min-height: 48px; /* Touch target minimum height */
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #f472b6;
+      background-color: #fff;
+      font-size: 15px;
+    }
+
+    input[type="text"] {
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+    }
+
+    /* ENLARGED TOUCH BUTTONS FOR MOBILE FINGERS */
+    .btn {
+      width: 100%;
+      min-height: 52px; /* Touch target size */
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-snap { background-color: #ec4899; }
+    .btn-download { background-color: #059669; }
+    .btn-clear { background-color: #ef4444; }
+
+    /* PHOTO STRIP CANVAS DISPLAY */
+    .strip-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    canvas {
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      max-width: 100%;
+      touch-action: none;
+    }
+
+    .doodle-tools {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 15px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 65px;
+      background-color: #ffffff;
+      border-top: 2px solid #fbcfe8;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: #9d174d;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active-tab {
+      background-color: #fdf2f8;
+      color: #ec4899;
+      border-top: 3px solid #ec4899;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: Mobile Single Column Layout
+       ---------------------------------------------------- -->
+  <div class="app-card">
+    <h1>Aesthetic Photobooth</h1>
+
+    <!-- TAB 1: CAMERA & SNAPSHOT CONTROLS -->
+    <div id="panel-camera" class="tab-panel active-panel">
+      <!-- WEBCAM DISPLAY & INTERACTIVE STICKER CANVAS AREA -->
+      <div class="camera-container" id="camera-container">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="countdown" class="countdown-overlay">3</div>
+      </div>
+
+      <!-- CONTROLS FOR FILTERS, STICKERS, AND CURSIVE TEXT -->
+      <div class="controls">
+        <div class="control-row">
+          <div style="flex: 1;">
+            <label for="filter-select">Color Filter:</label>
+            <select id="filter-select">
+              <option value="none">Normal</option>
+              <option value="sepia">Vintage Sepia</option>
+              <option value="grayscale">B&W Film</option>
+              <option value="pink-glow">Soft Pink Glow</option>
+              <option value="cyber">Cyber Neon</option>
+              <option value="warm">Warm Sunset</option>
+              <option value="invert">Invert Colors</option>
+            </select>
+          </div>
+
+          <div style="flex: 1;">
+            <label for="sticker-picker">Active Sticker:</label>
+            <select id="sticker-picker">
+              <option value="💕">💕 Hearts</option>
+              <option value="🐦">🐦 Pigeon</option>
+              <option value="👑">👑 Crown</option>
+              <option value="🌸">🌸 Flower</option>
+              <option value="✨">✨ Sparkles</option>
+              <option value="🎀">🎀 Ribbon</option>
+              <option value="🐱">🐱 Kitty</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div style="flex: 1;">
+            <label for="frame-text">Custom Cursive Text:</label>
+            <input type="text" id="frame-text" value="Memories ✨" placeholder="Type text here...">
+          </div>
+          <div style="width: 90px;">
+            <label for="frame-color">Frame Color:</label>
+            <input type="color" id="frame-color" value="#fbcfe8">
+          </div>
+        </div>
+
+        <div class="control-row">
+          <button class="btn btn-clear" id="clear-stickers-btn" style="min-height:42px; font-size:13px;">Reset Screen Stickers</button>
+        </div>
+
+        <button class="btn btn-snap" id="snap-btn">📸 Take 4 Photos</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: CANVAS PREVIEW & DOODLE STUDIO -->
+    <div id="panel-canvas" class="tab-panel">
+      <div class="strip-container">
+        <canvas id="strip-canvas" width="280" height="900"></canvas>
+
+        <div class="doodle-tools">
+          <div style="flex: 1;">
+            <label>🎨 Brush Color:</label>
+            <input type="color" id="brush-color" value="#ec4899">
+          </div>
+          <button class="btn btn-clear" id="clear-doodle-btn" style="min-height:48px; width:auto; padding: 0 15px; font-size:13px; margin-top: 18px;">Reset Doodles</button>
+        </div>
+
+        <button class="btn btn-download" id="download-btn" style="margin-top:15px;">💾 Download Strip</button>
+      </div>
+    </div>
+
+    <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active-tab" onclick="switchTab('panel-camera', this)">
+        <span>📸</span> Camera
+      </button>
+      <button class="nav-btn" id="nav-canvas-tab" onclick="switchTab('panel-canvas', this)">
+        <span>🎨</span> Strip Studio
+      </button>
+    </nav>
+  </div>
+
+  <!-- ----------------------------------------------------
+       THE LOGIC SECTION: Filters, Stickers, & Countdown
+       ---------------------------------------------------- -->
+  <script>
+    // 1. HTML ELEMENT REFERENCES & STATE
+    const video = document.getElementById('webcam');
+    const cameraContainer = document.getElementById('camera-container');
+    const countdownOverlay = document.getElementById('countdown');
+    const canvas = document.getElementById('strip-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const snapBtn = document.getElementById('snap-btn');
+    const downloadBtn = document.getElementById('download-btn');
+    const clearDoodleBtn = document.getElementById('clear-doodle-btn');
+    const clearStickersBtn = document.getElementById('clear-stickers-btn');
+
+    const filterSelect = document.getElementById('filter-select');
+    const stickerPicker = document.getElementById('sticker-picker');
+    const frameTextInput = document.getElementById('frame-text');
+    const frameColorInput = document.getElementById('frame-color');
+    const brushColorInput = document.getElementById('brush-color');
+
+    let placedStickers = []; // Stores placed emoji coordinates: { emoji, x, y }
+    let photosTaken = []; // Stores 4 processed frame snapshots
+    let isDrawing = false;
+
+    // FUNCTION: Switch Mobile Navigation Tabs
+    function switchTab(panelId, btnElement) {
+      // Hide all panels
+      const panels = document.querySelectorAll('.tab-panel');
+      panels.forEach(panel => panel.classList.remove('active-panel'));
+
+      // Remove active highlight from navigation buttons
+      const navButtons = document.querySelectorAll('.nav-btn');
+      navButtons.forEach(btn => btn.classList.remove('active-tab'));
+
+      // Display selected panel and set button active state
+      document.getElementById(panelId).classList.add('active-panel');
+      btnElement.classList.add('active-tab');
+    }
+
+    // 2. WEBCAM INITIALIZATION
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+      } catch (err) {
+        alert("Unable to access your camera. Please enable browser camera permissions!");
+      }
+    }
+
+    // 3. COLOR FILTER MANAGEMENT
+    filterSelect.addEventListener('change', () => {
+      video.style.filter = getCSSFilter(filterSelect.value);
+    });
+
+    function getCSSFilter(filterType) {
+      if (filterType === 'sepia') return 'sepia(0.8)';
+      if (filterType === 'grayscale') return 'grayscale(1)';
+      if (filterType === 'pink-glow') return 'contrast(1.1) saturate(1.4) hue-rotate(-20deg)';
+      if (filterType === 'cyber') return 'hue-rotate(180deg) saturate(2)';
+      if (filterType === 'warm') return 'sepia(0.3) saturate(1.6) contrast(1.1)';
+      if (filterType === 'invert') return 'invert(1)';
+      return 'none';
+    }
+
+    // 4. TAP-TO-PLACE EMOJI STICKERS ON CAMERA VIEWPORT
+    cameraContainer.addEventListener('click', (e) => {
+      // Avoid triggering sticker placement during countdown button clicks
+      if (e.target === countdownOverlay) return;
+
+      const rect = cameraContainer.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const emoji = stickerPicker.value;
+
+      // Save sticker data
+      placedStickers.push({ emoji, x, y, width: rect.width, height: rect.height });
+
+      // Render sticker on top of video screen
+      const stickerElement = document.createElement('div');
+      stickerElement.className = 'placed-sticker';
+      stickerElement.textContent = emoji;
+      stickerElement.style.left = `${x}px`;
+      stickerElement.style.top = `${y}px`;
+      cameraContainer.appendChild(stickerElement);
+    });
+
+    clearStickersBtn.addEventListener('click', () => {
+      placedStickers = [];
+      const stickersOnScreen = cameraContainer.querySelectorAll('.placed-sticker');
+      stickersOnScreen.forEach(el => el.remove());
+    });
+
+    // 5. COUNTDOWN & 4-PHOTO CAPTURE SEQUENCE
+    snapBtn.addEventListener('click', async () => {
+      photosTaken = [];
+      snapBtn.disabled = true;
+
+      for (let photoIndex = 0; photoIndex < 4; photoIndex++) {
+        // Run 3-Second Visual Countdown
+        countdownOverlay.style.display = 'flex';
+        for (let count = 3; count > 0; count--) {
+          countdownOverlay.textContent = count;
+          await new Promise(res => setTimeout(res, 1000));
+        }
+        countdownOverlay.style.display = 'none';
+
+        // Snap Single Frame to temporary Canvas
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 240;
+        tempCanvas.height = 180;
+        const tempCtx = tempCanvas.getContext('2d');
+
+        // Draw video feed applying selected color filter
+        tempCtx.filter = getCSSFilter(filterSelect.value);
+        tempCtx.drawImage(video, 0, 0, 240, 180);
+        tempCtx.filter = 'none';
+
+        // Scale and draw placed stickers onto snapshot
+        placedStickers.forEach(stk => {
+          const scaleX = 240 / stk.width;
+          const scaleY = 180 / stk.height;
+          tempCtx.font = "26px sans-serif";
+          tempCtx.textAlign = "center";
+          tempCtx.textBaseline = "middle";
+          tempCtx.fillText(stk.emoji, stk.x * scaleX, stk.y * scaleY);
+        });
+
+        photosTaken.push(tempCanvas);
+        await new Promise(res => setTimeout(res, 500)); // Pause briefly between photos
+      }
+
+      snapBtn.disabled = false;
+      renderPhotoStrip();
+
+      // Automatically switch to the Strip Studio tab after taking photos
+      const canvasTabBtn = document.getElementById('nav-canvas-tab');
+      switchTab('panel-canvas', canvasTabBtn);
+    });
+
+    // 6. DRAW STRIP TO CANVAS WITH CURSIVE TEXT
+    function renderPhotoStrip() {
+      // Fill frame background color
+      ctx.fillStyle = frameColorInput.value;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Render 4 photo frames vertically
+      photosTaken.forEach((photoCanvas, index) => {
+        const yPos = 20 + index * (180 + 15);
+        ctx.drawImage(photoCanvas, 20, yPos, 240, 180);
+      });
+
+      // Render Custom Cursive Text at Bottom
+      const customText = frameTextInput.value.trim() || "Memories ✨";
+      ctx.fillStyle = "#831843";
+      ctx.font = "32px 'Caveat', cursive";
+      ctx.textAlign = "center";
+      ctx.fillText(customText, canvas.width / 2, canvas.height - 25);
+    }
+
+    frameColorInput.addEventListener('input', () => {
+      if (photosTaken.length === 4) renderPhotoStrip();
+    });
+
+    frameTextInput.addEventListener('input', () => {
+      if (photosTaken.length === 4) renderPhotoStrip();
+    });
+
+    // 7. DOODLE CANVAS DRAWING TOOL
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDrawing(e) {
+      isDrawing = true;
+      const coords = getCanvasCoords(e);
+      ctx.beginPath();
+      ctx.moveTo(coords.x, coords.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      const coords = getCanvasCoords(e);
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = brushColorInput.value;
+      ctx.lineTo(coords.x, coords.y);
+      ctx.stroke();
+    }
+
+    function stopDrawing() {
+      isDrawing = false;
+    }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDrawing);
+
+    clearDoodleBtn.addEventListener('click', () => {
+      if (photosTaken.length === 4) renderPhotoStrip();
+    });
+
+    // 8. DOWNLOAD IMAGE STRIP
+    downloadBtn.addEventListener('click', () => {
+      if (photosTaken.length < 4) {
+        alert("Please tap 'Take 4 Photos' first!");
+        return;
+      }
+      const imageURI = canvas.toDataURL("image/jpeg");
+      const link = document.createElement('a');
+      link.download = `aesthetic-photobooth.jpg`;
+      link.href = imageURI;
+      link.click();
+    });
+
+    // Start camera stream on load
+    startCamera();
+  </script>
+</body>
+</html>

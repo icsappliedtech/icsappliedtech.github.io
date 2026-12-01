@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Scramble Game</title>
+  <style>
+    /* ----------------------------------------------------
+       THE STYLING SECTION: Customized with Baby Pink!
+       ---------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN WITH A BABY PINK BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fbcfe8; /* Soft Baby Pink */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .game-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(219, 112, 147, 0.25);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #9d174d;
+      margin-top: 0;
+    }
+
+    /* SCORE BOARD & DIFFICULTY DISPLAY */
+    .score-board {
+      font-size: 18px;
+      font-weight: bold;
+      color: #be185d;
+      margin-bottom: 10px;
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 15px;
+    }
+
+    /* COLOR BADGES BASED ON DIFFICULTY */
+    .badge-easy { background-color: #d1fae5; color: #065f46; }
+    .badge-medium { background-color: #fef3c7; color: #92400e; }
+    .badge-hard { background-color: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
+
+    /* THE SCRAMBLED WORD DISPLAY BOX */
+    .scrambled-word {
+      font-size: 32px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      color: #831843;
+      background-color: #fdf2f8;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      border: 2px dashed #f472b6;
+    }
+
+    /* INPUT FIELDS AND BUTTONS */
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #fbcfe8;
+      border-radius: 8px;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    input[type="text"]:focus {
+      border-color: #ec4899;
+      outline: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-submit { background-color: #db2777; }
+    .btn-hint { background-color: #f59e0b; }
+    .btn-next { background-color: #ec4899; }
+    .btn-add { background-color: #be185d; }
+
+    /* FEEDBACK MESSAGE (CORRECT/WRONG/HINT) */
+    .message {
+      font-weight: bold;
+      min-height: 24px;
+      margin-bottom: 15px;
+    }
+
+    .correct { color: #059669; }
+    .wrong { color: #dc2626; }
+    .hint-text { color: #d97706; font-style: italic; }
+
+    /* CUSTOMIZATION SECTION (ADD YOUR OWN WORDS) */
+    .custom-section {
+      border-top: 2px dashed #fbcfe8;
+      padding-top: 20px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .custom-section h3 {
+      margin-top: 0;
+      color: #831843;
+      font-size: 16px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      border: 2px solid #fbcfe8;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background-color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: What the user sees on screen!
+       ---------------------------------------------------- -->
+  <div class="game-card">
+    <h1>🌸 Word Scramble</h1>
+    
+    <!-- SCORE DISPLAY -->
+    <div class="score-board">Score: <span id="score">0</span></div>
+
+    <!-- DIFFICULTY LEVEL INDICATOR -->
+    <div id="difficulty-badge" class="difficulty-badge badge-easy">Easy (+10 pts)</div>
+
+    <!-- SCRAMBLED WORD CONTAINER -->
+    <div id="scrambled-word" class="scrambled-word">LOADING</div>
+
+    <!-- USER GUESS INPUT -->
+    <input type="text" id="user-input" placeholder="Type your guess here..." autocomplete="off">
+
+    <!-- ACTION BUTTONS -->
+    <div class="btn-group">
+      <button class="btn btn-submit" id="submit-btn">Check</button>
+      <button class="btn btn-hint" id="hint-btn">💡 Hint</button>
+      <button class="btn btn-next" id="next-btn">Skip ➔</button>
+    </div>
+
+    <!-- FEEDBACK MESSAGE AREA -->
+    <div id="message" class="message"></div>
+
+    <!-- CUSTOMIZATION SECTION: ADD NEW WORDS -->
+    <div class="custom-section">
+      <h3>➕ Customize: Add Your Own Word</h3>
+      <input type="text" id="new-word" placeholder="Enter new word (e.g. ALGORITHM)">
+      <input type="text" id="new-hint" placeholder="Enter hint (e.g. A step-by-step rule)">
+      
+      <select id="new-difficulty">
+        <option value="easy">Easy (10 Points)</option>
+        <option value="medium">Medium (15 Points)</option>
+        <option value="hard">Hard (20 Points)</option>
+      </select>
+
+      <button class="btn btn-add" id="add-btn" style="width: 100%;">Add Word to Game</button>
+    </div>
+  </div>
+
+  <!-- ----------------------------------------------------
+       THE LOGIC SECTION: Makes the game interactive!
+       ---------------------------------------------------- -->
+  <script>
+    // 1. EXTENDED WORDS ARRAY (With Easy, Medium, and Hard words)
+    const defaultWords = [
+      // Easy Words (+10 pts)
+      { word: "CAT", hint: "A small furry pet that meows", difficulty: "easy" },
+      { word: "PINK", hint: "A soft, light red color", difficulty: "easy" },
+      { word: "CODE", hint: "Instructions written for a computer", difficulty: "easy" },
+      { word: "GAME", hint: "An activity played for fun", difficulty: "easy" },
+      { word: "STAR", hint: "A bright glowing object in the night sky", difficulty: "easy" },
+
+      // Medium Words (+15 pts)
+      { word: "FLOWER", hint: "A colorful plant part that blooms", difficulty: "medium" },
+      { word: "PYTHON", hint: "A popular programming language named after a snake", difficulty: "medium" },
+      { word: "BUTTERFLY", hint: "An insect with colorful wings", difficulty: "medium" },
+      { word: "BROWSER", hint: "Software used to open web pages like Chrome", difficulty: "medium" },
+      { word: "KEYBOARD", hint: "Used for typing text into a computer", difficulty: "medium" },
+
+      // Hard Words (+20 pts)
+      { word: "JAVASCRIPT", hint: "The programming language of web interactive features", difficulty: "hard" },
+      { word: "KALEIDOSCOPE", hint: "A tube containing loose, colored objects", difficulty: "hard" },
+      { word: "CYBERSECURITY", hint: "Protection of computer systems from threats", difficulty: "hard" },
+      { word: "AUTHENTICATION", hint: "The process of verifying who a user is", difficulty: "hard" },
+      { word: "EXTRAORDINARY", hint: "Very unusual or remarkable", difficulty: "hard" }
+    ];
+
+    // Load custom words from browser storage, or start with default words
+    let wordList = JSON.parse(localStorage.getItem("scramble_words_pink")) || defaultWords;
+
+    // STATE VARIABLES
+    let currentWordObj = {};
+    let scrambledWord = "";
+    let score = 0;
+
+    // CONNECTING TO HTML ELEMENTS
+    const scrambledDisplay = document.getElementById("scrambled-word");
+    const userInput = document.getElementById("user-input");
+    const messageDisplay = document.getElementById("message");
+    const scoreDisplay = document.getElementById("score");
+    const badgeDisplay = document.getElementById("difficulty-badge");
+
+    const submitBtn = document.getElementById("submit-btn");
+    const hintBtn = document.getElementById("hint-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const addBtn = document.getElementById("add-btn");
+
+    // HELPER FUNCTION: Scramble letters of a string randomly
+    function scrambleString(str) {
+      let array = str.split("");
+      for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        let temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+      }
+      return array.join("");
+    }
+
+    // FUNCTION: Pick a random word and display it scrambled
+    function loadNewWord() {
+      // Pick random word object
+      const randomIndex = Math.floor(Math.random() * wordList.length);
+      currentWordObj = wordList[randomIndex];
+
+      // Make sure scrambled version isn't identical to the original word
+      do {
+        scrambledWord = scrambleString(currentWordObj.word);
+      } while (scrambledWord === currentWordObj.word && currentWordObj.word.length > 1);
+
+      // Update Difficulty Badge on screen
+      if (currentWordObj.difficulty === "hard") {
+        badgeDisplay.textContent = "Hard (+20 pts)";
+        badgeDisplay.className = "difficulty-badge badge-hard";
+      } else if (currentWordObj.difficulty === "medium") {
+        badgeDisplay.textContent = "Medium (+15 pts)";
+        badgeDisplay.className = "difficulty-badge badge-medium";
+      } else {
+        badgeDisplay.textContent = "Easy (+10 pts)";
+        badgeDisplay.className = "difficulty-badge badge-easy";
+      }
+
+      // Reset inputs & messages
+      scrambledDisplay.textContent = scrambledWord;
+      userInput.value = "";
+      messageDisplay.textContent = "";
+      messageDisplay.className = "message";
+    }
+
+    // FUNCTION: Check user's guess & calculate variable score
+    function checkAnswer() {
+      const userGuess = userInput.value.trim().toUpperCase();
+
+      if (!userGuess) {
+        messageDisplay.textContent = "Please enter a word first!";
+        messageDisplay.className = "message wrong";
+        return;
+      }
+
+      if (userGuess === currentWordObj.word) {
+        // VARIABLE POINT ALLOCATION BASED ON DIFFICULTY
+        let pointsWon = 10; // Default Easy
+        if (currentWordObj.difficulty === "medium") pointsWon = 15;
+        if (currentWordObj.difficulty === "hard") pointsWon = 20;
+
+        score += pointsWon;
+        scoreDisplay.textContent = score;
+        messageDisplay.textContent = `🎉 Correct! +${pointsWon} Points`;
+        messageDisplay.className = "message correct";
+        
+        // Wait 1.5 seconds then load next word
+        setTimeout(loadNewWord, 1500);
+      } else {
+        messageDisplay.textContent = "❌ Incorrect, try again!";
+        messageDisplay.className = "message wrong";
+      }
+    }
+
+    // FUNCTION: Show Hint
+    function showHint() {
+      messageDisplay.textContent = `💡 Hint: ${currentWordObj.hint}`;
+      messageDisplay.className = "message hint-text";
+    }
+
+    // FUNCTION: Add Custom Word to Game List
+    function addCustomWord() {
+      const newWordInput = document.getElementById("new-word");
+      const newHintInput = document.getElementById("new-hint");
+      const newDifficultyInput = document.getElementById("new-difficulty");
+
+      const wordValue = newWordInput.value.trim().toUpperCase();
+      const hintValue = newHintInput.value.trim();
+      const difficultyValue = newDifficultyInput.value;
+
+      if (!wordValue || !hintValue) {
+        alert("Please enter both a word and a hint!");
+        return;
+      }
+
+      // Add new word object to list
+      wordList.push({ word: wordValue, hint: hintValue, difficulty: difficultyValue });
+
+      // Save updated list to browser localStorage
+      localStorage.setItem("scramble_words_pink", JSON.stringify(wordList));
+
+      // Clear inputs
+      newWordInput.value = "";
+      newHintInput.value = "";
+
+      alert(`Success! "${wordValue}" (${difficultyValue.toUpperCase()}) was added to your dictionary!`);
+    }
+
+    // EVENT LISTENERS: Connect clicks & key presses to logic
+    submitBtn.addEventListener("click", checkAnswer);
+    hintBtn.addEventListener("click", showHint);
+    nextBtn.addEventListener("click", loadNewWord);
+    addBtn.addEventListener("click", addCustomWord);
+
+    // Allow pressing "Enter" key inside guess input to submit
+    userInput.addEventListener("keyup", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // Start game on page load
+    loadNewWord();
+  </script>
+</body>
+</html>
