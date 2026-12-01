@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- MOBILE VIEWPORT: Ensures proper scaling and disables zooming on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Animal Pet</title>
+  
+  <style>
+    /* GLOBAL BOX SIZING: Includes padding and borders in element width calculations */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* STYLING THE PAGE BODY: Mobile-first single column layout centered vertically and horizontally */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      /* Padding at the bottom prevents content from being covered by the bottom nav bar */
+      padding-bottom: 90px;
+    }
+
+    /* MAIN APP CONTAINER: Fluid width for small screens with a maximum cap */
+    .game-container {
+      background-color: #ffffff;
+      padding: 25px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      width: 90%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* TITLE STYLING */
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    /* ANIMAL DISPLAY: Large interactive emoji area */
+    .pet-avatar {
+      font-size: 5rem;
+      margin: 10px 0 15px 0;
+      transition: transform 0.2s ease;
+      /* Prevents gray highlight boxes on mobile taps */
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .pet-avatar:active {
+      transform: scale(1.15);
+    }
+
+    /* STATS AREA: Vertical layout for status bars */
+    .stat-box {
+      margin: 8px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #444;
+    }
+
+    .stat-bar-outer {
+      width: 100%;
+      height: 18px;
+      background-color: #e9ecef;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .stat-bar-inner {
+      height: 100%;
+      width: 100%;
+      background-color: #4caf50;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* STATUS MESSAGE: Text feedback for game events */
+    .message {
+      margin-top: 15px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #555;
+      min-height: 24px;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR: Fixed bar pinned to the bottom of the screen */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 75px;
+      background-color: #ffffff;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      z-index: 100;
+    }
+
+    /* BUTTON CONTROLS GRID: Sized specifically for touch targets */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    /* TOUCH-FRIENDLY BUTTONS */
+    .btn {
+      height: 48px;
+      padding: 0 5px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #4f46e5;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOUCH FEEDBACK FOR BUTTONS */
+    .btn:active {
+      background-color: #4338ca;
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="game-container">
+    <h2 id="petName">Buddy the Dog</h2>
+    
+    <!-- PET AVATAR EMPOWERED BY EMOJI -->
+    <div class="pet-avatar" id="petAvatar">🐶</div>
+
+    <!-- STATS BARS -->
+    <div class="stat-box">
+      <div class="stat-label">Hunger</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="hungerBar"></div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">Happiness</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="happinessBar"></div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">Energy</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="energyBar"></div>
+      </div>
+    </div>
+
+    <!-- GAME FEEDBACK MESSAGE -->
+    <div class="message" id="message">Take care of your new pet!</div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="bottom-nav">
+    <!-- ACTION BUTTONS -->
+    <div class="actions-grid">
+      <button class="btn" id="feedBtn">🍎 Feed</button>
+      <button class="btn" id="playBtn">🎾 Play</button>
+      <button class="btn" id="sleepBtn">😴 Sleep</button>
+    </div>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES: Tracking pet stats (0 to 100)
+    let hunger = 80;
+    let happiness = 80;
+    let energy = 80;
+
+    // DOM ELEMENTS: Linking HTML elements to JavaScript
+    const hungerBar = document.getElementById('hungerBar');
+    const happinessBar = document.getElementById('happinessBar');
+    const energyBar = document.getElementById('energyBar');
+    const messageEl = document.getElementById('message');
+    const petAvatar = document.getElementById('petAvatar');
+
+    // FUNCTION: Clamps values between 0 and 100
+    function limitStat(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    // FUNCTION: Updates the UI bars and colors according to stat values
+    function updateUI() {
+      hunger = limitStat(hunger);
+      happiness = limitStat(happiness);
+      energy = limitStat(energy);
+
+      hungerBar.style.width = hunger + '%';
+      happinessBar.style.width = happiness + '%';
+      energyBar.style.width = energy + '%';
+
+      // Updates avatar appearance based on state
+      if (hunger === 0 || energy === 0 || happiness === 0) {
+        petAvatar.textContent = '😵';
+        messageEl.textContent = 'Your pet is exhausted! Take care of them!';
+      } else if (happiness > 70) {
+        petAvatar.textContent = '🐶';
+      } else {
+        petAvatar.textContent = '🥺';
+      }
+    }
+
+    // ACTION: Feed the pet
+    document.getElementById('feedBtn').addEventListener('click', function() {
+      hunger += 20;
+      energy -= 5;
+      messageEl.textContent = 'Yum! You fed your pet.';
+      updateUI();
+    });
+
+    // ACTION: Play with the pet
+    document.getElementById('playBtn').addEventListener('click', function() {
+      if (energy < 15) {
+        messageEl.textContent = 'Too tired to play! Let your pet sleep.';
+        return;
+      }
+      happiness += 20;
+      hunger -= 15;
+      energy -= 15;
+      messageEl.textContent = 'Yay! Playing fetch was fun!';
+      updateUI();
+    });
+
+    // ACTION: Rest/Sleep pet
+    document.getElementById('sleepBtn').addEventListener('click', function() {
+      energy += 30;
+      hunger -= 10;
+      messageEl.textContent = 'Zzz... Your pet had a nice nap.';
+      updateUI();
+    });
+
+    // GAME LOOP: Stats decrease naturally over time every 3 seconds
+    setInterval(function() {
+      hunger -= 3;
+      happiness -= 2;
+      energy -= 2;
+      updateUI();
+    }, 3000);
+
+    // Initial draw on page load
+    updateUI();
+  </script>
+
+</body>
+</html>

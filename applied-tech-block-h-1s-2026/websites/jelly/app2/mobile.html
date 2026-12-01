@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- MOBILE VIEWPORT: Ensures proper scaling and disables awkward zoom on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mystic Fortune Teller</title>
+  
+  <style>
+    /* GLOBAL BOX SIZING: Includes padding and borders in total width and height calculations */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* STYLING THE PAGE BODY: Mobile-first single column layout centered vertically and horizontally */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1a0933;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      /* Padding at the bottom ensures content isn't covered by the fixed bottom navigation bar */
+      padding-bottom: 90px;
+    }
+
+    /* APP CONTAINER: Fluid width for small screens with a maximum width cap */
+    .game-container {
+      background-color: #2b1254;
+      padding: 25px 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      width: 90%;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* HEADER & SUBTITLE STYLES */
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.6rem;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: #d8b4fe;
+    }
+
+    /* USER INPUT FIELD: Sized with larger touch padding for easy tapping */
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1px solid #a855f7;
+      margin-bottom: 20px;
+      background-color: #1a0933;
+      color: #ffffff;
+      text-align: center;
+      outline: none;
+    }
+
+    /* THE CRYSTAL BALL / ORB: Responsive sizing with aspect-ratio */
+    .orb {
+      width: 100%;
+      max-width: 200px;
+      aspect-ratio: 1 / 1;
+      background: radial-gradient(circle at 30% 30%, #a855f7, #3b0764);
+      border-radius: 50%;
+      margin: 10px auto 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px #a855f7;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      /* Removes dark highlight box on mobile tap */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOUCH FEEDBACK: Visual scale effect when tapped on mobile screens */
+    .orb:active {
+      transform: scale(0.95);
+      box-shadow: 0 0 45px #c084fc;
+    }
+
+    /* FORTUNE DISPLAY: Text inside the orb */
+    .fortune-text {
+      font-size: 1.1rem;
+      font-weight: bold;
+      padding: 15px;
+      color: #f3e8ff;
+      user-select: none;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR: Fixed bar pinned to the bottom of the screen */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 75px;
+      background-color: #2b1254;
+      border-top: 1px solid #3b0764;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 20px;
+      z-index: 100;
+    }
+
+    /* ACTION BUTTON: Large target height designed for mobile thumb presses */
+    .tell-btn {
+      width: 100%;
+      max-width: 360px;
+      height: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #9333ea;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOUCH FEEDBACK FOR BUTTON */
+    .tell-btn:active {
+      background-color: #7e22ce;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="game-container">
+    <h1>Mystic Fortune Teller</h1>
+    <p>Ask a yes/no question and reveal your destiny!</p>
+
+    <!-- QUESTION INPUT -->
+    <input type="text" id="userQuestion" placeholder="Will I pass my test?">
+
+    <!-- CRYSTAL BALL CONTAINER -->
+    <div class="orb" id="orb">
+      <div class="fortune-text" id="fortune">Click to reveal...</div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="bottom-nav">
+    <!-- ACTION BUTTON -->
+    <button class="tell-btn" id="tellBtn">Tell My Fortune</button>
+  </div>
+
+  <script>
+    // ARRAY: Storing possible fortune outcomes
+    const fortunes = [
+      "It is certain!",
+      "Without a doubt!",
+      "Reply hazy, try again.",
+      "Ask again later.",
+      "Don't count on it.",
+      "My sources say no.",
+      "Outlook good!",
+      "Signs point to yes!"
+    ];
+
+    // DOM ELEMENTS: Connecting HTML elements to JS
+    const orb = document.getElementById('orb');
+    const fortuneDisplay = document.getElementById('fortune');
+    const tellBtn = document.getElementById('tellBtn');
+    const questionInput = document.getElementById('userQuestion');
+
+    // FUNCTION: Generates a random fortune
+    function generateFortune() {
+      // Check if user entered a question
+      if (questionInput.value.trim() === "") {
+        fortuneDisplay.textContent = "Please ask a question first!";
+        return;
+      }
+
+      // Select a random fortune using Math.random
+      const randomIndex = Math.floor(Math.random() * fortunes.length);
+      const randomFortune = fortunes[randomIndex];
+
+      // Display fortune on screen
+      fortuneDisplay.textContent = randomFortune;
+    }
+
+    // EVENT LISTENERS: Listen for user clicks
+    tellBtn.addEventListener('click', generateFortune);
+    orb.addEventListener('click', generateFortune);
+  </script>
+
+</body>
+</html>

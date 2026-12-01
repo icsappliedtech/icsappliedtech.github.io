@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Animal Pet</title>
+  
+  <style>
+    /* STYLING THE PAGE BODY: Centers the app on screen with a soft gradient background */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CONTAINER CARD: Holds all pet controls and display elements */
+    .game-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      width: 320px;
+    }
+
+    /* ANIMAL DISPLAY: Displays large emoji for the pet */
+    .pet-avatar {
+      font-size: 5rem;
+      margin: 15px 0;
+      transition: transform 0.2s ease;
+    }
+
+    .pet-avatar:hover {
+      transform: scale(1.1);
+    }
+
+    /* STATS AREA: Arranges hunger, happiness, and energy bars */
+    .stat-box {
+      margin: 10px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: #444;
+    }
+
+    .stat-bar-outer {
+      width: 100%;
+      height: 16px;
+      background-color: #e9ecef;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stat-bar-inner {
+      height: 100%;
+      width: 100%;
+      background-color: #4caf50;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* BUTTON CONTROLS: Grid layout for action buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 5px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #4f46e5;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: #4338ca;
+    }
+
+    /* STATUS MESSAGE: Text feedback for game events */
+    .message {
+      margin-top: 15px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #555;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="game-container">
+    <h2 id="petName">Buddy the Dog</h2>
+    
+    <!-- PET AVATAR EMPOWERED BY EMOJI -->
+    <div class="pet-avatar" id="petAvatar">🐶</div>
+
+    <!-- STATS BARS -->
+    <div class="stat-box">
+      <div class="stat-label">Hunger</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="hungerBar"></div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">Happiness</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="happinessBar"></div>
+      </div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-label">Energy</div>
+      <div class="stat-bar-outer">
+        <div class="stat-bar-inner" id="energyBar"></div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="actions-grid">
+      <button class="btn" id="feedBtn">🍎 Feed</button>
+      <button class="btn" id="playBtn">🎾 Play</button>
+      <button class="btn" id="sleepBtn">😴 Sleep</button>
+    </div>
+
+    <!-- GAME FEEDBACK MESSAGE -->
+    <div class="message" id="message">Take care of your new pet!</div>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES: Tracking pet stats (0 to 100)
+    let hunger = 80;
+    let happiness = 80;
+    let energy = 80;
+
+    // DOM ELEMENTS: Linking HTML elements to JavaScript
+    const hungerBar = document.getElementById('hungerBar');
+    const happinessBar = document.getElementById('happinessBar');
+    const energyBar = document.getElementById('energyBar');
+    const messageEl = document.getElementById('message');
+    const petAvatar = document.getElementById('petAvatar');
+
+    // FUNCTION: Clamps values between 0 and 100
+    function limitStat(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    // FUNCTION: Updates the UI bars and colors according to stat values
+    function updateUI() {
+      hunger = limitStat(hunger);
+      happiness = limitStat(happiness);
+      energy = limitStat(energy);
+
+      hungerBar.style.width = hunger + '%';
+      happinessBar.style.width = happiness + '%';
+      energyBar.style.width = energy + '%';
+
+      // Updates avatar appearance based on state
+      if (hunger === 0 || energy === 0 || happiness === 0) {
+        petAvatar.textContent = '😵';
+        messageEl.textContent = 'Your pet is exhausted! Take care of them!';
+      } else if (happiness > 70) {
+        petAvatar.textContent = '🐶';
+      } else {
+        petAvatar.textContent = '🥺';
+      }
+    }
+
+    // ACTION: Feed the pet
+    document.getElementById('feedBtn').addEventListener('click', function() {
+      hunger += 20;
+      energy -= 5;
+      messageEl.textContent = 'Yum! You fed your pet.';
+      updateUI();
+    });
+
+    // ACTION: Play with the pet
+    document.getElementById('playBtn').addEventListener('click', function() {
+      if (energy < 15) {
+        messageEl.textContent = 'Too tired to play! Let your pet sleep.';
+        return;
+      }
+      happiness += 20;
+      hunger -= 15;
+      energy -= 15;
+      messageEl.textContent = 'Yay! Playing fetch was fun!';
+      updateUI();
+    });
+
+    // ACTION: Rest/Sleep pet
+    document.getElementById('sleepBtn').addEventListener('click', function() {
+      energy += 30;
+      hunger -= 10;
+      messageEl.textContent = 'Zzz... Your pet had a nice nap.';
+      updateUI();
+    });
+
+    // GAME LOOP: Stats decrease naturally over time every 3 seconds
+    setInterval(function() {
+      hunger -= 3;
+      happiness -= 2;
+      energy -= 2;
+      updateUI();
+    }, 3000);
+
+    // Initial draw on page load
+    updateUI();
+  </script>
+
+</body>
+</html>

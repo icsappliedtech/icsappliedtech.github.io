@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Game</title>
+  
+  <style>
+    /* STYLING THE PAGE BODY: Centers all elements on the screen */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* APP CONTAINER: Sets the card layout background */
+    .game-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    /* STATUS DISPLAY: Shows whose turn it is or who won */
+    .status {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333333;
+    }
+
+    /* BOARD GRID: Creates a 3x3 layout using CSS Grid */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* TILE BUTTONS: Individual clickable board squares */
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: #e9ecef;
+      border: none;
+      border-radius: 8px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+    }
+
+    /* TILE HOVER EFFECT: Darkens slightly when hovered */
+    .cell:hover {
+      background-color: #dee2e6;
+    }
+
+    /* RESTART BUTTON: Styled button to reset the game */
+    .restart-btn {
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #007bff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN APP CONTAINER -->
+  <div class="game-container">
+    <h1>Tic-Tac-Toe</h1>
+    
+    <!-- STATUS MESSAGE: Text updates dynamically via JavaScript -->
+    <div class="status" id="status">Player X's Turn</div>
+
+    <!-- THE BOARD: 9 clickable cell buttons -->
+    <div class="board" id="board">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <!-- RESET BUTTON -->
+    <button class="restart-btn" id="restartBtn">Restart Game</button>
+  </div>
+
+  <script>
+    // GAME VARIABLES: Storing game state
+    let currentPlayer = 'X'; // Tracks current turn ('X' or 'O')
+    let boardState = ["", "", "", "", "", "", "", "", ""]; // Tracks occupied board cells
+    let isGameActive = true; // Prevents moves after game ends
+
+    // DOM ELEMENTS: Linking HTML elements to JavaScript variables
+    const statusDisplay = document.getElementById('status');
+    const cells = document.querySelectorAll('.cell');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // WINNING COMBINATIONS: All 8 possible ways to win in Tic-Tac-Toe
+    const winningConditions = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+      [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    // FUNCTION: Handles user clicking on a board cell
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+      // Ignore click if cell is already filled or game is over
+      if (boardState[clickedCellIndex] !== "" || !isGameActive) {
+        return;
+      }
+
+      // Update internal state and display value
+      boardState[clickedCellIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+
+      // Check results after move
+      checkResult();
+    }
+
+    // FUNCTION: Checks for win or draw conditions
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all winning combinations
+      for (let i = 0; i < winningConditions.length; i++) {
+        const [a, b, c] = winningConditions[i];
+        if (boardState[a] === "" || boardState[b] === "" || boardState[c] === "") {
+          continue; // Skip check if any cell in combination is empty
+        }
+        if (boardState[a] === boardState[b] && boardState[b] === boardState[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      // Handle Win
+      if (roundWon) {
+        statusDisplay.textContent = `Player ${currentPlayer} Wins!`;
+        isGameActive = false;
+        return;
+      }
+
+      // Handle Draw (No empty strings remaining)
+      if (!boardState.includes("")) {
+        statusDisplay.textContent = "It's a Draw!";
+        isGameActive = false;
+        return;
+      }
+
+      // Switch turn to the other player
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusDisplay.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    // FUNCTION: Resets board to initial starting state
+    function restartGame() {
+      currentPlayer = 'X';
+      boardState = ["", "", "", "", "", "", "", "", ""];
+      isGameActive = true;
+      statusDisplay.textContent = `Player ${currentPlayer}'s Turn`;
+
+      // Clear text from all screen tiles
+      cells.forEach(cell => cell.textContent = "");
+    }
+
+    // EVENT LISTENERS: Connecting clicks to JavaScript functions
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    restartBtn.addEventListener('click', restartGame);
+  </script>
+
+</body>
+</html>
