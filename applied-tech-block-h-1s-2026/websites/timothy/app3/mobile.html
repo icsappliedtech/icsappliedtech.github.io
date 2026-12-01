@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chess Master Mobile</title>
+  
+  <style>
+    /* RESET DEFAULT MARGINS, PADDINGS, AND BOX SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MOBILE-FIRST BODY CONTAINER WITH BOTTOM NAV PADDING */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: 80px; /* Offset for fixed bottom navigation bar */
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* TOP APP HEADER BAR */
+    .app-header {
+      width: 100%;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #38bdf8;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .app-header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* MAIN SINGLE VERTICAL COLUMN CONTAINER */
+    .main-container {
+      width: 100%;
+      max-width: 450px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* GAME STATUS TEXT DISPLAY */
+    .status-card {
+      width: 100%;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+    }
+
+    .status-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: #0284c7;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* 8X8 CHESS BOARD GRID CONTAINER */
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 3px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* INDIVIDUAL BOARD SQUARE */
+    .square {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* Fluid scaling for Unicode chess symbols on any screen size */
+      font-size: clamp(1.8rem, 8vw, 2.5rem);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .square.light {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .square.dark {
+      background-color: #475569;
+      color: #f8fafc;
+    }
+
+    .square.selected {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+    }
+
+    .square.valid-move {
+      position: relative;
+    }
+
+    .square.valid-move::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background-color: rgba(34, 197, 94, 0.85);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    }
+
+    .square.valid-capture::after {
+      width: 100%;
+      height: 100%;
+      background: rgba(239, 68, 68, 0.35);
+      border: 3px solid #ef4444;
+      border-radius: 0;
+      box-sizing: border-box;
+    }
+
+    /* CONTROL PANEL FOR OPTIONS */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .control-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    select, button {
+      height: 50px; /* Touch target optimized min height */
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      cursor: pointer;
+      width: 100%;
+      padding: 0 14px;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+    }
+
+    select:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn-reset {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      height: 52px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.98);
+      background: linear-gradient(135deg, #0369a1, #075985);
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #0f172a;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #1e293b;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: 0;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .nav-item.active, .nav-item:active {
+      color: #38bdf8;
+      background-color: rgba(56, 189, 248, 0.05);
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE APP HEADER -->
+  <header class="app-header">
+    <h1><span>♚</span> Chess Master Mobile</h1>
+  </header>
+
+  <!-- MAIN SINGLE-COLUMN CONTAINER -->
+  <main class="main-container">
+    
+    <!-- STATUS DISPLAY CARD -->
+    <div class="status-card">
+      <div class="status-text" id="statusDisplay">
+        <span id="statusIcon">⚪</span>
+        <span id="statusMessage">White's Turn</span>
+      </div>
+      <span class="status-badge" id="modeBadge">VS AI</span>
+    </div>
+
+    <!-- 8X8 CHESS BOARD GRID -->
+    <div class="chess-board" id="board" aria-label="Chess Board"></div>
+
+    <!-- CONTROLS PANEL -->
+    <div class="controls">
+      <div class="control-group">
+        <label class="control-label" for="modeSelect">Game Mode</label>
+        <select id="modeSelect">
+          <option value="ai">Human vs AI</option>
+          <option value="human">Human vs Human</option>
+        </select>
+      </div>
+
+      <div class="control-group" id="difficultyGroup">
+        <label class="control-label" for="difficultySelect">AI Level / Engine Depth</label>
+        <select id="difficultySelect">
+          <option value="600">Novice (~600 ELO - Random Moves)</option>
+          <option value="1100">Club (~1100 ELO - 1-Ply Greedy)</option>
+          <option value="1500" selected>Advanced (~1500 ELO - 3-Ply Minimax)</option>
+        </select>
+      </div>
+
+      <button class="btn-reset" id="resetBtn">
+        <span>🔄</span> New Game
+      </button>
+    </div>
+  </main>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navGameBtn">
+      <span class="nav-icon">♟️</span>
+      <span>Board</span>
+    </button>
+    <button class="nav-item" id="navResetBtn">
+      <span class="nav-icon">🔄</span>
+      <span>New Game</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- UNICODE CHESS PIECE SYMBOLS ---
+    const UNICODE_PIECES = {
+      w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
+      b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+    };
+
+    // --- MATERIAL VALUES FOR EVALUATION ENGINE ---
+    const PIECE_VALUES = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 1000 };
+
+    // --- PIECE-SQUARE TABLES (PST) FOR POSITIONAL AI SCORES ---
+    const PAWN_PST = [
+      0,  0,  0,  0,  0,  0,  0,  0,
+      5,  5,  5,  5,  5,  5,  5,  5,
+      1,  1,  2,  3,  3,  2,  1,  1,
+      0,  0,  2,  4,  4,  2,  0,  0,
+      0,  0,  0,  3,  3,  0,  0,  0,
+      1, -1, -1,  0,  0, -1, -1,  1,
+      1,  1,  1, -2, -2,  1,  1,  1,
+      0,  0,  0,  0,  0,  0,  0,  0
+    ];
+
+    const KNIGHT_PST = [
+      -5, -4, -3, -3, -3, -3, -4, -5,
+      -4, -2,  0,  0,  0,  0, -2, -4,
+      -3,  0,  2,  3,  3,  2,  0, -3,
+      -3,  1,  3,  4,  4,  3,  1, -3,
+      -3,  0,  3,  4,  4,  3,  0, -3,
+      -3,  1,  2,  3,  3,  2,  1, -3,
+      -4, -2,  0,  1,  1,  0, -2, -4,
+      -5, -4, -3, -3, -3, -3, -4, -5
+    ];
+
+    // --- GLOBAL GAME STATE VARIABLES ---
+    let boardState = [];
+    let currentPlayer = 'w'; // 'w' for White, 'b' for Black
+    let selectedSquare = null;
+    let validMoves = [];
+    let isGameOver = false;
+
+    // --- DOM ELEMENT REFERENCES ---
+    const boardEl = document.getElementById('board');
+    const statusMessage = document.getElementById('statusMessage');
+    const statusIcon = document.getElementById('statusIcon');
+    const modeBadge = document.getElementById('modeBadge');
+    const modeSelect = document.getElementById('modeSelect');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const difficultyGroup = document.getElementById('difficultyGroup');
+    const resetBtn = document.getElementById('resetBtn');
+    const navGameBtn = document.getElementById('navGameBtn');
+    const navResetBtn = document.getElementById('navResetBtn');
+
+    // --- INITIALIZE GAME BOARD & STATE ---
+    function initGame() {
+      // 64-element array representing standard 8x8 chessboard arrangement
+      boardState = [
+        { type: 'r', color: 'b' }, { type: 'n', color: 'b' }, { type: 'b', color: 'b' }, { type: 'q', color: 'b' },
+        { type: 'k', color: 'b' }, { type: 'b', color: 'b' }, { type: 'n', color: 'b' }, { type: 'r', color: 'b' },
+        { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' },
+        { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' },
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' },
+        { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' },
+        { type: 'r', color: 'w' }, { type: 'n', color: 'w' }, { type: 'b', color: 'w' }, { type: 'q', color: 'w' },
+        { type: 'k', color: 'w' }, { type: 'b', color: 'w' }, { type: 'n', color: 'w' }, { type: 'r', color: 'w' }
+      ];
+
+      currentPlayer = 'w';
+      selectedSquare = null;
+      validMoves = [];
+      isGameOver = false;
+
+      // Update UI configuration controls
+      const isAI = modeSelect.value === 'ai';
+      difficultyGroup.style.display = isAI ? 'flex' : 'none';
+      modeBadge.textContent = isAI ? 'VS AI' : 'PVP';
+      
+      updateStatus("White's Turn", "⚪");
+      renderBoard();
+    }
+
+    // --- RENDER BOARD TO DOM ---
+    function renderBoard() {
+      boardEl.innerHTML = '';
+
+      for (let i = 0; i < 64; i++) {
+        const row = Math.floor(i / 8);
+        const col = i % 8;
+        const square = document.createElement('div');
+        const isLight = (row + col) % 2 === 0;
+
+        square.className = `square ${isLight ? 'light' : 'dark'}`;
+        square.dataset.index = i;
+
+        const piece = boardState[i];
+        if (piece) {
+          square.textContent = UNICODE_PIECES[piece.color][piece.type];
+        }
+
+        if (selectedSquare === i) {
+          square.classList.add('selected');
+        }
+
+        if (validMoves.includes(i)) {
+          square.classList.add('valid-move');
+          if (piece && piece.color !== currentPlayer) {
+            square.classList.add('valid-capture');
+          }
+        }
+
+        square.addEventListener('click', () => handleSquareClick(i));
+        boardEl.appendChild(square);
+      }
+    }
+
+    // --- SQUARE TOUCH / CLICK EVENT HANDLER ---
+    function handleSquareClick(index) {
+      if (isGameOver) return;
+      if (modeSelect.value === 'ai' && currentPlayer === 'b') return; // Block input during AI turn
+
+      const clickedPiece = boardState[index];
+
+      // Select own piece
+      if (clickedPiece && clickedPiece.color === currentPlayer) {
+        selectedSquare = index;
+        validMoves = calculateValidMoves(index, boardState);
+        renderBoard();
+        return;
+      }
+
+      // Execute move if clicking valid target square
+      if (selectedSquare !== null && validMoves.includes(index)) {
+        makeMove(selectedSquare, index, boardState);
+        selectedSquare = null;
+        validMoves = [];
+        renderBoard();
+
+        // Trigger AI Turn if in AI mode and game continues
+        if (!isGameOver && modeSelect.value === 'ai' && currentPlayer === 'b') {
+          updateStatus("AI Thinking...", "🧠");
+          setTimeout(triggerAIMove, 250);
+        }
+      }
+    }
+
+    // --- EXECUTE PIECE MOVE ---
+    function makeMove(from, to, board) {
+      const piece = board[from];
+      const target = board[to];
+
+      board[to] = piece;
+      board[from] = null;
+
+      // Handle Pawn Promotion (Auto-promote to Queen)
+      const toRow = Math.floor(to / 8);
+      if (piece.type === 'p' && (toRow === 0 || toRow === 7)) {
+        piece.type = 'q';
+      }
+
+      // If moving on primary game board state
+      if (board === boardState) {
+        // King Capture Win Condition Check
+        if (target && target.type === 'k') {
+          const winner = currentPlayer === 'w' ? 'White' : 'Black';
+          updateStatus(`Game Over! ${winner} wins!`, "🎉");
+          isGameOver = true;
+          return;
+        }
+
+        // Switch Active Player
+        currentPlayer = currentPlayer === 'w' ? 'b' : 'w';
+        const playerIcon = currentPlayer === 'w' ? '⚪' : '⚫';
+        const playerText = currentPlayer === 'w' 
+          ? "White's Turn" 
+          : (modeSelect.value === 'ai' ? "AI's Turn" : "Black's Turn");
+
+        updateStatus(playerText, playerIcon);
+      }
+    }
+
+    // --- LEGAL MOVE CALCULATOR FOR PIECES ---
+    function calculateValidMoves(index, currentBoard) {
+      const piece = currentBoard[index];
+      if (!piece) return [];
+
+      const moves = [];
+      const row = Math.floor(index / 8);
+      const col = index % 8;
+
+      const addMoveIfValid = (r, c) => {
+        if (r < 0 || r > 7 || c < 0 || c > 7) return false;
+        const targetIndex = r * 8 + c;
+        const targetPiece = currentBoard[targetIndex];
+
+        if (!targetPiece) { 
+          moves.push(targetIndex); 
+          return true; 
+        }
+        if (targetPiece.color !== piece.color) {
+          moves.push(targetIndex);
+        }
+        return false; // Path blocked by opponent piece
+      };
+
+      // PAWN MOVEMENT
+      if (piece.type === 'p') {
+        const dir = piece.color === 'w' ? -1 : 1;
+        const startRow = piece.color === 'w' ? 6 : 1;
+
+        // Forward 1 step
+        if (!currentBoard[(row + dir) * 8 + col]) {
+          moves.push((row + dir) * 8 + col);
+          // Forward 2 steps from starting row
+          if (row === startRow && !currentBoard[(row + dir * 2) * 8 + col]) {
+            moves.push((row + dir * 2) * 8 + col);
+          }
+        }
+        // Diagonal Captures
+        [-1, 1].forEach(colOffset => {
+          const targetCol = col + colOffset;
+          if (targetCol >= 0 && targetCol <= 7) {
+            const target = currentBoard[(row + dir) * 8 + targetCol];
+            if (target && target.color !== piece.color) {
+              moves.push((row + dir) * 8 + targetCol);
+            }
+          }
+        });
+      }
+
+      // KNIGHT MOVEMENT
+      if (piece.type === 'n') {
+        [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([r, c]) => {
+          addMoveIfValid(row + r, col + c);
+        });
+      }
+
+      // KING MOVEMENT
+      if (piece.type === 'k') {
+        [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(([r, c]) => {
+          addMoveIfValid(row + r, col + c);
+        });
+      }
+
+      // ROOK & QUEEN STRAIGHT RAYS
+      if (piece.type === 'r' || piece.type === 'q') {
+        [[-1,0],[1,0],[0,-1],[0,1]].forEach(([rDir, cDir]) => {
+          let r = row + rDir, c = col + cDir;
+          while (addMoveIfValid(r, c)) { r += rDir; c += cDir; }
+        });
+      }
+
+      // BISHOP & QUEEN DIAGONAL RAYS
+      if (piece.type === 'b' || piece.type === 'q') {
+        [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([rDir, cDir]) => {
+          let r = row + rDir, c = col + cDir;
+          while (addMoveIfValid(r, c)) { r += rDir; c += cDir; }
+        });
+      }
+
+      return moves;
+    }
+
+    // --- BOARD POSITION EVALUATION ENGINE ---
+    function evaluateBoard(board) {
+      let totalScore = 0;
+      for (let i = 0; i < 64; i++) {
+        const piece = board[i];
+        if (!piece) continue;
+
+        let pieceScore = PIECE_VALUES[piece.type];
+        
+        // Add positional bonus scores using Piece-Square Tables
+        if (piece.type === 'p') {
+          pieceScore += PAWN_PST[piece.color === 'b' ? i : 63 - i];
+        } else if (piece.type === 'n') {
+          pieceScore += KNIGHT_PST[piece.color === 'b' ? i : 63 - i];
+        }
+
+        // Positive score favors Black (AI), negative favors White (Human)
+        totalScore += (piece.color === 'b') ? pieceScore : -pieceScore;
+      }
+      return totalScore;
+    }
+
+    // --- MINIMAX ALGORITHM WITH ALPHA-BETA PRUNING ---
+    function minimax(board, depth, alpha, beta, isMaximizing) {
+      if (depth === 0) return { score: evaluateBoard(board) };
+
+      const color = isMaximizing ? 'b' : 'w';
+      let allMoves = [];
+
+      for (let i = 0; i < 64; i++) {
+        if (board[i] && board[i].color === color) {
+          const valid = calculateValidMoves(i, board);
+          valid.forEach(dest => allMoves.push({ from: i, to: dest }));
+        }
+      }
+
+      if (allMoves.length === 0) return { score: evaluateBoard(board) };
+
+      let bestMove = allMoves[0];
+
+      if (isMaximizing) {
+        let maxEval = -Infinity;
+        for (const move of allMoves) {
+          const boardCopy = board.map(p => p ? {...p} : null);
+          makeMove(move.from, move.to, boardCopy);
+          const evaluation = minimax(boardCopy, depth - 1, alpha, beta, false).score;
+          if (evaluation > maxEval) {
+            maxEval = evaluation;
+            bestMove = move;
+          }
+          alpha = Math.max(alpha, evaluation);
+          if (beta <= alpha) break; // Alpha-Beta Cutoff
+        }
+        return { score: maxEval, move: bestMove };
+      } else {
+        let minEval = Infinity;
+        for (const move of allMoves) {
+          const boardCopy = board.map(p => p ? {...p} : null);
+          makeMove(move.from, move.to, boardCopy);
+          const evaluation = minimax(boardCopy, depth - 1, alpha, beta, true).score;
+          if (evaluation < minEval) {
+            minEval = evaluation;
+            bestMove = move;
+          }
+          beta = Math.min(beta, evaluation);
+          if (beta <= alpha) break; // Alpha-Beta Cutoff
+        }
+        return { score: minEval, move: bestMove };
+      }
+    }
+
+    // --- TRIGGER AI MOVE SELECTION ---
+    function triggerAIMove() {
+      const difficulty = difficultySelect.value;
+      let chosenMove = null;
+
+      let allMoves = [];
+      for (let i = 0; i < 64; i++) {
+        if (boardState[i] && boardState[i].color === 'b') {
+          const valid = calculateValidMoves(i, boardState);
+          valid.forEach(dest => allMoves.push({ from: i, to: dest }));
+        }
+      }
+
+      if (allMoves.length === 0) return;
+
+      if (difficulty === "600") {
+        // Novice (~600 ELO): Pick pure random legal move
+        chosenMove = allMoves[Math.floor(Math.random() * allMoves.length)];
+      } else if (difficulty === "1100") {
+        // Club (~1100 ELO): 1-Ply immediate capture search
+        const search = minimax(boardState, 1, -Infinity, Infinity, true);
+        chosenMove = search.move || allMoves[0];
+      } else if (difficulty === "1500") {
+        // Advanced (~1500 ELO): 3-Ply Minimax search + PST position evaluation
+        const search = minimax(boardState, 3, -Infinity, Infinity, true);
+        chosenMove = search.move || allMoves[0];
+      }
+
+      if (chosenMove) {
+        makeMove(chosenMove.from, chosenMove.to, boardState);
+        renderBoard();
+      }
+    }
+
+    // --- HELPER TO UPDATE STATUS TEXT & ICON ---
+    function updateStatus(text, icon = "⚪") {
+      statusMessage.textContent = text;
+      statusIcon.textContent = icon;
+    }
+
+    // --- ATTACH EVENT LISTENERS ---
+    modeSelect.addEventListener('change', initGame);
+    difficultySelect.addEventListener('change', initGame);
+    resetBtn.addEventListener('click', initGame);
+    navResetBtn.addEventListener('click', initGame);
+    
+    navGameBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // START GAME ON INITIAL LOAD
+    initGame();
+  </script>
+</body>
+</html>

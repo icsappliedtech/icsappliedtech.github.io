@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Mobile</title>
+  <style>
+    /* RESET DEFAULT MARGINS AND SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* BODY: SINGLE VERTICAL COLUMN WITH BOTTOM NAV PADDING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: 70px; /* PREVENTS BOTTOM NAV FROM OVERLAPPING CONTENT */
+    }
+
+    /* HEADER BAR */
+    .app-header {
+      width: 100%;
+      background-color: #ffffff;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .app-header h1 {
+      font-size: 1.4rem;
+      color: #333333;
+    }
+
+    /* SINGLE VERTICAL COLUMN MAIN CONTAINER */
+    .main-container {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* STATUS DISPLAY AREA */
+    .status {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #444444;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* RESPONSIVE 3X3 BOARD GRID WITH FIXED TRACK SIZES */
+    .board {
+      display: grid;
+      /* FIX: minmax(0, 1fr) PREVENTS TEXT CONTENT FROM RESIZING GRID TRACKS */
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      width: 100%;
+      aspect-ratio: 1; /* KEEPS BOARD SQUARE ON ALL SCREEN SIZES */
+      margin-bottom: 24px;
+    }
+
+    /* ENLARGED TOUCH TARGET CELL WITH LOCKED DIMENSIONS */
+    .cell {
+      background-color: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 3rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: background-color 0.2s, transform 0.1s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      /* FIX: PREVENTS FLEX/GRID CELL EXPANSION WHEN TEXT CONTENT IS ADDED */
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* TOUCH STATES FOR MOBILE ENHANCEMENT */
+    .cell:active {
+      transform: scale(0.95);
+      background-color: #e9ecef;
+    }
+
+    /* COLOR STYLING FOR PLAYER X */
+    .cell.x {
+      color: #e63946;
+    }
+
+    /* COLOR STYLING FOR PLAYER O */
+    .cell.o {
+      color: #1d3557;
+    }
+
+    /* ENLARGED TOUCH BUTTON (50PX MINIMUM TAP TARGET) */
+    .restart-btn {
+      width: 100%;
+      height: 52px; /* OPTIMIZED FOR THUMB TAPS */
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+      transition: background-color 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.98);
+      background-color: #45a049;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #e0e0e0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 100;
+    }
+
+    /* NAV BUTTONS WITH TOUCH TARGETS */
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #777777;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      width: 100%;
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item.active {
+      color: #1d3557;
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER BAR -->
+  <header class="app-header">
+    <h1>Tic-Tac-Toe</h1>
+  </header>
+
+  <!-- MAIN SINGLE COLUMN CONTENT CONTAINER -->
+  <main class="main-container">
+    <!-- GAME STATUS TEXT -->
+    <div class="status" id="statusText">Player X's Turn</div>
+
+    <!-- 3X3 GRID BOARD WITH DATA-INDEX ATTRIBUTES -->
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+    <!-- RESTART BUTTON -->
+    <button class="restart-btn" id="restartBtn">Restart Game</button>
+  </main>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active">
+      <span class="nav-icon">🎮</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-item" id="navResetBtn">
+      <span class="nav-icon">🔄</span>
+      <span>Reset</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- STATE VARIABLES ---
+    let boardState = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    // --- WINNING COMBINATIONS ---
+    const winningConditions = [
+      [0, 1, 2], // Top Row
+      [3, 4, 5], // Middle Row
+      [6, 7, 8], // Bottom Row
+      [0, 3, 6], // Left Column
+      [1, 4, 7], // Middle Column
+      [2, 5, 8], // Right Column
+      [0, 4, 8], // Diagonal Top-Left to Bottom-Right
+      [2, 4, 6]  // Diagonal Top-Right to Bottom-Left
+    ];
+
+    // --- DOM ELEMENT SELECTION ---
+    const statusText = document.getElementById("statusText");
+    const cells = document.querySelectorAll(".cell");
+    const restartBtn = document.getElementById("restartBtn");
+    const navResetBtn = document.getElementById("navResetBtn");
+
+    // --- ATTACH EVENT LISTENERS ---
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+    restartBtn.addEventListener("click", restartGame);
+    navResetBtn.addEventListener("click", restartGame);
+
+    // --- FUNCTION: HANDLE CELL CLICK ---
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const clickedIndex = parseInt(clickedCell.getAttribute("data-index"));
+
+      if (boardState[clickedIndex] !== "" || !gameActive) {
+        return;
+      }
+
+      boardState[clickedIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+      clickedCell.classList.add(currentPlayer.toLowerCase());
+
+      checkResult();
+    }
+
+    // --- FUNCTION: CHECK WIN OR DRAW ---
+    function checkResult() {
+      let roundWon = false;
+
+      for (let i = 0; i < winningConditions.length; i++) {
+        const winCondition = winningConditions[i];
+        let a = boardState[winCondition[0]];
+        let b = boardState[winCondition[1]];
+        let c = boardState[winCondition[2]];
+
+        if (a === "" || b === "" || c === "") {
+          continue;
+        }
+
+        if (a === b && b === c) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        gameActive = false;
+        return;
+      }
+
+      let roundDraw = !boardState.includes("");
+      if (roundDraw) {
+        statusText.textContent = "Game Ended in a Draw! 🤝";
+        gameActive = false;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    // --- FUNCTION: RESTART GAME ---
+    function restartGame() {
+      boardState = ["", "", "", "", "", "", "", "", ""];
+      currentPlayer = "X";
+      gameActive = true;
+      statusText.textContent = "Player X's Turn";
+
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("x", "o");
+      });
+    }
+  </script>
+</body>
+</html>

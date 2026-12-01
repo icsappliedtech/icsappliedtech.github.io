@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5-Second Precision Challenge</title>
+  <style>
+    /* RESET DEFAULT MARGINS AND PADDING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* CENTER THE APP ON THE SCREEN WITH A DARK THEME */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      user-select: none; /* PREVENTS HIGHLIGHTING TEXT WHEN TAPPING FAST */
+    }
+
+    /* APP TITLE HEADER */
+    .app-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-header h1 {
+      font-size: 1.8rem;
+      color: #38bdf8;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .main-container {
+      width: 100%;
+      max-width: 420px;
+      background-color: #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* THE DISPLAY AREA FOR THE TIMER & RESULTS */
+    .display-box {
+      width: 100%;
+      height: 160px;
+      background-color: #0f172a;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #334155;
+    }
+
+    .timer-text {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #f8fafc;
+      font-family: monospace;
+    }
+
+    .sub-text {
+      font-size: 1rem;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+
+    /* BIG TOUCH-FRIENDLY ACTION BUTTON */
+    .btn-action {
+      width: 100%;
+      height: 60px;
+      background-color: #22c55e; /* GREEN FOR START */
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* BUTTON CLICK ANIMATION */
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    /* RED COLOR WHEN IN STOP MODE */
+    .btn-action.running {
+      background-color: #ef4444;
+    }
+
+    /* STATS PANEL DISPLAY */
+    .stats-panel {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      background-color: #0f172a;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    /* RESET BEST SCORE BUTTON */
+    .btn-reset {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn-reset:hover {
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE HEADER: App Title -->
+  <header class="app-header">
+    <h1>🎯 5-Second Challenge</h1>
+    <p style="color: #94a3b8; font-size: 0.9rem;">Stop the clock as close to 5.000s as you can!</p>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="main-container">
+
+    <!-- THE DISPLAY AREA: Shows running timer or score results -->
+    <section class="display-box">
+      <div class="timer-text" id="timerDisplay">0.000s</div>
+      <div class="sub-text" id="subDisplay">Press START to begin</div>
+    </section>
+
+    <!-- MAIN INTERACTIVE BUTTON -->
+    <button class="btn-action" id="actionBtn">START</button>
+
+    <!-- STATS PANEL: Shows best score saved in browser memory -->
+    <section class="stats-panel">
+      <div class="stat-box">
+        <span class="stat-label">Best Off-Target</span>
+        <span class="stat-value" id="bestScoreDisplay">--</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total Tries</span>
+        <span class="stat-value" id="triesDisplay">0</span>
+      </div>
+    </section>
+
+    <!-- BUTTON TO CLEAR RECORD -->
+    <button class="btn-reset" id="resetBtn">Reset Best Score</button>
+
+  </main>
+
+  <script>
+    // --- GAME CONFIGURATION ---
+    // Target time in milliseconds (5000ms = 5 seconds)
+    const TARGET_TIME = 5000; 
+
+    // --- STATE VARIABLES ---
+    let isRunning = false;
+    let startTime = 0;
+    let timerInterval = null;
+    let totalTries = 0;
+
+    // Retrieve saved best difference from browser storage (localStorage)
+    let bestDifference = localStorage.getItem('best5SecDiff');
+
+    // --- DOM ELEMENT REFERENCES ---
+    const timerDisplay = document.getElementById('timerDisplay');
+    const subDisplay = document.getElementById('subDisplay');
+    const actionBtn = document.getElementById('actionBtn');
+    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+    const triesDisplay = document.getElementById('triesDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // --- INITIALIZATION ---
+    function init() {
+      if (bestDifference !== null) {
+        bestScoreDisplay.textContent = parseFloat(bestDifference).toFixed(3) + 's off';
+      } else {
+        bestScoreDisplay.textContent = '--';
+      }
+    }
+
+    // --- MAIN GAME CONTROLLER ---
+    function handleAction() {
+      if (!isRunning) {
+        startTimer();
+      } else {
+        stopTimer();
+      }
+    }
+
+    // STEP 1: START THE CLOCK
+    function startTimer() {
+      isRunning = true;
+      startTime = Date.now();
+
+      // Change button text and color to RED
+      actionBtn.textContent = 'STOP!';
+      actionBtn.classList.add('running');
+      subDisplay.textContent = 'Counting... Keep your focus!';
+
+      // Update the screen every 10 milliseconds
+      timerInterval = setInterval(() => {
+        const elapsedTime = Date.now() - startTime;
+        timerDisplay.textContent = (elapsedTime / 1000).toFixed(3) + 's';
+      }, 10);
+    }
+
+    // STEP 2: STOP THE CLOCK & CALCULATE ACCURACY
+    function stopTimer() {
+      isRunning = false;
+      clearInterval(timerInterval); // Stop timer loop
+
+      const endTime = Date.now();
+      const totalElapsed = endTime - startTime; // Total time in milliseconds
+      
+      // Calculate how far off the user was from 5000ms (using absolute value)
+      const differenceInSeconds = Math.abs(totalElapsed - TARGET_TIME) / 1000;
+
+      // Reset button back to GREEN
+      actionBtn.textContent = 'TRY AGAIN';
+      actionBtn.classList.remove('running');
+
+      // Display results
+      timerDisplay.textContent = (totalElapsed / 1000).toFixed(3) + 's';
+      subDisplay.textContent = `You were ${differenceInSeconds.toFixed(3)}s off target!`;
+
+      // Update Total Tries Counter
+      totalTries++;
+      triesDisplay.textContent = totalTries;
+
+      // Check if this is a new best score (lower difference is better)
+      if (bestDifference === null || differenceInSeconds < parseFloat(bestDifference)) {
+        bestDifference = differenceInSeconds;
+        localStorage.setItem('best5SecDiff', bestDifference); // Save to browser memory
+        bestScoreDisplay.textContent = differenceInSeconds.toFixed(3) + 's off';
+        subDisplay.textContent = `🎉 NEW RECORD! ${differenceInSeconds.toFixed(3)}s off!`;
+      }
+    }
+
+    // STEP 3: RESET BEST SCORE
+    function resetBestScore() {
+      localStorage.removeItem('best5SecDiff');
+      bestDifference = null;
+      bestScoreDisplay.textContent = '--';
+      subDisplay.textContent = 'Best score reset!';
+    }
+
+    // --- EVENT LISTENERS ---
+    actionBtn.addEventListener('click', handleAction);
+    resetBtn.addEventListener('click', resetBestScore);
+
+    // Run setup on startup
+    init();
+  </script>
+</body>
+</html>

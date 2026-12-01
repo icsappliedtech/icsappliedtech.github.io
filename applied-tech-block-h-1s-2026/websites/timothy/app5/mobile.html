@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- VIEWPORT META TAG: ESSENTIAL FOR PROPER MOBLE SCALING -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5-Second Precision Challenge - Mobile Edition</title>
+  <style>
+    /* RESET DEFAULT MARGINS AND PADDING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MOBILE-FIRST BODY CONTAINER WITH BOTTOM NAV PADDING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      padding-bottom: 85px; /* PREVENTS FIXED BOTTOM NAV FROM OVERLAPPING CONTENT */
+      user-select: none; /* PREVENTS HIGHLIGHTING TEXT WHEN TAPPING FAST */
+    }
+
+    /* APP HEADER TITLE */
+    .app-header {
+      text-align: center;
+      margin-top: 10px;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .app-header h1 {
+      font-size: 1.6rem;
+      color: #38bdf8;
+    }
+
+    .app-header p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* SINGLE VERTICAL COLUMN MAIN CONTAINER */
+    .main-container {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* DISPLAY BOX FOR TIMER & RESULTS */
+    .display-box {
+      width: 100%;
+      height: 160px;
+      background-color: #1e293b;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 2px solid #334155;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .timer-text {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #f8fafc;
+      font-family: monospace;
+    }
+
+    .sub-text {
+      font-size: 1rem;
+      color: #94a3b8;
+      margin-top: 8px;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    /* ENLARGED TOUCH-FRIENDLY ACTION BUTTON */
+    .btn-action {
+      width: 100%;
+      height: 64px; /* LARGE ACCESSIBLE TOUCH TARGET */
+      background-color: #22c55e; /* GREEN FOR START */
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOUCH PRESS FEEDBACK ANIMATION */
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+
+    /* RED COLOR WHEN IN STOP MODE */
+    .btn-action.running {
+      background-color: #ef4444;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    /* STATS PANEL DISPLAY */
+    .stats-panel {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e293b;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    /* ENLARGED TOUCH TARGET RESET BUTTON */
+    .btn-reset {
+      background-color: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      height: 48px; /* TOUCH-FRIENDLY TARGET SIZE */
+      cursor: pointer;
+      transition: background-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-reset:active {
+      background-color: #475569;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #1e293b;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #334155;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item:active {
+      background-color: #334155;
+      color: #38bdf8;
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <h1>🎯 5-Second Challenge</h1>
+    <p>Stop the clock as close to 5.000s as you can!</p>
+  </header>
+
+  <!-- MAIN SINGLE VERTICAL COLUMN -->
+  <main class="main-container">
+
+    <!-- DISPLAY BOX: Shows running timer or score results -->
+    <section class="display-box">
+      <div class="timer-text" id="timerDisplay">0.000s</div>
+      <div class="sub-text" id="subDisplay">Press START to begin</div>
+    </section>
+
+    <!-- MAIN ACTION BUTTON -->
+    <button class="btn-action" id="actionBtn">START</button>
+
+    <!-- STATS PANEL: Shows best score saved in browser memory -->
+    <section class="stats-panel">
+      <div class="stat-box">
+        <span class="stat-label">Best Off-Target</span>
+        <span class="stat-value" id="bestScoreDisplay">--</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total Tries</span>
+        <span class="stat-value" id="triesDisplay">0</span>
+      </div>
+    </section>
+
+    <!-- RESET SCORE BUTTON -->
+    <button class="btn-reset" id="resetBtn">Reset Best Score</button>
+
+  </main>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item" id="navGameBtn">
+      <span class="nav-icon">🎯</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-item" id="navResetBtn">
+      <span class="nav-icon">🔄</span>
+      <span>Reset Score</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- GAME CONFIGURATION ---
+    // Target time in milliseconds (5000ms = 5 seconds)
+    const TARGET_TIME = 5000; 
+
+    // --- STATE VARIABLES ---
+    let isRunning = false;
+    let startTime = 0;
+    let timerInterval = null;
+    let totalTries = 0;
+
+    // Retrieve saved best difference from browser storage (localStorage)
+    let bestDifference = localStorage.getItem('best5SecDiff');
+
+    // --- DOM ELEMENT REFERENCES ---
+    const timerDisplay = document.getElementById('timerDisplay');
+    const subDisplay = document.getElementById('subDisplay');
+    const actionBtn = document.getElementById('actionBtn');
+    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+    const triesDisplay = document.getElementById('triesDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+    const navGameBtn = document.getElementById('navGameBtn');
+    const navResetBtn = document.getElementById('navResetBtn');
+
+    // --- INITIALIZATION ---
+    function init() {
+      if (bestDifference !== null) {
+        bestScoreDisplay.textContent = parseFloat(bestDifference).toFixed(3) + 's off';
+      } else {
+        bestScoreDisplay.textContent = '--';
+      }
+    }
+
+    // --- MAIN GAME CONTROLLER ---
+    function handleAction() {
+      if (!isRunning) {
+        startTimer();
+      } else {
+        stopTimer();
+      }
+    }
+
+    // STEP 1: START THE CLOCK
+    function startTimer() {
+      isRunning = true;
+      startTime = Date.now();
+
+      // Change button text and color to RED
+      actionBtn.textContent = 'STOP!';
+      actionBtn.classList.add('running');
+      subDisplay.textContent = 'Counting... Keep your focus!';
+
+      // Update the screen every 10 milliseconds
+      timerInterval = setInterval(() => {
+        const elapsedTime = Date.now() - startTime;
+        timerDisplay.textContent = (elapsedTime / 1000).toFixed(3) + 's';
+      }, 10);
+    }
+
+    // STEP 2: STOP THE CLOCK & CALCULATE ACCURACY
+    function stopTimer() {
+      isRunning = false;
+      clearInterval(timerInterval); // Stop timer loop
+
+      const endTime = Date.now();
+      const totalElapsed = endTime - startTime; // Total time in milliseconds
+      
+      // Calculate how far off the user was from 5000ms (using absolute value)
+      const differenceInSeconds = Math.abs(totalElapsed - TARGET_TIME) / 1000;
+
+      // Reset button back to GREEN
+      actionBtn.textContent = 'TRY AGAIN';
+      actionBtn.classList.remove('running');
+
+      // Display results
+      timerDisplay.textContent = (totalElapsed / 1000).toFixed(3) + 's';
+      subDisplay.textContent = `You were ${differenceInSeconds.toFixed(3)}s off target!`;
+
+      // Update Total Tries Counter
+      totalTries++;
+      triesDisplay.textContent = totalTries;
+
+      // Check if this is a new best score (lower difference is better)
+      if (bestDifference === null || differenceInSeconds < parseFloat(bestDifference)) {
+        bestDifference = differenceInSeconds;
+        localStorage.setItem('best5SecDiff', bestDifference); // Save to browser memory
+        bestScoreDisplay.textContent = differenceInSeconds.toFixed(3) + 's off';
+        subDisplay.textContent = `🎉 NEW RECORD! ${differenceInSeconds.toFixed(3)}s off!`;
+      }
+    }
+
+    // STEP 3: RESET BEST SCORE
+    function resetBestScore() {
+      localStorage.removeItem('best5SecDiff');
+      bestDifference = null;
+      bestScoreDisplay.textContent = '--';
+      subDisplay.textContent = 'Best score reset!';
+    }
+
+    // --- EVENT LISTENERS ---
+    actionBtn.addEventListener('click', handleAction);
+    resetBtn.addEventListener('click', resetBestScore);
+    navResetBtn.addEventListener('click', resetBestScore);
+
+    // Smooth scroll back to game view if bottom nav game button clicked
+    navGameBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Run setup on startup
+    init();
+  </script>
+</body>
+</html>

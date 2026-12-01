@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICS Mobile GPA Calculator</title>
+  <style>
+    /* RESET DEFAULT MARGINS AND SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MAIN BODY: SINGLE VERTICAL COLUMN WITH BOTTOM NAV PADDING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      color: #1a2530;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: 80px; /* PREVENTS BOTTOM NAV FROM OVERLAPPING CONTENT */
+    }
+
+    /* MOBILE HEADER BAR (ICS NAVY BLUE) */
+    .app-header {
+      width: 100%;
+      background-color: #002B49; /* ICS Navy Blue */
+      color: #ffffff;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .app-header h1 {
+      font-size: 1.4rem;
+      color: #FFC72C; /* ICS Gold Yellow */
+      margin-bottom: 4px;
+    }
+
+    .app-header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    /* MAIN SINGLE-COLUMN CONTAINER */
+    .main-container {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* DISPLAY PANEL FOR CALCULATED GPA */
+    .result-card {
+      background-color: #002B49; /* ICS Navy Blue */
+      color: #FFC72C; /* ICS Gold Yellow */
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .result-card .label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .gpa-score {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 4px 0;
+    }
+
+    .result-detail {
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    /* CONTAINER FOR DYNAMICALLY GENERATED COURSE CARDS */
+    #courseList {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* MOBILE-OPTIMIZED VERTICAL COURSE CARD */
+    .course-row {
+      background-color: #ffffff;
+      border-left: 6px solid #FFC72C; /* ICS Gold Yellow Accent */
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* TOP ROW OF CARD: NAME INPUT & DELETE BUTTON */
+    .card-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* TOUCH-FRIENDLY INPUTS AND DROPDOWNS (MINIMUM 48PX HEIGHT) */
+    input, select {
+      height: 48px;
+      padding: 0 12px;
+      border: 2px solid #dcdcdc;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 100%;
+      background-color: #fafafa;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input:focus, select:focus {
+      border-color: #002B49;
+      background-color: #ffffff;
+      outline: none;
+    }
+
+    /* BOTTOM ROW OF CARD: GRADE, LEVEL, CREDITS IN 3 COLUMNS */
+    .card-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #002B49;
+      text-transform: uppercase;
+    }
+
+    /* ENLARGED REMOVE BUTTON (TOUCH-OPTIMIZED) */
+    .btn-remove {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      background-color: #ffebee;
+      color: #e63946;
+      border: 2px solid #e63946;
+      border-radius: 8px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-remove:active {
+      background-color: #e63946;
+      color: #ffffff;
+    }
+
+    /* ENLARGED ACTION BUTTONS (52PX TAP TARGET) */
+    .btn-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      height: 52px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ADD COURSE BUTTON (NAVY BLUE) */
+    .btn-add {
+      background-color: #002B49;
+      color: #ffffff;
+    }
+
+    /* CALCULATE BUTTON (ICS GOLD YELLOW) */
+    .btn-calc {
+      background-color: #FFC72C;
+      color: #002B49;
+    }
+
+    /* MOBILE FIXED BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #e0e0e0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #002B49;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 100%;
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item:active {
+      background-color: #f0f4f8;
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE HEADER -->
+  <header class="app-header">
+    <h1>ICS GPA Calculator</h1>
+    <p>International Community School</p>
+  </header>
+
+  <!-- MAIN SINGLE-COLUMN CONTAINER -->
+  <main class="main-container">
+    <!-- DISPLAY PANEL FOR GPA RESULTS -->
+    <section class="result-card">
+      <div class="label">Calculated GPA</div>
+      <div class="gpa-score" id="gpaDisplay">0.00</div>
+      <div class="result-detail" id="creditsDisplay">Total Credits: 0</div>
+    </section>
+
+    <!-- DYNAMIC COURSE LIST CONTAINER -->
+    <div id="courseList"></div>
+
+    <!-- PRIMARY ACTION BUTTONS -->
+    <div class="btn-container">
+      <button class="btn btn-add" id="addBtn">+ Add Course</button>
+      <button class="btn btn-calc" id="calcBtn">Calculate GPA</button>
+    </div>
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item" id="navAddBtn">
+      <span class="nav-icon">➕</span>
+      <span>Add Class</span>
+    </button>
+    <button class="nav-item" id="navCalcBtn">
+      <span class="nav-icon">📊</span>
+      <span>Calculate</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- LOOKUP TABLE: BASE VALUE FOR LETTER GRADES ---
+    const gradeValues = {
+      "A+": 4.0, "A": 4.0, "A-": 3.7,
+      "B+": 3.3, "B": 3.0, "B-": 2.7,
+      "C+": 2.3, "C": 2.0, "C-": 1.7,
+      "D+": 1.3, "D": 1.0, "D-": 0.7,
+      "F": 0.0
+    };
+
+    // --- LOOKUP TABLE: BONUS WEIGHT FOR COURSE LEVEL ---
+    const levelWeights = {
+      "Regular": 0.0,
+      "Honors": 0.5,
+      "AP": 1.0
+    };
+
+    // --- DOM ELEMENT REFERENCES ---
+    const courseList = document.getElementById("courseList");
+    const addBtn = document.getElementById("addBtn");
+    const calcBtn = document.getElementById("calcBtn");
+    const navAddBtn = document.getElementById("navAddBtn");
+    const navCalcBtn = document.getElementById("navCalcBtn");
+    const gpaDisplay = document.getElementById("gpaDisplay");
+    const creditsDisplay = document.getElementById("creditsDisplay");
+
+    // --- FUNCTION: CREATE A NEW MOBILE COURSE CARD ---
+    function addCourseRow(courseName = "", grade = "A", level = "Regular", credits = "1.0") {
+      const row = document.createElement("div");
+      row.className = "course-row";
+
+      row.innerHTML = `
+        <div class="card-top">
+          <input type="text" placeholder="Course Name (e.g. Math)" value="${courseName}" class="course-name">
+          <button class="btn-remove" onclick="removeCourseRow(this)">×</button>
+        </div>
+        <div class="card-controls">
+          <div class="field-group">
+            <label>Grade</label>
+            <select class="course-grade">
+              ${Object.keys(gradeValues).map(g => `<option value="${g}" ${g === grade ? 'selected' : ''}>${g}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Level</label>
+            <select class="course-level">
+              ${Object.keys(levelWeights).map(l => `<option value="${l}" ${l === level ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Credits</label>
+            <input type="number" step="0.5" min="0.5" max="5" value="${credits}" class="course-credits">
+          </div>
+        </div>
+      `;
+
+      courseList.appendChild(row);
+    }
+
+    // --- FUNCTION: REMOVE A SPECIFIC CARD ---
+    function removeCourseRow(button) {
+      if (courseList.children.length > 1) {
+        button.closest('.course-row').remove();
+      }
+    }
+
+    // --- FUNCTION: CALCULATE WEIGHTED GPA ---
+    function calculateGPA() {
+      const rows = document.querySelectorAll(".course-row");
+      let totalPoints = 0;
+      let totalCredits = 0;
+
+      rows.forEach(row => {
+        const gradeKey = row.querySelector(".course-grade").value;
+        const levelKey = row.querySelector(".course-level").value;
+        const credits = parseFloat(row.querySelector(".course-credits").value) || 0;
+
+        const basePoints = gradeValues[gradeKey];
+        const weightBonus = levelWeights[levelKey];
+        const courseScore = basePoints + weightBonus;
+
+        totalPoints += courseScore * credits;
+        totalCredits += credits;
+      });
+
+      if (totalCredits === 0) {
+        gpaDisplay.textContent = "0.00";
+        creditsDisplay.textContent = "Total Credits: 0";
+        return;
+      }
+
+      const finalGPA = totalPoints / totalCredits;
+
+      gpaDisplay.textContent = finalGPA.toFixed(2);
+      creditsDisplay.textContent = `Total Credits: ${totalCredits}`;
+    }
+
+    // --- EVENT LISTENERS ---
+    addBtn.addEventListener("click", () => addCourseRow());
+    calcBtn.addEventListener("click", calculateGPA);
+    navAddBtn.addEventListener("click", () => addCourseRow());
+    navCalcBtn.addEventListener("click", calculateGPA);
+
+    // --- INITIALIZATION: PRE-LOAD DEFAULT COURSES ---
+    addCourseRow("Math", "A", "AP", "1.0");
+    addCourseRow("English", "B+", "Honors", "1.0");
+    addCourseRow("History", "A-", "Regular", "1.0");
+    addCourseRow("Science", "A", "Honors", "1.0");
+  </script>
+</body>
+</html>

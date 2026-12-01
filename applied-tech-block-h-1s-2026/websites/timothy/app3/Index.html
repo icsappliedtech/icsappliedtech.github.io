@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess Master App</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .app-card {
+      background-color: #ffffff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    /* APP HEADER TITLE */
+    h1 {
+      margin-top: 0;
+      color: #2c3e50;
+      font-size: 1.8rem;
+    }
+
+    /* CONTROL PANEL FOR OPTIONS */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    select, button {
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* GAME STATUS TEXT DISPLAY */
+    .status-text {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #334155;
+      margin-bottom: 15px;
+      min-height: 24px;
+    }
+
+    /* 8X8 CHESS BOARD GRID CONTAINER */
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 4px solid #334155;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    /* INDIVIDUAL BOARD SQUARE */
+    .square {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.4rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+
+    /* LIGHT SQUARES */
+    .square.light {
+      background-color: #f0d9b5;
+    }
+
+    /* DARK SQUARES */
+    .square.dark {
+      background-color: #b58863;
+    }
+
+    /* SELECTED SQUARE HIGHLIGHT */
+    .square.selected {
+      background-color: #729c34 !important;
+    }
+
+    /* VALID MOVE HIGHLIGHT */
+    .square.valid-move {
+      position: relative;
+    }
+
+    .square.valid-move::after {
+      content: '';
+      width: 18px;
+      height: 18px;
+      background-color: rgba(40, 167, 69, 0.7);
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP WRAPPER -->
+  <div class="app-card">
+    <h1>Chess Master</h1>
+
+    <!-- GAME CONTROLS PANEL -->
+    <div class="controls">
+      <!-- GAME MODE SELECTOR -->
+      <select id="modeSelect">
+        <option value="ai">Human vs AI</option>
+        <option value="human">Human vs Human</option>
+      </select>
+
+      <!-- DIFFICULTY / ELO SELECTOR -->
+      <select id="difficultySelect">
+        <option value="600">Beginner (ELO ~600)</option>
+        <option value="1200" selected>Intermediate (ELO ~1200)</option>
+        <option value="1600">Advanced (ELO ~1600)</option>
+      </select>
+
+      <!-- RESET BUTTON -->
+      <button class="btn-reset" id="resetBtn">New Game</button>
+    </div>
+
+    <!-- STATUS DISPLAY AREA -->
+    <div class="status-text" id="statusDisplay">White's Turn</div>
+
+    <!-- CHESS BOARD DISPLAY -->
+    <div class="chess-board" id="board"></div>
+  </div>
+
+  <script>
+    // --- PIECE SYMBOL DEFINITIONS ---
+    const UNICODE_PIECES = {
+      w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
+      b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+    };
+
+    // --- PIECE VALUE WEIGHTS FOR AI EVALUATION ---
+    const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 1000 };
+
+    // --- STATE VARIABLES ---
+    let boardState = [];
+    let currentPlayer = 'w'; // 'w' for White, 'b' for Black
+    let selectedSquare = null;
+    let validMoves = [];
+    let isGameOver = false;
+
+    // --- DOM ELEMENTS ---
+    const boardEl = document.getElementById('board');
+    const statusDisplay = document.getElementById('statusDisplay');
+    const modeSelect = document.getElementById('modeSelect');
+    const difficultySelect = document.getElementById('difficultySelect');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // --- INITIALIZE NEW GAME ---
+    function initGame() {
+      // Set up standard 8x8 chess layout (0 to 63)
+      boardState = [
+        { type: 'r', color: 'b' }, { type: 'n', color: 'b' }, { type: 'b', color: 'b' }, { type: 'q', color: 'b' },
+        { type: 'k', color: 'b' }, { type: 'b', color: 'b' }, { type: 'n', color: 'b' }, { type: 'r', color: 'b' },
+        { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' },
+        { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' }, { type: 'p', color: 'b' },
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null,
+        { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' },
+        { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' }, { type: 'p', color: 'w' },
+        { type: 'r', color: 'w' }, { type: 'n', color: 'w' }, { type: 'b', color: 'w' }, { type: 'q', color: 'w' },
+        { type: 'k', color: 'w' }, { type: 'b', color: 'w' }, { type: 'n', color: 'w' }, { type: 'r', color: 'w' }
+      ];
+
+      currentPlayer = 'w';
+      selectedSquare = null;
+      validMoves = [];
+      isGameOver = false;
+
+      // Enable/disable difficulty menu based on mode
+      difficultySelect.style.display = modeSelect.value === 'ai' ? 'inline-block' : 'none';
+
+      updateStatus("White's Turn");
+      renderBoard();
+    }
+
+    // --- RENDER BOARD TO HTML ---
+    function renderBoard() {
+      boardEl.innerHTML = '';
+
+      for (let i = 0; i < 64; i++) {
+        const row = Math.floor(i / 8);
+        const col = i % 8;
+        const square = document.createElement('div');
+
+        // Apply alternating light/dark square colors
+        const isLight = (row + col) % 2 === 0;
+        square.className = `square ${isLight ? 'light' : 'dark'}`;
+        square.dataset.index = i;
+
+        // Draw piece symbol if square is occupied
+        const piece = boardState[i];
+        if (piece) {
+          square.textContent = UNICODE_PIECES[piece.color][piece.type];
+        }
+
+        // Highlight selected square
+        if (selectedSquare === i) {
+          square.classList.add('selected');
+        }
+
+        // Highlight valid target moves
+        if (validMoves.includes(i)) {
+          square.classList.add('valid-move');
+        }
+
+        square.addEventListener('click', () => handleSquareClick(i));
+        boardEl.appendChild(square);
+      }
+    }
+
+    // --- HANDLE SQUARE CLICK ---
+    function handleSquareClick(index) {
+      if (isGameOver) return;
+      if (modeSelect.value === 'ai' && currentPlayer === 'b') return; // Block human during AI turn
+
+      const clickedPiece = boardState[index];
+
+      // Select a friendly piece
+      if (clickedPiece && clickedPiece.color === currentPlayer) {
+        selectedSquare = index;
+        validMoves = calculateValidMoves(index, boardState);
+        renderBoard();
+        return;
+      }
+
+      // Execute a move to a valid target square
+      if (selectedSquare !== null && validMoves.includes(index)) {
+        makeMove(selectedSquare, index);
+        selectedSquare = null;
+        validMoves = [];
+        renderBoard();
+
+        // Trigger AI move if in Human vs AI mode
+        if (!isGameOver && modeSelect.value === 'ai' && currentPlayer === 'b') {
+          updateStatus("AI is thinking...");
+          setTimeout(triggerAIMove, 400);
+        }
+      }
+    }
+
+    // --- EXECUTE MOVE & SWITCH TURNS ---
+    function makeMove(from, to) {
+      const piece = boardState[from];
+      const target = boardState[to];
+
+      // Move piece to destination
+      boardState[to] = piece;
+      boardState[from] = null;
+
+      // Pawn promotion to Queen on back row
+      const toRow = Math.floor(to / 8);
+      if (piece.type === 'p' && (toRow === 0 || toRow === 7)) {
+        piece.type = 'q';
+      }
+
+      // Check if King was captured
+      if (target && target.type === 'k') {
+        const winner = currentPlayer === 'w' ? 'White' : 'Black';
+        updateStatus(`🎉 Game Over! ${winner} wins!`);
+        isGameOver = true;
+        return;
+      }
+
+      // Switch active player turn
+      currentPlayer = currentPlayer === 'w' ? 'b' : 'w';
+      const playerText = currentPlayer === 'w' ? "White's Turn" : (modeSelect.value === 'ai' ? "AI's Turn" : "Black's Turn");
+      updateStatus(playerText);
+    }
+
+    // --- MOVE LOGIC CALCULATOR ---
+    function calculateValidMoves(index, currentBoardState) {
+      const piece = currentBoardState[index];
+      if (!piece) return [];
+
+      const moves = [];
+      const row = Math.floor(index / 8);
+      const col = index % 8;
+
+      const addMoveIfValid = (r, c) => {
+        if (r < 0 || r > 7 || c < 0 || c > 7) return false;
+        const targetIndex = r * 8 + c;
+        const targetPiece = currentBoardState[targetIndex];
+
+        if (!targetPiece) {
+          moves.push(targetIndex);
+          return true; // Path continues
+        }
+        if (targetPiece.color !== piece.color) {
+          moves.push(targetIndex); // Can capture enemy
+        }
+        return false; // Path blocked
+      };
+
+      // PAWN MOVEMENT
+      if (piece.type === 'p') {
+        const dir = piece.color === 'w' ? -1 : 1;
+        const startRow = piece.color === 'w' ? 6 : 1;
+
+        // Forward 1 square
+        if (!currentBoardState[(row + dir) * 8 + col]) {
+          moves.push((row + dir) * 8 + col);
+          // Forward 2 squares from start
+          if (row === startRow && !currentBoardState[(row + dir * 2) * 8 + col]) {
+            moves.push((row + dir * 2) * 8 + col);
+          }
+        }
+        // Diagonal captures
+        [-1, 1].forEach(colOffset => {
+          const targetCol = col + colOffset;
+          if (targetCol >= 0 && targetCol <= 7) {
+            const target = currentBoardState[(row + dir) * 8 + targetCol];
+            if (target && target.color !== piece.color) {
+              moves.push((row + dir) * 8 + targetCol);
+            }
+          }
+        });
+      }
+
+      // KNIGHT MOVEMENT
+      if (piece.type === 'n') {
+        const knightOffsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        knightOffsets.forEach(([rOff, cOff]) => addMoveIfValid(row + rOff, col + cOff));
+      }
+
+      // KING MOVEMENT
+      if (piece.type === 'k') {
+        const kingOffsets = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        kingOffsets.forEach(([rOff, cOff]) => addMoveIfValid(row + rOff, col + cOff));
+      }
+
+      // ROOK & QUEEN (STRAIGHT LINES)
+      if (piece.type === 'r' || piece.type === 'q') {
+        const straightDirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        straightDirs.forEach(([rDir, cDir]) => {
+          let r = row + rDir, c = col + cDir;
+          while (addMoveIfValid(r, c)) { r += rDir; c += cDir; }
+        });
+      }
+
+      // BISHOP & QUEEN (DIAGONAL LINES)
+      if (piece.type === 'b' || piece.type === 'q') {
+        const diagDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        diagDirs.forEach(([rDir, cDir]) => {
+          let r = row + rDir, c = col + cDir;
+          while (addMoveIfValid(r, c)) { r += rDir; c += cDir; }
+        });
+      }
+
+      return moves;
+    }
+
+    // --- AI MOVEMENT GENERATOR (DIFF/ELO MODES) ---
+    function triggerAIMove() {
+      const allMoves = [];
+
+      // Collect all possible valid moves for Black
+      for (let i = 0; i < 64; i++) {
+        if (boardState[i] && boardState[i].color === 'b') {
+          const valid = calculateValidMoves(i, boardState);
+          valid.forEach(dest => allMoves.push({ from: i, to: dest }));
+        }
+      }
+
+      if (allMoves.length === 0) return;
+
+      const difficulty = difficultySelect.value;
+      let chosenMove = null;
+
+      // BEGINNER (ELO ~600): Pure random selection
+      if (difficulty === "600") {
+        chosenMove = allMoves[Math.floor(Math.random() * allMoves.length)];
+      } 
+      // INTERMEDIATE (ELO ~1200): Prioritize captures with high piece values
+      else if (difficulty === "1200") {
+        const captures = allMoves.filter(m => boardState[m.to] !== null);
+        if (captures.length > 0) {
+          captures.sort((a, b) => PIECE_VALUES[boardState[b.to].type] - PIECE_VALUES[boardState[a.to].type]);
+          chosenMove = captures[0];
+        } else {
+          chosenMove = allMoves[Math.floor(Math.random() * allMoves.length)];
+        }
+      } 
+      // ADVANCED (ELO ~1600): Heuristic evaluation (Material + Center Control)
+      else if (difficulty === "1600") {
+        let bestScore = -Infinity;
+        allMoves.forEach(move => {
+          const targetPiece = boardState[move.to];
+          let score = targetPiece ? PIECE_VALUES[targetPiece.type] * 10 : 0;
+
+          // Bonus for controlling center squares
+          if ([27, 28, 35, 36].includes(move.to)) score += 2;
+
+          if (score > bestScore) {
+            bestScore = score;
+            chosenMove = move;
+          }
+        });
+        if (!chosenMove) chosenMove = allMoves[Math.floor(Math.random() * allMoves.length)];
+      }
+
+      if (chosenMove) {
+        makeMove(chosenMove.from, chosenMove.to);
+        renderBoard();
+      }
+    }
+
+    // --- HELPER TO UPDATE STATUS TEXT ---
+    function updateStatus(text) {
+      statusDisplay.textContent = text;
+    }
+
+    // --- EVENT LISTENERS ---
+    modeSelect.addEventListener('change', initGame);
+    difficultySelect.addEventListener('change', initGame);
+    resetBtn.addEventListener('click', initGame);
+
+    // Launch game on initial page load
+    initGame();
+  </script>
+</body>
+</html>

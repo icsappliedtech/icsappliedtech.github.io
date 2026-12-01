@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Speed Tester</title>
+  <style>
+    /* RESET DEFAULT MARGINS AND SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MAIN PAGE CONTAINER - MOBILE FIRST VERTICAL LAYOUT */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      user-select: none; /* PREVENTS TEXT HIGHLIGHTING WHEN CLICKING FAST */
+    }
+
+    /* HEADER TITLE BAR */
+    .app-header {
+      text-align: center;
+      margin-bottom: 16px;
+      margin-top: 12px;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      color: #f8fafc;
+    }
+
+    /* MAIN INTERACTIVE TOUCH / CLICK ZONE */
+    .test-zone {
+      width: 100%;
+      max-width: 450px;
+      height: 320px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* CLICK ZONE ACTIVE TAP EFFECT */
+    .test-zone:active {
+      transform: scale(0.98);
+    }
+
+    /* DIFFERENT BACKGROUND COLORS FOR GAME STATES */
+    .state-idle {
+      background-color: #2563eb; /* BLUE: INITIAL STATE */
+    }
+
+    .state-waiting {
+      background-color: #dc2626; /* RED: WAIT FOR GREEN */
+    }
+
+    .state-ready {
+      background-color: #16a34a; /* GREEN: CLICK NOW! */
+    }
+
+    .state-early {
+      background-color: #d97706; /* AMBER: CLICKED TOO EARLY */
+    }
+
+    .state-result {
+      background-color: #7c3aed; /* PURPLE: SHOWS RESULT */
+    }
+
+    /* TEXT DISPLAY INSIDE CLICK ZONE */
+    .zone-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .zone-subtitle {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    /* STATS DASHBOARD BELOW BOX */
+    .stats-panel {
+      width: 100%;
+      max-width: 450px;
+      margin-top: 20px;
+      background-color: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    /* RESET BEST TIME BUTTON */
+    .btn-reset {
+      background-color: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      min-height: 48px; /* TOUCH-FRIENDLY TARGET SIZE */
+    }
+
+    .btn-reset:active {
+      background-color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE HEADER: Main app title -->
+  <header class="app-header">
+    <h1>⚡ Reaction Speed Tester</h1>
+  </header>
+
+  <!-- THE INTERACTIVE AREA: Main box that changes color -->
+  <main class="test-zone state-idle" id="testZone">
+    <div class="zone-title" id="zoneTitle">Tap to Start</div>
+    <div class="zone-subtitle" id="zoneSubtitle">Test how fast your reflexes are!</div>
+  </main>
+
+  <!-- THE STATS DISPLAY: Shows best personal record -->
+  <section class="stats-panel">
+    <div class="stat-box">
+      <span class="stat-label">Best Reaction</span>
+      <span class="stat-value" id="bestScoreDisplay">-- ms</span>
+    </div>
+    <button class="btn-reset" id="resetBtn">Reset Best</button>
+  </section>
+
+  <script>
+    // --- APP STATE VARIABLES ---
+    // Stores current step: 'IDLE', 'WAITING', 'READY', 'EARLY', or 'RESULT'
+    let currentState = 'IDLE';
+
+    // Stores the timer reference so we can cancel it if clicked early
+    let timerId = null;
+
+    // Stores the exact millisecond timestamp when screen turns green
+    let startTime = 0;
+
+    // Retrieve best score from browser memory (localStorage)
+    let bestScore = localStorage.getItem('bestReactionScore');
+
+    // --- DOM ELEMENT REFERENCES ---
+    const testZone = document.getElementById('testZone');
+    const zoneTitle = document.getElementById('zoneTitle');
+    const zoneSubtitle = document.getElementById('zoneSubtitle');
+    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // --- INITIALIZATION FUNCTION ---
+    // Displays saved best score on page load
+    function init() {
+      if (bestScore !== null) {
+        bestScoreDisplay.textContent = bestScore + ' ms';
+      } else {
+        bestScoreDisplay.textContent = '-- ms';
+      }
+    }
+
+    // --- MAIN GAME CONTROLLER ---
+    // Handles touch / click interactions on the main box
+    function handleZoneClick() {
+      if (currentState === 'IDLE' || currentState === 'RESULT' || currentState === 'EARLY') {
+        startTest();
+      } else if (currentState === 'WAITING') {
+        triggerEarlyClick();
+      } else if (currentState === 'READY') {
+        calculateResult();
+      }
+    }
+
+    // STEP 1: Start waiting period with a random timer delay
+    function startTest() {
+      currentState = 'WAITING';
+      setZoneState('state-waiting', 'Wait for Green...', 'Do not tap yet!');
+
+      // Generate random delay between 2000ms (2s) and 5000ms (5s)
+      const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+
+      // Start timer to trigger green light after random delay
+      timerId = setTimeout(triggerGreenLight, randomDelay);
+    }
+
+    // STEP 2: Timer finishes, screen turns green
+    function triggerGreenLight() {
+      currentState = 'READY';
+      setZoneState('state-ready', 'TAP NOW!', 'Click as fast as you can!');
+      
+      // Record exact start time in milliseconds using Date.now()
+      startTime = Date.now();
+    }
+
+    // STEP 3: User clicked early before green light
+    function triggerEarlyClick() {
+      // Cancel pending green light timer
+      clearTimeout(timerId);
+      currentState = 'EARLY';
+      setZoneState('state-early', 'Too Early!', 'Tap to try again.');
+    }
+
+    // STEP 4: User clicked green light, calculate response time
+    function calculateResult() {
+      const endTime = Date.now();
+      const reactionTime = endTime - startTime; // Calculate time difference in milliseconds
+      currentState = 'RESULT';
+
+      // Update screen with reaction time
+      setZoneState('state-result', reactionTime + ' ms', 'Tap to test again!');
+
+      // Check if this reaction time beats saved best score
+      if (bestScore === null || reactionTime < parseInt(bestScore)) {
+        bestScore = reactionTime;
+        localStorage.setItem('bestReactionScore', bestScore); // Save score across sessions
+        bestScoreDisplay.textContent = bestScore + ' ms';
+      }
+    }
+
+    // HELPER FUNCTION: Updates box CSS class and text contents simultaneously
+    function setZoneState(className, titleText, subtitleText) {
+      testZone.className = 'test-zone ' + className;
+      zoneTitle.textContent = titleText;
+      zoneSubtitle.textContent = subtitleText;
+    }
+
+    // RESET FUNCTION: Clears saved best score from memory
+    function resetBestScore() {
+      localStorage.removeItem('bestReactionScore');
+      bestScore = null;
+      bestScoreDisplay.textContent = '-- ms';
+    }
+
+    // --- EVENT LISTENERS ---
+    // Listens for clicks/taps on main interactive box
+    testZone.addEventListener('click', handleZoneClick);
+
+    // Listens for click on reset score button
+    resetBtn.addEventListener('click', resetBestScore);
+
+    // Run initialization on load
+    init();
+  </script>
+</body>
+</html>

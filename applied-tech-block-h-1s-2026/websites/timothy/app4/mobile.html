@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- VIEWPORT META TAG: ESSENTIAL FOR SCALING PROPERLY ON MOBILE SCREENS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Speed Tester - Mobile Edition</title>
+  <style>
+    /* RESET DEFAULT MARGINS, PADDING, AND BOX SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MOBILE-FIRST BODY CONTAINER WITH BOTTOM NAV PADDING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      /* ADD EXTRA PADDING AT BOTTOM SO FIXED NAV BAR DOES NOT COVER CONTENT */
+      padding-bottom: 85px; 
+      user-select: none; /* STOPS HIGHLIGHTING TEXT ON RAPID TAPS */
+    }
+
+    /* TOP HEADER BAR */
+    .app-header {
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      padding: 12px 0;
+      margin-bottom: 8px;
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      color: #f8fafc;
+    }
+
+    /* MAIN SINGLE VERTICAL COLUMN CONTAINER */
+    .main-container {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* MAIN INTERACTIVE TOUCH / CLICK ZONE */
+    .test-zone {
+      width: 100%;
+      height: 340px; /* ENLARGED TOUCH TARGET AREA FOR MOBILE THUMBS */
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent; /* REMOVES MOBILE TAP HIGHLIGHT BOX */
+    }
+
+    /* CLICK ZONE ACTIVE TAP FEEDBACK */
+    .test-zone:active {
+      transform: scale(0.98);
+    }
+
+    /* BACKGROUND COLOR CLASSES FOR GAME STATES */
+    .state-idle {
+      background-color: #2563eb; /* BLUE: INITIAL READY STATE */
+    }
+
+    .state-waiting {
+      background-color: #dc2626; /* RED: WAIT FOR GREEN */
+    }
+
+    .state-ready {
+      background-color: #16a34a; /* GREEN: TAP NOW! */
+    }
+
+    .state-early {
+      background-color: #d97706; /* AMBER: TAPPED TOO EARLY */
+    }
+
+    .state-result {
+      background-color: #7c3aed; /* PURPLE: DISPLAY REACTION SCORE */
+    }
+
+    /* TEXT STYLES INSIDE INTERACTIVE ZONE */
+    .zone-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .zone-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    /* STATS DASHBOARD DISPLAY */
+    .stats-panel {
+      width: 100%;
+      background-color: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    /* ENLARGED BUTTON FOR TOUCH TARGET ACCESS */
+    .btn-reset {
+      background-color: #334155;
+      color: #ffffff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      height: 52px; /* MEETS MOBILE ACCESSIBILITY GUIDELINES (MIN 48PX) */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-reset:active {
+      background-color: #475569;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #1e293b;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #334155;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item:active {
+      background-color: #334155;
+      color: #38bdf8;
+    }
+
+    .nav-icon {
+      font-size: 1.3rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE APP HEADER -->
+  <header class="app-header">
+    <h1>⚡ Reaction Speed Tester</h1>
+  </header>
+
+  <!-- MAIN SINGLE VERTICAL COLUMN -->
+  <main class="main-container">
+    
+    <!-- INTERACTIVE TOUCH BOX -->
+    <div class="test-zone state-idle" id="testZone">
+      <div class="zone-title" id="zoneTitle">Tap to Start</div>
+      <div class="zone-subtitle" id="zoneSubtitle">Test your reflexes!</div>
+    </div>
+
+    <!-- STATS DASHBOARD PANEL -->
+    <section class="stats-panel">
+      <div class="stat-box">
+        <span class="stat-label">Best Record</span>
+        <span class="stat-value" id="bestScoreDisplay">-- ms</span>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset Best</button>
+    </section>
+
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item" id="navTestBtn">
+      <span class="nav-icon">⚡</span>
+      <span>Test Zone</span>
+    </button>
+    <button class="nav-item" id="navResetBtn">
+      <span class="nav-icon">🔄</span>
+      <span>Reset Score</span>
+    </button>
+  </nav>
+
+  <script>
+    // --- APP STATE VARIABLES ---
+    // Tracks current game step: 'IDLE', 'WAITING', 'READY', 'EARLY', or 'RESULT'
+    let currentState = 'IDLE';
+
+    // Holds timer reference so it can be canceled if tapped early
+    let timerId = null;
+
+    // Stores millisecond timestamp when screen turns green
+    let startTime = 0;
+
+    // Load best score from browser memory (localStorage)
+    let bestScore = localStorage.getItem('bestReactionScore');
+
+    // --- DOM ELEMENT REFERENCES ---
+    const testZone = document.getElementById('testZone');
+    const zoneTitle = document.getElementById('zoneTitle');
+    const zoneSubtitle = document.getElementById('zoneSubtitle');
+    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+    const resetBtn = document.getElementById('resetBtn');
+    const navTestBtn = document.getElementById('navTestBtn');
+    const navResetBtn = document.getElementById('navResetBtn');
+
+    // --- INITIALIZATION FUNCTION ---
+    function init() {
+      if (bestScore !== null) {
+        bestScoreDisplay.textContent = bestScore + ' ms';
+      } else {
+        bestScoreDisplay.textContent = '-- ms';
+      }
+    }
+
+    // --- MAIN GAME CONTROLLER ---
+    // Handles touch/click input on main test box
+    function handleZoneClick() {
+      if (currentState === 'IDLE' || currentState === 'RESULT' || currentState === 'EARLY') {
+        startTest();
+      } else if (currentState === 'WAITING') {
+        triggerEarlyClick();
+      } else if (currentState === 'READY') {
+        calculateResult();
+      }
+    }
+
+    // STEP 1: Begin waiting period with random delay
+    function startTest() {
+      currentState = 'WAITING';
+      setZoneState('state-waiting', 'Wait for Green...', 'Do not tap yet!');
+
+      // Generate random delay between 2000ms (2s) and 5000ms (5s)
+      const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+
+      // Start timer to trigger green light after delay
+      timerId = setTimeout(triggerGreenLight, randomDelay);
+    }
+
+    // STEP 2: Timer completes, turn box green
+    function triggerGreenLight() {
+      currentState = 'READY';
+      setZoneState('state-ready', 'TAP NOW!', 'Tap as fast as you can!');
+      
+      // Record exact timestamp in milliseconds
+      startTime = Date.now();
+    }
+
+    // STEP 3: User tapped before green light appeared
+    function triggerEarlyClick() {
+      clearTimeout(timerId); // Cancel green light timer
+      currentState = 'EARLY';
+      setZoneState('state-early', 'Too Early!', 'Tap to try again.');
+    }
+
+    // STEP 4: Calculate reaction speed on successful tap
+    function calculateResult() {
+      const endTime = Date.now();
+      const reactionTime = endTime - startTime; // Difference in milliseconds
+      currentState = 'RESULT';
+
+      // Show result on screen
+      setZoneState('state-result', reactionTime + ' ms', 'Tap to test again!');
+
+      // Save new record if score is faster
+      if (bestScore === null || reactionTime < parseInt(bestScore)) {
+        bestScore = reactionTime;
+        localStorage.setItem('bestReactionScore', bestScore);
+        bestScoreDisplay.textContent = bestScore + ' ms';
+      }
+    }
+
+    // HELPER FUNCTION: Updates box CSS class and text content
+    function setZoneState(className, titleText, subtitleText) {
+      testZone.className = 'test-zone ' + className;
+      zoneTitle.textContent = titleText;
+      zoneSubtitle.textContent = subtitleText;
+    }
+
+    // RESET FUNCTION: Clears score from localStorage
+    function resetBestScore() {
+      localStorage.removeItem('bestReactionScore');
+      bestScore = null;
+      bestScoreDisplay.textContent = '-- ms';
+    }
+
+    // --- EVENT LISTENERS ---
+    // Interactive zone tap listener
+    testZone.addEventListener('click', handleZoneClick);
+
+    // Reset button listeners (Panel button and Bottom Nav button)
+    resetBtn.addEventListener('click', resetBestScore);
+    navResetBtn.addEventListener('click', resetBestScore);
+
+    // Navigation button jump to test zone
+    navTestBtn.addEventListener('click', () => {
+      testZone.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Initialize application
+    init();
+  </script>
+</body>
+</html>

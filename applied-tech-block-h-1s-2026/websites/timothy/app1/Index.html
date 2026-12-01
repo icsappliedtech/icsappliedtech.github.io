@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Game</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CARD CONTAINER */
+    .game-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    /* APP TITLE */
+    h1 {
+      color: #333333;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    /* STATUS AREA (DISPLAY WHOSE TURN OR WHO WON) */
+    .status {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #555555;
+      margin-bottom: 20px;
+    }
+
+    /* 3X3 GAME BOARD GRID */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* INDIVIDUAL GRID SQUARE */
+    .cell {
+      width: 100px;
+      height: 100px;
+      background-color: #e9ecef;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      user-select: none;
+    }
+
+    /* HOVER EFFECT WHEN MOUSE MOVES OVER A CELL */
+    .cell:hover {
+      background-color: #dee2e6;
+    }
+
+    /* PRESS EFFECT WHEN CLICKING A CELL */
+    .cell:active {
+      transform: scale(0.95);
+    }
+
+    /* COLOR STYLING FOR PLAYER X */
+    .cell.x {
+      color: #e63946;
+    }
+
+    /* COLOR STYLING FOR PLAYER O */
+    .cell.o {
+      color: #1d3557;
+    }
+
+    /* RESTART BUTTON STYLING */
+    .restart-btn {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    /* RESTART BUTTON HOVER STYLING */
+    .restart-btn:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN GAME CONTAINER -->
+  <div class="game-container">
+    <!-- APP TITLE -->
+    <h1>Tic-Tac-Toe</h1>
+    
+    <!-- GAME STATUS TEXT: UPDATES AUTOMATICALLY -->
+    <div class="status" id="statusText">Player X's Turn</div>
+
+    <!-- THE 3X3 GRID BOARD: 9 CELL BUTTONS WITH DATA-INDEX ATTRIBUTES -->
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+    <!-- RESTART BUTTON -->
+    <button class="restart-btn" id="restartBtn">Restart Game</button>
+  </div>
+
+  <script>
+    // --- STATE VARIABLES ---
+    // Tracks the current state of the 9 cells (empty strings at start)
+    let boardState = ["", "", "", "", "", "", "", "", ""];
+    // Keeps track of whose turn it is
+    let currentPlayer = "X";
+    // Toggles false when the game ends to prevent further clicks
+    let gameActive = true;
+
+    // --- WINNING COMBINATIONS ---
+    // Index coordinates for rows, columns, and diagonals
+    const winningConditions = [
+      [0, 1, 2], // Top Row
+      [3, 4, 5], // Middle Row
+      [6, 7, 8], // Bottom Row
+      [0, 3, 6], // Left Column
+      [1, 4, 7], // Middle Column
+      [2, 5, 8], // Right Column
+      [0, 4, 8], // Diagonal Top-Left to Bottom-Right
+      [2, 4, 6]  // Diagonal Top-Right to Bottom-Left
+    ];
+
+    // --- DOM ELEMENT SELECTION ---
+    const statusText = document.getElementById("statusText");
+    const cells = document.querySelectorAll(".cell");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // --- ATTACH EVENT LISTENERS ---
+    // Listen for clicks on any cell
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+    // Listen for click on the restart button
+    restartBtn.addEventListener("click", restartGame);
+
+    // --- FUNCTION: HANDLE CELL CLICK ---
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const clickedIndex = parseInt(clickedCell.getAttribute("data-index"));
+
+      // Ignore click if cell is already filled or game is over
+      if (boardState[clickedIndex] !== "" || !gameActive) {
+        return;
+      }
+
+      // Update state array and HTML UI
+      boardState[clickedIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+      clickedCell.classList.add(currentPlayer.toLowerCase());
+
+      // Check if this move led to a win or a draw
+      checkResult();
+    }
+
+    // --- FUNCTION: CHECK WIN OR DRAW ---
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all 8 win combinations
+      for (let i = 0; i < winningConditions.length; i++) {
+        const winCondition = winningConditions[i];
+        let a = boardState[winCondition[0]];
+        let b = boardState[winCondition[1]];
+        let c = boardState[winCondition[2]];
+
+        // If any cell in a combination is empty, skip to next combo
+        if (a === "" || b === "" || c === "") {
+          continue;
+        }
+
+        // If all 3 cells match, we have a winner!
+        if (a === b && b === c) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      // HANDLE WINNER
+      if (roundWon) {
+        statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        gameActive = false;
+        return;
+      }
+
+      // HANDLE DRAW (NO EMPTY SPACES LEFT)
+      let roundDraw = !boardState.includes("");
+      if (roundDraw) {
+        statusText.textContent = "Game Ended in a Draw! 🤝";
+        gameActive = false;
+        return;
+      }
+
+      // SWITCH TURNS
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    // --- FUNCTION: RESTART GAME ---
+    function restartGame() {
+      boardState = ["", "", "", "", "", "", "", "", ""];
+      currentPlayer = "X";
+      gameActive = true;
+      statusText.textContent = "Player X's Turn";
+
+      // Clear cell text and styling classes
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("x", "o");
+      });
+    }
+  </script>
+</body>
+</html>
