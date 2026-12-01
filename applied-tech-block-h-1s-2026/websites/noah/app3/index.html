@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weekly Cloud Planner & Academic Dashboard</title>
+  <style>
+    /* BASIC SETUP & LIGHT BLUE THEME */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fc; /* Soft sky blue background */
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #2b6cb0;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    p {
+      color: #4a5568;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+
+    /* CLOUD ILLUSTRATION STYLING */
+    .cloud-icon {
+      display: inline-block;
+      width: 45px;
+      height: 25px;
+      background-color: #C4F4FF; /* Line 44: Main theme color */
+      border-radius: 20px;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .cloud-icon::before, .cloud-icon::after {
+      content: '';
+      position: absolute;
+      background-color: #C4F4FF;
+      border-radius: 50%;
+    }
+
+    .cloud-icon::before {
+      width: 20px;
+      height: 20px;
+      top: -10px;
+      left: 6px;
+    }
+
+    .cloud-icon::after {
+      width: 15px;
+      height: 15px;
+      top: -6px;
+      right: 6px;
+    }
+
+    /* MAIN LAYOUT SPLIT: ACADEMIC DASHBOARD + PLANNER GRID */
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* ACADEMIC DASHBOARD (NOTES & ASSESSMENTS) */
+    .academic-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+    }
+
+    .dashboard-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border-top: 6px solid #C4F4FF;
+    }
+
+    .dashboard-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2d3748;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 5px;
+    }
+
+    textarea.notes-area {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    .assessment-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .assessment-inputs input, .assessment-inputs select {
+      padding: 8px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .add-assessment-btn {
+      padding: 8px;
+      background-color: #C4F4FF;
+      color: #2b6cb0;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .assessment-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .assessment-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f7fafc;
+      font-size: 14px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .tag-test { background-color: #fed7d7; color: #9b2c2c; }
+    .tag-quiz { background-color: #feebc8; color: #9c4221; }
+    .tag-project { background-color: #c6f6d5; color: #22543d; }
+
+    /* PLANNER GRID LAYOUT */
+    .planner-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+
+    /* DAY CARD STYLING */
+    .day-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border-top: 6px solid #C4F4FF;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 5px;
+      border-bottom: 2px dashed #e2e8f0;
+    }
+
+    .day-title {
+      font-weight: bold;
+      color: #2d3748;
+      font-size: 18px;
+    }
+
+    /* TASK INPUT FORM */
+    .input-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .input-group button {
+      padding: 8px 12px;
+      background-color: #C4F4FF;
+      color: #2b6cb0;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* TASK LIST ITEMS */
+    .task-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #f7fafc;
+      word-break: break-word;
+    }
+
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: #a0aec0;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #e53e3e;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER WITH CLOUD ILLUSTRATIONS -->
+  <h1>
+    <span class="cloud-icon"></span>
+    Weekly Cloud Planner
+    <span class="cloud-icon"></span>
+  </h1>
+  <p>Organize your week, notes, and upcoming tests under clear blue skies ☁️</p>
+
+  <div class="main-container">
+    
+    <!-- ACADEMIC DASHBOARD: NOTES & ASSESSMENTS -->
+    <div class="academic-dashboard">
+      
+      <!-- CLASS NOTES CARD -->
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span>Class Notes</span>
+          <span>📝</span>
+        </div>
+        <textarea id="class-notes" class="notes-area" placeholder="Jot down quick lecture notes, reminders, or formulas..." oninput="saveNotes()"></textarea>
+      </div>
+
+      <!-- UPCOMING TESTS / QUIZZES / PROJECTS CARD -->
+      <div class="dashboard-card">
+        <div class="dashboard-title">
+          <span>Tests, Quizzes & Projects</span>
+          <span>📌</span>
+        </div>
+        <div class="assessment-inputs">
+          <input type="text" id="assessment-title" placeholder="Title (e.g., Chapter 4 Quiz)" />
+          <select id="assessment-type">
+            <option value="test">Test</option>
+            <option value="quiz">Quiz</option>
+            <option value="project">Project</option>
+          </select>
+          <input type="date" id="assessment-date" />
+          <button class="add-assessment-btn" onclick="addAssessment()">Add Item</button>
+        </div>
+        <ul class="assessment-list" id="assessment-list"></ul>
+      </div>
+
+    </div>
+
+    <!-- PLANNER GRID CONTAINER -->
+    <div class="planner-grid" id="planner-grid"></div>
+
+  </div>
+
+  <script>
+    // CONSTANTS & STATE
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    let weeklyTasks = {
+      Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: [], Saturday: [], Sunday: []
+    };
+    let assessments = [];
+
+    // DOM ELEMENTS
+    const plannerGrid = document.getElementById('planner-grid');
+    const classNotes = document.getElementById('class-notes');
+    const assessmentList = document.getElementById('assessment-list');
+
+    // EVENT LISTENER: Load saved data on launch
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTasks = localStorage.getItem('cloudPlannerTasks');
+      if (savedTasks) weeklyTasks = JSON.parse(savedTasks);
+
+      const savedNotes = localStorage.getItem('cloudPlannerNotes');
+      if (savedNotes) classNotes.value = savedNotes;
+
+      const savedAssessments = localStorage.getItem('cloudPlannerAssessments');
+      if (savedAssessments) assessments = JSON.parse(savedAssessments);
+
+      renderPlanner();
+      renderAssessments();
+    });
+
+    // SAVE CLASS NOTES
+    function saveNotes() {
+      localStorage.setItem('cloudPlannerNotes', classNotes.value);
+    }
+
+    // ADD ASSESSMENT (TEST/QUIZ/PROJECT)
+    function addAssessment() {
+      const title = document.getElementById('assessment-title').value.trim();
+      const type = document.getElementById('assessment-type').value;
+      const date = document.getElementById('assessment-date').value;
+
+      if (!title || !date) return;
+
+      assessments.push({ id: Date.now(), title, type, date });
+      document.getElementById('assessment-title').value = '';
+      document.getElementById('assessment-date').value = '';
+
+      saveAndRenderAssessments();
+    }
+
+    // DELETE ASSESSMENT
+    function deleteAssessment(id) {
+      assessments = assessments.filter(item => item.id !== id);
+      saveAndRenderAssessments();
+    }
+
+    // RENDER ASSESSMENTS LIST
+    function renderAssessments() {
+      assessmentList.innerHTML = '';
+      assessments.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'assessment-item';
+        li.innerHTML = `
+          <div>
+            <span class="tag tag-${item.type}">${item.type}</span>
+            <strong>${item.title}</strong> - <small>${item.date}</small>
+          </div>
+          <button class="delete-btn" onclick="deleteAssessment(${item.id})">✕</button>
+        `;
+        assessmentList.appendChild(li);
+      });
+    }
+
+    function saveAndRenderAssessments() {
+      localStorage.setItem('cloudPlannerAssessments', JSON.stringify(assessments));
+      renderAssessments();
+    }
+
+    // RENDER WEEKLY PLANNER
+    function renderPlanner() {
+      plannerGrid.innerHTML = '';
+      DAYS.forEach(day => {
+        const dayCard = document.createElement('div');
+        dayCard.className = 'day-card';
+        dayCard.innerHTML = `
+          <div class="day-header">
+            <span class="day-title">${day}</span>
+            <span style="font-size: 18px;">☁️</span>
+          </div>
+          <div class="input-group">
+            <input type="text" id="input-${day}" placeholder="Add task..." onkeypress="handleKeyPress(event, '${day}')" />
+            <button onclick="addTask('${day}')">+</button>
+          </div>
+          <ul class="task-list" id="list-${day}"></ul>
+        `;
+        plannerGrid.appendChild(dayCard);
+
+        const taskList = dayCard.querySelector(`#list-${day}`);
+        weeklyTasks[day].forEach((task, index) => {
+          const li = document.createElement('li');
+          li.className = `task-item ${task.completed ? 'completed' : ''}`;
+          li.innerHTML = `
+            <div class="task-left">
+              <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask('${day}', ${index})" />
+              <span>${task.text}</span>
+            </div>
+            <button class="delete-btn" onclick="deleteTask('${day}', ${index})">✕</button>
+          `;
+          taskList.appendChild(li);
+        });
+      });
+    }
+
+    function addTask(day) {
+      const input = document.getElementById(`input-${day}`);
+      const text = input.value.trim();
+      if (!text) return;
+      weeklyTasks[day].push({ text, completed: false });
+      saveAndRenderPlanner();
+    }
+
+    function handleKeyPress(event, day) {
+      if (event.key === 'Enter') addTask(day);
+    }
+
+    function toggleTask(day, index) {
+      weeklyTasks[day][index].completed = !weeklyTasks[day][index].completed;
+      saveAndRenderPlanner();
+    }
+
+    function deleteTask(day, index) {
+      weeklyTasks[day].splice(index, 1);
+      saveAndRenderPlanner();
+    }
+
+    function saveAndRenderPlanner() {
+      localStorage.setItem('cloudPlannerTasks', JSON.stringify(weeklyTasks));
+      renderPlanner();
+    }
+  </script>
+</body>
+</html>

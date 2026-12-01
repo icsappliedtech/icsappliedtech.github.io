@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Pomodoro Timer</title>
+  <style>
+    /* CSS RESET & BOX-SIZING FOR ACCURATE SIZING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* PAGE LAYOUT: Mobile-first layout centered on screen */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f7ebe8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center; /* Centers elements vertically in viewport */
+      min-height: 100vh;
+      padding: 20px 16px 90px 16px; /* Extra bottom padding to clear nav bar */
+    }
+
+    /* TOP HEADER AREA */
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+
+    p {
+      color: #666;
+      font-size: 16px;
+    }
+
+    /* THE TOMATO DISPLAY AREA: Centered and responsive */
+    .tomato-container {
+      position: relative;
+      width: clamp(220px, 65vw, 280px);
+      height: clamp(200px, 60vw, 250px);
+      /* Initial background color (Starts Unripe Green) */
+      background-color: #55a630; 
+      border-radius: 50% 50% 45% 45%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+      margin: 0 auto;
+      transition: background-color 1s linear; /* Smoothly transitions colors every second */
+    }
+
+    /* TOMATO LEAF AT THE TOP */
+    .tomato-stem {
+      position: absolute;
+      top: -15px;
+      width: 40px;
+      height: 20px;
+      background-color: #2b9348;
+      border-radius: 20px 20px 0 0;
+    }
+
+    /* DIGITAL CLOCK TEXT INSIDE TOMATO */
+    .timer-display {
+      font-size: clamp(40px, 12vw, 52px);
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* STATUS LABEL (Work / Break) */
+    .mode-label {
+      font-size: 16px;
+      color: #ffffff;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 5px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    /* MOBILE NAVIGATION BAR: Fixed to the bottom of the screen */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 16px;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+
+    /* TOUCH-FRIENDLY BUTTONS: Enlarged touch targets */
+    .nav-btn {
+      flex: 1;
+      max-width: 110px;
+      min-height: 48px;
+      padding: 12px 8px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* BUTTON STYLES */
+    #start-btn {
+      background-color: #2b9348;
+      color: white;
+    }
+
+    #pause-btn {
+      background-color: #e9c46a;
+      color: #333;
+    }
+
+    #reset-btn {
+      background-color: #e76f51;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <header>
+    <h1>Pomodoro Timer</h1>
+    <p id="session-counter">Completed Sessions: 0</p>
+  </header>
+
+  <!-- THE VISUAL TOMATO -->
+  <div class="tomato-container" id="tomato">
+    <div class="tomato-stem"></div>
+    <div class="timer-display" id="time-display">25:00</div>
+    <div class="mode-label" id="mode-display">Work Time</div>
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="start-btn" onclick="startTimer()">Start</button>
+    <button class="nav-btn" id="pause-btn" onclick="pauseTimer()">Pause</button>
+    <button class="nav-btn" id="reset-btn" onclick="resetTimer()">Reset</button>
+  </nav>
+
+  <script>
+    // CONSTANTS: Set total durations in seconds
+    const WORK_TIME = 25 * 60; // 25 minutes[cite: 1]
+    const BREAK_TIME = 5 * 60;  // 5 minutes[cite: 1]
+
+    // COLOR STAGES: [Unripe Green, Semi-Ripe Orange, Brightest Ripe Red]
+    const UNRIPE_COLOR = { r: 85, g: 166, b: 48 };   // #55a630 (Green)
+    const MID_COLOR    = { r: 247, g: 127, b: 0 };   // #f77f00 (Orange)
+    const RIPE_COLOR   = { r: 255, g: 0, b: 0 };     // Brightest Red (#ff0000)
+
+    let timeLeft = WORK_TIME;
+    let timerInterval = null;
+    let isWorkMode = true;
+    let completedSessions = 0;
+
+    // DOM ELEMENTS
+    const timeDisplay = document.getElementById('time-display');
+    const modeDisplay = document.getElementById('mode-display');
+    const sessionCounter = document.getElementById('session-counter');
+    const tomato = document.getElementById('tomato');
+
+    // LOAD SAVED DATA
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedSessions = localStorage.getItem('pomodoroSessions');
+      if (savedSessions) {
+        completedSessions = parseInt(savedSessions, 10);
+        sessionCounter.textContent = `Completed Sessions: ${completedSessions}`;
+      }
+      updateTomatoColor(); // Initial color calculation
+    });
+
+    // FUNCTION: Formats time string (MM:SS)
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // FUNCTION: Calculates RGB progression scaled precisely across full WORK_TIME
+    function updateTomatoColor() {
+      if (!isWorkMode) {
+        // Break mode color (cool blue tone)
+        tomato.style.backgroundColor = '#48cae4';
+        return;
+      }
+
+      // Progress goes from 0.0 at start to 1.0 exactly at 00:00
+      const progress = (WORK_TIME - timeLeft) / WORK_TIME;
+
+      let r, g, b;
+
+      // First 50% of time (25:00 down to 12:30): Green -> Orange
+      if (progress <= 0.5) {
+        const factor = progress * 2; // Scales 0.0-0.5 to 0.0-1.0
+        r = Math.round(UNRIPE_COLOR.r + (MID_COLOR.r - UNRIPE_COLOR.r) * factor);
+        g = Math.round(UNRIPE_COLOR.g + (MID_COLOR.g - UNRIPE_COLOR.g) * factor);
+        b = Math.round(UNRIPE_COLOR.b + (MID_COLOR.b - UNRIPE_COLOR.b) * factor);
+      } 
+      // Last 50% of time (12:30 down to 00:00): Orange -> Brightest Red
+      else {
+        const factor = (progress - 0.5) * 2; // Scales 0.5-1.0 to 0.0-1.0
+        r = Math.round(MID_COLOR.r + (RIPE_COLOR.r - MID_COLOR.r) * factor);
+        g = Math.round(MID_COLOR.g + (RIPE_COLOR.g - MID_COLOR.g) * factor);
+        b = Math.round(MID_COLOR.b + (RIPE_COLOR.b - MID_COLOR.b) * factor);
+      }
+
+      tomato.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    }
+
+    // FUNCTION: Starts countdown
+    function startTimer() {
+      if (timerInterval !== null) return;
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timeDisplay.textContent = formatTime(timeLeft);
+        updateTomatoColor(); // Updates color every tick towards pure red
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+
+          if (isWorkMode) {
+            completedSessions++;
+            localStorage.setItem('pomodoroSessions', completedSessions);
+            sessionCounter.textContent = `Completed Sessions: ${completedSessions}`;
+            alert("🍅 Your tomato is fully ripe! Great focus session. Time for a 5-minute break.");
+            isWorkMode = false;
+            timeLeft = BREAK_TIME;
+            modeDisplay.textContent = "Break Time";
+          } else {
+            alert("Break finished! Ready to ripen another tomato?");
+            isWorkMode = true;
+            timeLeft = WORK_TIME;
+            modeDisplay.textContent = "Work Time";
+          }
+          
+          timeDisplay.textContent = formatTime(timeLeft);
+          updateTomatoColor();
+        }
+      }, 1000);
+    }
+
+    // FUNCTION: Pause timer
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    // FUNCTION: Reset timer
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = isWorkMode ? WORK_TIME : BREAK_TIME;
+      timeDisplay.textContent = formatTime(timeLeft);
+      updateTomatoColor();
+    }
+  </script>
+</body>
+</html>

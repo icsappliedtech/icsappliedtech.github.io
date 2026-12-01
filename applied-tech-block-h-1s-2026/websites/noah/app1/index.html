@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Project Kanban Board</title>
+  <style>
+    /* BASIC SETUP & BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    /* TASK CREATION FORM STYLES */
+    .task-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .task-form input {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+    }
+
+    .task-form button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .task-form button:hover {
+      background-color: #45a049;
+    }
+
+    /* KANBAN BOARD CONTAINER: Lays out columns side-by-side */
+    .kanban-board {
+      display: flex;
+      gap: 20px;
+      width: 100%;
+      max-width: 900px;
+      align-items: flex-start;
+    }
+
+    /* COLUMN STYLES */
+    .column {
+      flex: 1;
+      background-color: #ebecf0;
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 400px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .column h2 {
+      font-size: 18px;
+      margin-top: 0;
+      color: #444;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 8px;
+    }
+
+    /* TASK CARDS */
+    .task-card {
+      background-color: #ffffff;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      cursor: grab;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      word-break: break-word;
+    }
+
+    .task-card:active {
+      cursor: grabbing;
+    }
+
+    /* DELETE BUTTON INSIDE CARD */
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ff5c5c;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .delete-btn:hover {
+      color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP HEADER -->
+  <h1>Group Project Kanban</h1>
+
+  <!-- FORM: Where users type new tasks -->
+  <div class="task-form">
+    <input type="text" id="task-input" placeholder="Enter a new task..." />
+    <button id="add-btn">Add Task</button>
+  </div>
+
+  <!-- THE BOARD: Three drop zones for cards -->
+  <div class="kanban-board">
+    
+    <!-- Column 1: To Do -->
+    <div class="column" id="todo" ondragover="allowDrop(event)" ondrop="drop(event)">
+      <h2>To Do</h2>
+      <div class="cards-container"></div>
+    </div>
+
+    <!-- Column 2: Doing -->
+    <div class="column" id="doing" ondragover="allowDrop(event)" ondrop="drop(event)">
+      <h2>Doing</h2>
+      <div class="cards-container"></div>
+    </div>
+
+    <!-- Column 3: Done -->
+    <div class="column" id="done" ondragover="allowDrop(event)" ondrop="drop(event)">
+      <h2>Done</h2>
+      <div class="cards-container"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // VARIABLE: Array to keep track of all tasks
+    let tasks = [];
+
+    // SELECT ELEMENTS FROM THE DOM
+    const taskInput = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+
+    // EVENT LISTENER: Load saved tasks from localStorage when the app starts
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTasks = localStorage.getItem('kanbanTasks');
+      if (savedTasks) {
+        tasks = JSON.parse(savedTasks);
+        renderTasks();
+      }
+    });
+
+    // EVENT LISTENER: Click button to add new task
+    addBtn.addEventListener('click', addTask);
+
+    // FUNCTION: Creates a new task and adds it to array
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === '') return; // Don't add empty tasks
+
+      // OBJECT: Defines a task with a unique ID, text content, and initial status column
+      const newTask = {
+        id: 'task-' + Date.now(),
+        text: text,
+        status: 'todo' // Starts in "To Do"
+      };
+
+      tasks.push(newTask);
+      saveAndRender();
+      taskInput.value = ''; // Clear input field
+    }
+
+    // FUNCTION: Renders task cards onto the screen into their respective columns
+    function renderTasks() {
+      // Clear current display in all columns
+      document.querySelectorAll('.cards-container').forEach(container => container.innerHTML = '');
+
+      // Loop over every task in array and create HTML elements
+      tasks.forEach(task => {
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.id = task.id;
+        card.draggable = true; // Enable drag and drop
+        card.setAttribute('ondragstart', 'drag(event)');
+
+        card.innerHTML = `
+          <span>${task.text}</span>
+          <button class="delete-btn" onclick="deleteTask('${task.id}')">✕</button>
+        `;
+
+        // Append the card inside the right column's container
+        const targetColumn = document.getElementById(task.status).querySelector('.cards-container');
+        targetColumn.appendChild(card);
+      });
+    }
+
+    // FUNCTION: Deletes a task by ID
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      saveAndRender();
+    }
+
+    // DRAG AND DROP FUNCTIONS
+    function drag(event) {
+      // Store the dragged element's ID in the dataTransfer object
+      event.dataTransfer.setData("text/plain", event.target.id);
+    }
+
+    function allowDrop(event) {
+      // Prevent default behavior to enable dropping elements
+      event.preventDefault();
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      const cardId = event.dataTransfer.getData("text/plain");
+      
+      // Find the closest parent element with the class 'column'
+      const columnElement = event.target.closest('.column');
+      if (!columnElement) return;
+
+      const newStatus = columnElement.id;
+
+      // Update task's status in array
+      const taskIndex = tasks.findIndex(t => t.id === cardId);
+      if (taskIndex !== -1) {
+        tasks[taskIndex].status = newStatus;
+        saveAndRender();
+      }
+    }
+
+    // HELPER FUNCTION: Saves state to localStorage and updates UI
+    function saveAndRender() {
+      localStorage.setItem('kanbanTasks', JSON.stringify(tasks));
+      renderTasks();
+    }
+  </script>
+</body>
+</html>
