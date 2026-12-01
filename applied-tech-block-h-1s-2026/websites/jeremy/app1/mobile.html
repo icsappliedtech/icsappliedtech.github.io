@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GPA Calculator</title>
+  <style>
+    /* BASE STYLING: Sets up overall page layout and centering */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f7f6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* CARD CONTAINER: Main white box housing the application */
+    .calculator-card {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      text-align: center;
+    }
+
+    /* DISPLAY BOX: Displays calculated final GPA */
+    .gpa-display {
+      background-color: #e8f5e9;
+      border: 2px solid #66bb6a;
+      border-radius: 8px;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #2e7d32;
+      margin-bottom: 20px;
+    }
+
+    /* COURSE ROW LAYOUT: Flexbox alignment for inputs */
+    .course-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* INPUT FIELDS & DROPDOWNS: Styling form components */
+    input, select {
+      padding: 10px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    input[type="text"] {
+      flex: 2; /* Takes up main portion of space */
+    }
+
+    select, input[type="number"] {
+      flex: 1; /* Takes up equal smaller portions of space */
+    }
+
+    /* BUTTONS: Styles for actions */
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn-add {
+      background-color: #4caf50;
+      color: white;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn-add:hover {
+      background-color: #43a047;
+    }
+
+    .btn-remove {
+      background-color: #e53935;
+      color: white;
+      padding: 10px;
+    }
+
+    .btn-remove:hover {
+      background-color: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="calculator-card">
+    <h1>GPA Calculator</h1>
+
+    <!-- SCORE BOARD: Dynamic GPA display -->
+    <div class="gpa-display">
+      GPA: <span id="gpa-val">0.00</span>
+    </div>
+
+    <!-- FORM SECTION: Holds dynamic list of course inputs -->
+    <div id="course-list">
+      <!-- Course rows are inserted here via JavaScript -->
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <button class="btn-add" onclick="addCourseRow()">+ Add Course</button>
+  </div>
+
+  <script>
+    // GRADE SCALE OBJECT: Maps letter grades to 4.0 scale points
+    const gradePoints = {
+      "A": 4.0, "A-": 3.7,
+      "B+": 3.3, "B": 3.0, "B-": 2.7,
+      "C+": 2.3, "C": 2.0, "C-": 1.7,
+      "D+": 1.3, "D": 1.0, "F": 0.0
+    };
+
+    // INITIALIZATION: Load saved courses or render default rows
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedCourses = JSON.parse(localStorage.getItem('gpa_courses'));
+      if (savedCourses && savedCourses.length > 0) {
+        savedCourses.forEach(c => addCourseRow(c.name, c.grade, c.credits));
+      } else {
+        // Add 3 empty default rows for fresh start
+        addCourseRow();
+        addCourseRow();
+        addCourseRow();
+      }
+      calculateGPA();
+    });
+
+    // FUNCTION: Creates a new row of course inputs
+    function addCourseRow(name = '', grade = 'A', credits = 3) {
+      const container = document.getElementById('course-list');
+      
+      const row = document.createElement('div');
+      row.className = 'course-row';
+
+      row.innerHTML = `
+        <input type="text" placeholder="Course Name" value="${name}" oninput="saveAndCalculate()">
+        <select onchange="saveAndCalculate()">
+          ${Object.keys(gradePoints).map(g => `<option value="${g}" ${g === grade ? 'selected' : ''}>${g}</option>`).join('')}
+        </select>
+        <input type="number" min="1" max="6" value="${credits}" oninput="saveAndCalculate()">
+        <button class="btn-remove" onclick="removeCourseRow(this)">✕</button>
+      `;
+
+      container.appendChild(row);
+      saveAndCalculate();
+    }
+
+    // FUNCTION: Removes a course row
+    function removeCourseRow(buttonElement) {
+      buttonElement.parentElement.remove();
+      saveAndCalculate();
+    }
+
+    // FUNCTION: Calculates GPA & updates UI
+    function calculateGPA() {
+      const rows = document.querySelectorAll('.course-row');
+      let totalPoints = 0;
+      let totalCredits = 0;
+
+      rows.forEach(row => {
+        const grade = row.querySelector('select').value;
+        const credits = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+
+        if (gradePoints.hasOwnProperty(grade)) {
+          totalPoints += gradePoints[grade] * credits;
+          totalCredits += credits;
+        }
+      });
+
+      const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "0.00";
+      document.getElementById('gpa-val').innerText = gpa;
+    }
+
+    // FUNCTION: Saves current inputs to browser localStorage
+    function saveAndCalculate() {
+      calculateGPA();
+
+      const rows = document.querySelectorAll('.course-row');
+      const coursesData = [];
+
+      rows.forEach(row => {
+        const name = row.querySelector('input[type="text"]').value;
+        const grade = row.querySelector('select').value;
+        const credits = row.querySelector('input[type="number"]').value;
+        coursesData.push({ name, grade, credits });
+      });
+
+      localStorage.setItem('gpa_courses', JSON.stringify(coursesData));
+    }
+  </script>
+</body>
+</html>

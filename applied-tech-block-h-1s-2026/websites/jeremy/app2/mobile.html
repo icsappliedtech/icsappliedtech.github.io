@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citation Generator - MLA 8</title>
+
+  <!-- GOOGLE FONTS: Loading the Spectral font [source: 1] -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* PAGE LAYOUT: Dark theme background with Spectral font applied globally [source: 1] */
+    body {
+      font-family: 'Spectral', serif; /* Spectral font requirement [source: 1] */
+      background-color: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* MAIN CONTAINER: Dark slate card holding all form controls */
+    .app-card {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 550px;
+      border: 1px solid #334155;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #38bdf8;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+
+    /* OUTPUT BOX: Displays the formatted MLA 8 citation [source: 1] */
+    .citation-output {
+      background-color: #0c4a6e;
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      padding: 15px;
+      min-height: 50px;
+      margin-bottom: 20px;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+
+    .output-text {
+      color: #f8fafc;
+      font-size: 1.1rem;
+    }
+
+    .output-placeholder {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* FORM STYLING: Groups label and input pairs */
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.95rem;
+      color: #38bdf8;
+    }
+
+    /* INPUT FIELDS: Matches the dark blue aesthetic */
+    input {
+      padding: 10px;
+      background-color: #334155;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      font-family: 'Spectral', serif; /* Keeps Spectral font inside text boxes [source: 1] */
+      font-size: 1rem;
+    }
+
+    input:focus {
+      outline: 2px solid #38bdf8;
+    }
+
+    /* BUTTONS: Styling for Generate and Clear actions */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Spectral', serif; /* Keeps Spectral font on buttons [source: 1] */
+      font-size: 1rem;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn-generate {
+      background-color: #0284c7;
+      color: white;
+    }
+
+    .btn-generate:hover {
+      background-color: #0369a1;
+    }
+
+    .btn-clear {
+      background-color: #475569;
+      color: white;
+    }
+
+    .btn-clear:hover {
+      background-color: #334155;
+    }
+
+    /* MLA 8 INDENT: Applies standard hanging indent for generated entry [source: 1] */
+    .mla-entry {
+      padding-left: 2em;
+      text-indent: -2em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-card">
+    <h1>MLA 8 Citation Generator</h1>
+
+    <!-- DISPLAY BOX: Output area for generated MLA 8 citation [source: 1] -->
+    <div class="citation-output" id="output-box">
+      <span class="output-placeholder">Your formatted MLA 8 citation will appear here...</span>
+    </div>
+
+    <!-- INPUT FORM: Fields required for MLA 8 Book/Article citation [source: 1] -->
+    <div class="form-group">
+      <label for="author">Author (Last Name, First Name)</label>
+      <input type="text" id="author" placeholder="e.g. Fitzgerald, F. Scott" oninput="saveInputs()">
+    </div>
+
+    <div class="form-group">
+      <label for="title">Title of Source</label>
+      <input type="text" id="title" placeholder="e.g. The Great Gatsby" oninput="saveInputs()">
+    </div>
+
+    <div class="form-group">
+      <label for="publisher">Publisher</label>
+      <input type="text" id="publisher" placeholder="e.g. Charles Scribner's Sons" oninput="saveInputs()">
+    </div>
+
+    <div class="form-group">
+      <label for="year">Publication Year</label>
+      <input type="number" id="year" placeholder="e.g. 1925" oninput="saveInputs()">
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="button-group">
+      <button class="btn-generate" onclick="generateCitation()">Generate Citation</button>
+      <button class="btn-clear" onclick="clearForm()">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    // INITIALIZATION: Load saved form data on page launch
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedData = JSON.parse(localStorage.getItem('mla8_citation_data'));
+      if (savedData) {
+        document.getElementById('author').value = savedData.author || '';
+        document.getElementById('title').value = savedData.title || '';
+        document.getElementById('publisher').value = savedData.publisher || '';
+        document.getElementById('year').value = savedData.year || '';
+        if (savedData.author || savedData.title) {
+          generateCitation();
+        }
+      }
+    });
+
+    // FUNCTION: Generates string according to strict MLA 8 formatting rules [source: 1]
+    // Core Formula: Author. Title of Source. Publisher, Year. [source: 1]
+    function generateCitation() {
+      const author = document.getElementById('author').value.trim();
+      const title = document.getElementById('title').value.trim();
+      const publisher = document.getElementById('publisher').value.trim();
+      const year = document.getElementById('year').value.trim();
+
+      const outputBox = document.getElementById('output-box');
+
+      if (!author && !title && !publisher && !year) {
+        outputBox.innerHTML = '<span class="output-placeholder">Your formatted MLA 8 citation will appear here...</span>';
+        return;
+      }
+
+      // Build MLA 8 segments [source: 1]
+      let citationHTML = '<div class="mla-entry">';
+
+      // 1. Author: Ends with a period [source: 1]
+      if (author) {
+        citationHTML += author.endsWith('.') ? `${author} ` : `${author}. `;
+      }
+
+      // 2. Title: Italicized, ends with a period inside or outside quote logic [source: 1]
+      if (title) {
+        citationHTML += `<em>${title}</em>. `;
+      }
+
+      // 3. Publisher: Followed by a comma [source: 1]
+      if (publisher) {
+        citationHTML += `${publisher}, `;
+      }
+
+      // 4. Year: Followed by a period [source: 1]
+      if (year) {
+        citationHTML += `${year}.`;
+      } else if (publisher) {
+        // If there's a publisher but no year, clean up trailing comma to period [source: 1]
+        citationHTML = citationHTML.replace(/,\s*$/, '.');
+      }
+
+      citationHTML += '</div>';
+      outputBox.innerHTML = `<div class="output-text">${citationHTML}</div>`;
+
+      saveInputs();
+    }
+
+    // FUNCTION: Saves current input state to browser storage[cite: 1]
+    function saveInputs() {
+      const citationData = {
+        author: document.getElementById('author').value,
+        title: document.getElementById('title').value,
+        publisher: document.getElementById('publisher').value,
+        year: document.getElementById('year').value
+      };
+      localStorage.setItem('mla8_citation_data', JSON.stringify(citationData));
+    }
+
+    // FUNCTION: Clears form fields and removes stored session data[cite: 1]
+    function clearForm() {
+      document.getElementById('author').value = '';
+      document.getElementById('title').value = '';
+      document.getElementById('publisher').value = '';
+      document.getElementById('year').value = '';
+      document.getElementById('output-box').innerHTML = '<span class="output-placeholder">Your formatted MLA 8 citation will appear here...</span>';
+      localStorage.removeItem('mla8_citation_data');
+    }
+  </script>
+</body>
+</html>
