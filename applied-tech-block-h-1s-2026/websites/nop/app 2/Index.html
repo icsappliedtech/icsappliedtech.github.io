@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced Cookie Clicker</title>
+  <style>
+    /* CENTERS THE ENTIRE APP ON THE SCREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fcf8f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CARD CONTAINER */
+    .game-card {
+      background-color: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      width: 360px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #6d4c41;
+    }
+
+    /* CRUMB SCORE & CPS STATS DISPLAY */
+    .crumb-count {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #d81b60;
+      margin: 10px 0 5px 0;
+    }
+
+    .stat-display {
+      font-size: 1rem;
+      color: #795548;
+      margin-bottom: 10px;
+    }
+
+    /* MAIN CLICKABLE COOKIE ICON */
+    .cookie-btn {
+      font-size: 5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      outline: none;
+      display: block;
+      margin: 0 auto 10px auto;
+    }
+
+    .cookie-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* SPECIAL DROP NOTIFICATION BANNER */
+    .drop-banner {
+      min-height: 24px;
+      font-weight: bold;
+      color: #ff9800;
+      margin-bottom: 15px;
+    }
+
+    /* SHOP AND MACHINE TIER SECTION */
+    .shop-section {
+      border-top: 2px dashed #d7ccc8;
+      padding-top: 15px;
+      text-align: left;
+    }
+
+    .shop-section h3 {
+      text-align: center;
+      margin-top: 0;
+      color: #5d4037;
+    }
+
+    /* BUTTON STYLES FOR MACHINE UPGRADES */
+    .upgrade-btn {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 8px;
+      background-color: #8d6e63;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.2s;
+    }
+
+    .upgrade-btn:disabled {
+      background-color: #d7ccc8;
+      cursor: not-allowed;
+    }
+
+    .upgrade-btn:hover:not(:disabled) {
+      background-color: #6d4c41;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER -->
+  <div class="game-card">
+    <h1>Cookie Empire</h1>
+
+    <!-- DISPLAY AREA: Shows current crumbs and passive rate -->
+    <div id="crumbDisplay" class="crumb-count">0 Crumbs</div>
+    <div id="cpsDisplay" class="stat-display">Per second: 0</div>
+
+    <!-- MAIN ACTION BUTTON -->
+    <button id="cookieBtn" class="cookie-btn">🍪</button>
+
+    <!-- NOTIFICATION FOR SPECIAL COOKIES -->
+    <div id="dropBanner" class="drop-banner"></div>
+
+    <!-- MACHINE SHOP TIERS -->
+    <div class="shop-section">
+      <h3>Cookie Machines</h3>
+
+      <!-- TIER 1: Auto-Clicker -->
+      <button id="buyTier1" class="upgrade-btn">
+        <span>🤖 Auto-Clicker (+1/s)</span>
+        <span id="costTier1">15</span>
+      </button>
+
+      <!-- TIER 2: Grandma's Oven -->
+      <button id="buyTier2" class="upgrade-btn">
+        <span>👵 Grandma (+5/s)</span>
+        <span id="costTier2">100</span>
+      </button>
+
+      <!-- TIER 3: Industrial Bakery -->
+      <button id="buyTier3" class="upgrade-btn">
+        <span>🏭 Bakery (+25/s)</span>
+        <span id="costTier3">500</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES
+    let crumbs = 0;
+    let totalClicks = 0;
+    let crumbsPerSecond = 0;
+
+    // MACHINE TIERS DATA (Cost, CPS generation, and current quantity owned)
+    const tier1 = { cost: 15, cps: 1, owned: 0 };
+    const tier2 = { cost: 100, cps: 5, owned: 0 };
+    const tier3 = { cost: 500, cps: 25, owned: 0 };
+
+    // DOM ELEMENTS
+    const crumbDisplay = document.getElementById("crumbDisplay");
+    const cpsDisplay = document.getElementById("cpsDisplay");
+    const cookieBtn = document.getElementById("cookieBtn");
+    const dropBanner = document.getElementById("dropBanner");
+
+    const buyTier1 = document.getElementById("buyTier1");
+    const buyTier2 = document.getElementById("buyTier2");
+    const buyTier3 = document.getElementById("buyTier3");
+
+    const costTier1 = document.getElementById("costTier1");
+    const costTier2 = document.getElementById("costTier2");
+    const costTier3 = document.getElementById("costTier3");
+
+    // FUNCTION: Updates numbers, button labels, and disabled states
+    function updateUI() {
+      crumbDisplay.textContent = Math.floor(crumbs) + " Crumbs";
+      cpsDisplay.textContent = "Per second: " + crumbsPerSecond;
+
+      // Update button costs & owned quantities
+      costTier1.textContent = tier1.cost + " | Owned: " + tier1.owned;
+      costTier2.textContent = tier2.cost + " | Owned: " + tier2.owned;
+      costTier3.textContent = tier3.cost + " | Owned: " + tier3.owned;
+
+      // Enable/Disable buttons depending on affordability
+      buyTier1.disabled = crumbs < tier1.cost;
+      buyTier2.disabled = crumbs < tier2.cost;
+      buyTier3.disabled = crumbs < tier3.cost;
+    }
+
+    // MAIN CLICK EVENT: Handles manual clicks and special cookie logic
+    cookieBtn.addEventListener("click", function() {
+      totalClicks++;
+      let earned = 1;
+
+      // SPECIAL COOKIE LOGIC BASED ON CLICK MILESTONES
+      if (totalClicks % 1000 === 0) {
+        // Every 1,000 clicks: 50% chance for Diamond Cookie (+500 crumbs)
+        if (Math.random() < 0.5) {
+          earned += 500;
+          dropBanner.textContent = "💎 DIAMOND COOKIE DROP! +500 Crumbs!";
+        } else {
+          earned += 100;
+          dropBanner.textContent = "🪙 Golden Cookie Drop! +100 Crumbs!";
+        }
+      } else if (totalClicks % 100 === 0) {
+        // Every 100 clicks: Golden Cookie (+100 crumbs)
+        earned += 100;
+        dropBanner.textContent = "🪙 Golden Cookie Drop! +100 Crumbs!";
+      }
+
+      crumbs += earned;
+      updateUI();
+    });
+
+    // GENERIC UPGRADE PURCHASE FUNCTION
+    function buyMachine(machine) {
+      if (crumbs >= machine.cost) {
+        crumbs -= machine.cost;
+        machine.owned++;
+        crumbsPerSecond += machine.cps;
+        machine.cost = Math.floor(machine.cost * 1.3); // Increase cost for next purchase
+        updateUI();
+      }
+    }
+
+    // EVENT LISTENERS FOR MACHINE PURCHASES
+    buyTier1.addEventListener("click", function() { buyMachine(tier1); });
+    buyTier2.addEventListener("click", function() { buyMachine(tier2); });
+    buyTier3.addEventListener("click", function() { buyMachine(tier3); });
+
+    // GAME LOOP: Gives passive income every 1 second
+    setInterval(function() {
+      crumbs += crumbsPerSecond;
+      updateUI();
+    }, 1000);
+
+    // Initial render
+    updateUI();
+  </script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator</title>
+  <style>
+    /* RESET & BASE MOBILE-FIRST STYLES */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #1e293b;
+    }
+
+    /* MAIN APP CONTAINER: Single vertical column layout, full width on mobile with max-width for tablets/desktops */
+    .app-card {
+      background-color: #ffffff;
+      padding: 24px 20px;
+      margin: auto 16px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      width: calc(100% - 32px);
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 480px) {
+      .app-card {
+        margin: auto;
+      }
+    }
+
+    h2 {
+      margin: 0;
+      color: #0f172a;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* DISPLAY AREA FOR GENERATED PASSWORD */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-display {
+      background-color: #f1f5f9;
+      padding: 16px;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 1.25rem;
+      word-break: break-all;
+      text-align: center;
+      border: 1.5px solid #e2e8f0;
+      width: 100%;
+      color: #334155;
+    }
+
+    /* FORM CONTROLS & VERTICAL STACKING */
+    .setting-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    label {
+      color: #475569;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .range-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* LARGER TOUCH TARGETS FOR SLIDER */
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      outline: none;
+      -webkit-appearance: none;
+      margin: 8px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.4);
+    }
+
+    /* LARGER TOUCH TARGETS FOR CHECKBOXES */
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+
+    /* ENLARGED BUTTON STYLES FOR TOUCH TARGETS */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover {
+      background-color: #4338ca;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      margin-top: auto;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0 env(safe-area-inset-bottom, 12px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 500;
+      gap: 4px;
+      transition: color 0.2s;
+      flex: 1;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      color: #4f46e5;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER (Single Vertical Column Layout) -->
+  <div class="app-card">
+    <h2>Password Generator</h2>
+
+    <!-- THE DISPLAY AREA: Where the generated password appears -->
+    <div id="passwordResult" class="password-display">Click Generate</div>
+
+    <!-- SETTING: Length Slider -->
+    <div class="range-container">
+      <div class="range-header">
+        <label for="lengthSlider">Length</label>
+        <span id="lengthValue" style="font-weight: 600; color: #4f46e5; font-size: 1.1rem;">12</span>
+      </div>
+      <input type="range" id="lengthSlider" min="6" max="30" value="12">
+    </div>
+
+    <!-- SETTING: Include Numbers Checkbox -->
+    <div class="setting-group">
+      <label for="includeNumbers">Include Numbers (0-9)</label>
+      <input type="checkbox" id="includeNumbers" checked>
+    </div>
+
+    <!-- SETTING: Include Symbols Checkbox -->
+    <div class="setting-group">
+      <label for="includeSymbols">Include Symbols (!@#$)</label>
+      <input type="checkbox" id="includeSymbols" checked>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <button id="generateBtn" class="btn">Generate Password</button>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      <span>Generator</span>
+    </button>
+    <button class="nav-item" onclick="alert('Vault feature coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      <span>Vault</span>
+    </button>
+    <button class="nav-item" onclick="alert('Settings feature coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script>
+    // SELECTING HTML ELEMENTS TO WORK WITH IN JAVASCRIPT
+    const passwordResult = document.getElementById("passwordResult");
+    const lengthSlider = document.getElementById("lengthSlider");
+    const lengthValue = document.getElementById("lengthValue");
+    const includeNumbers = document.getElementById("includeNumbers");
+    const includeSymbols = document.getElementById("includeSymbols");
+    const generateBtn = document.getElementById("generateBtn");
+
+    // CHARACTER SETS FOR BUILDING THE PASSWORD
+    const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const numbers = "0123456789";
+    const symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+    // EVENT LISTENER: Updates the display number when slider moves
+    lengthSlider.addEventListener("input", function() {
+      lengthValue.textContent = lengthSlider.value;
+    });
+
+    // FUNCTION: Creates a randomized password based on user choices
+    function generatePassword() {
+      let availableChars = letters; // Always include letters
+
+      // Check if user wants numbers
+      if (includeNumbers.checked) {
+        availableChars += numbers;
+      }
+
+      // Check if user wants symbols
+      if (includeSymbols.checked) {
+        availableChars += symbols;
+      }
+
+      let result = "";
+      const selectedLength = parseInt(lengthSlider.value);
+
+      // Loop to pick random characters one by one
+      for (let i = 0; i < selectedLength; i++) {
+        const randomIndex = Math.floor(Math.random() * availableChars.length);
+        result += availableChars[randomIndex];
+      }
+
+      // Display the final result in the HTML
+      passwordResult.textContent = result;
+    }
+
+    // EVENT LISTENER: Runs generatePassword when button is clicked
+    generateBtn.addEventListener("click", generatePassword);
+
+    // Run once on load to show an initial password
+    generatePassword();
+  </script>
+</body>
+</html>

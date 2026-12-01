@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Stack & Trim Mobile</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100vh;
+      margin: 0;
+      padding: env(safe-area-inset-top, 16px) 16px env(safe-area-inset-bottom, 70px) 16px;
+      overflow: hidden;
+    }
+
+    /* HEADER */
+    h2 {
+      margin: 0 0 8px 0;
+      color: #38bdf8;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* APP CONTAINER */
+    .app-card {
+      background-color: #1e293b;
+      padding: 16px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 380px;
+      height: 100%;
+      max-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #334155;
+    }
+
+    /* HUD */
+    .hud {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      font-size: 0.95rem;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+
+    .hud span {
+      color: #38bdf8;
+      font-weight: bold;
+    }
+
+    /* CANVAS */
+    .canvas-container {
+      width: 100%;
+      flex-grow: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    canvas {
+      background-color: #020617;
+      border-radius: 14px;
+      border: 2px solid #334155;
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      aspect-ratio: 340 / 400;
+    }
+
+    /* TOUCH ACTION BUTTON */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0f172a;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);
+      transition: transform 0.1s, filter 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.9);
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 env(safe-area-inset-bottom, 12px);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 500;
+      gap: 4px;
+      flex: 1;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active {
+      color: #38bdf8;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <h2>Stack & Trim Mobile</h2>
+
+    <div class="hud">
+      <div>Score: <span id="scoreVal">0</span></div>
+      <div>Best: <span id="bestVal">0</span></div>
+    </div>
+
+    <div class="canvas-container">
+      <canvas id="gameCanvas" width="340" height="400"></canvas>
+    </div>
+
+    <button id="dropBtn" class="btn">TAP TO DROP</button>
+  </div>
+
+  <!-- MOBILE APP NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      <span>Play</span>
+    </button>
+    <button class="nav-item" onclick="alert('Leaderboards coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M16 11V3H8v8H2v10h20V11h-6zm-6-6h4v14h-4V5zm-6 8h4v6H4v-6zm16 6h-4v-4h4v4z"/></svg>
+      <span>Ranks</span>
+    </button>
+    <button class="nav-item" onclick="alert('Themes coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.23 19.56 10.58 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+      <span>Themes</span>
+    </button>
+  </nav>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const dropBtn = document.getElementById("dropBtn");
+
+    let score = 0;
+    let bestScore = 0;
+    let isGameOver = false;
+
+    const blockHeight = 25;
+    let stack = [];
+    let current = {};
+
+    function startGame() {
+      score = 0;
+      isGameOver = false;
+      scoreVal.textContent = score;
+      dropBtn.textContent = "TAP TO DROP";
+
+      stack = [
+        { x: 90, y: canvas.height - 40, width: 160, color: "#475569" }
+      ];
+
+      spawnBlock();
+    }
+
+    function spawnBlock() {
+      const topBlock = stack[stack.length - 1];
+      const hue = (score * 25) % 360;
+      
+      current = {
+        x: 0,
+        y: topBlock.y - blockHeight,
+        width: topBlock.width,
+        speed: 3.5 + Math.min(score * 0.15, 4.5),
+        direction: 1,
+        color: `hsl(${hue}, 85%, 55%)`
+      };
+    }
+
+    function dropBlock(e) {
+      if (e) e.preventDefault(); // Prevents mobile touch ghost clicks
+
+      if (isGameOver) {
+        startGame();
+        return;
+      }
+
+      const topBlock = stack[stack.length - 1];
+
+      const overlapLeft = Math.max(current.x, topBlock.x);
+      const overlapRight = Math.min(current.x + current.width, topBlock.x + topBlock.width);
+      const overlapWidth = overlapRight - overlapLeft;
+
+      if (overlapWidth <= 0) {
+        isGameOver = true;
+        dropBtn.textContent = "PLAY AGAIN";
+        return;
+      }
+
+      current.x = overlapLeft;
+      current.width = overlapWidth;
+      
+      stack.push({
+        x: current.x,
+        y: current.y,
+        width: current.width,
+        color: current.color
+      });
+
+      score++;
+      scoreVal.textContent = score;
+      if (score > bestScore) {
+        bestScore = score;
+        bestVal.textContent = bestScore;
+      }
+
+      if (stack.length > 11) {
+        stack.shift();
+        stack.forEach(b => b.y += blockHeight);
+      }
+
+      spawnBlock();
+    }
+
+    // Touch and click listeners optimized for mobile responsiveness
+    dropBtn.addEventListener("touchend", dropBlock);
+    dropBtn.addEventListener("click", dropBlock);
+    canvas.addEventListener("touchend", dropBlock);
+    canvas.addEventListener("click", dropBlock);
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stack.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.width, blockHeight);
+        ctx.strokeStyle = "rgba(0,0,0,0.25)";
+        ctx.strokeRect(b.x, b.y, b.width, blockHeight);
+      });
+
+      if (!isGameOver) {
+        current.x += current.speed * current.direction;
+
+        if (current.x + current.width > canvas.width || current.x < 0) {
+          current.direction *= -1;
+        }
+
+        ctx.fillStyle = current.color;
+        ctx.fillRect(current.x, current.y, current.width, blockHeight);
+      } else {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2 - 20);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("Final Score: " + score, canvas.width / 2, canvas.height / 2 + 15);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    startGame();
+    loop();
+  </script>
+</body>
+</html>

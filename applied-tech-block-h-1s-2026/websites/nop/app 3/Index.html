@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free Placement Poop TD - Fart Sound Edition</title>
+  <style>
+    /* CENTERS THE APP ON SCREEN WITH A DARK BACKGROUND */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #2c2c2c;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+      color: #f1c40f;
+    }
+
+    /* TOP HUD PANEL FOR STATS */
+    .hud {
+      display: flex;
+      gap: 20px;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      background: #333;
+      padding: 10px 20px;
+      border-radius: 8px;
+    }
+
+    /* GAME CANVAS BOARD */
+    #gameCanvas {
+      background-color: #27ae60; /* Grass green background */
+      border: 4px solid #1e8449;
+      border-radius: 8px;
+      cursor: crosshair;
+    }
+
+    /* TOWER BUILD AND ACTION PANEL */
+    .shop-panel {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tower-btn {
+      background: #34495e;
+      color: white;
+      border: 2px solid #5d6d7e;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100px;
+    }
+
+    .tower-btn:hover {
+      background: #4a6572;
+    }
+
+    .tower-btn.selected {
+      border-color: #f1c40f;
+      background: #1e272e;
+    }
+
+    .tower-btn.sell-mode {
+      border-color: #e74c3c;
+      background: #922b21;
+    }
+
+    .tower-btn span {
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💨 Free Placement Poop TD 🚽</h1>
+
+  <!-- HUD PANEL: Displays player status -->
+  <div class="hud">
+    <div>Gold: 💰 <span id="goldDisplay">150</span></div>
+    <div>Lives: ❤️ <span id="livesDisplay">20</span></div>
+    <div>Wave: 🌊 <span id="waveDisplay">1</span>/999</div>
+  </div>
+
+  <!-- CANVAS: Main game surface -->
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+  <!-- SHOP PANEL: Select towers to build or choose sell mode -->
+  <div class="shop-panel">
+    <button class="tower-btn selected" id="btn-normal">
+      <span>💩</span>
+      Normal
+      <small>Cost: 50</small>
+    </button>
+    <button class="tower-btn" id="btn-splash">
+      <span>💩💥</span>
+      Splash
+      <small>Cost: 80</small>
+    </button>
+    <button class="tower-btn" id="btn-sniper">
+      <span>💩🎯</span>
+      Sniper
+      <small>Cost: 120</small>
+    </button>
+    <button class="tower-btn" id="btn-car">
+      <span>🏎️💩</span>
+      Poop Car
+      <small>Cost: 200</small>
+    </button>
+    <button class="tower-btn sell-mode" id="btn-sell">
+      <span>💰❌</span>
+      Sell Mode
+      <small>70% Refund</small>
+    </button>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // 1. GAME SETUP & VARIABLES
+    // -------------------------------------------------------------
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // WEB AUDIO API: Dynamic audio synthesizer
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // UPDATED FUNCTION: SYNTHESIZES A CUSTOM FART SOUND EFFECT
+    function playFartSound() {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Use sawtooth wave for a buzzing, realistic sound texture
+      osc.type = "sawtooth";
+
+      const now = audioCtx.currentTime;
+      const duration = 0.25; // Length of the fart
+
+      // Start at a low pitch and sweep downward
+      const baseFreq = 80 + Math.random() * 30; // Randomize pitch slightly each shot
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.linearRampToValueAtTime(30, now + duration);
+
+      // Rapidly modulate volume to create a "fluttering" stutter effect
+      gain.gain.setValueAtTime(0.4, now);
+      for (let t = 0; t < duration; t += 0.03) {
+        gain.gain.setValueAtTime(0.1 + Math.random() * 0.3, now + t);
+      }
+      gain.gain.linearRampToValueAtTime(0.01, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    let gold = 150;
+    let lives = 20;
+    let wave = 1;
+    const maxWave = 999;
+    let selectedMode = "normal";
+
+    // DEFINE ENEMY PATH (Simple S-Curve waypoints)
+    const path = [
+      { x: 0, y: 200 },
+      { x: 150, y: 200 },
+      { x: 150, y: 80 },
+      { x: 450, y: 80 },
+      { x: 450, y: 320 },
+      { x: 600, y: 320 }
+    ];
+
+    // TOILET TYPES DATA
+    const toiletTypes = [
+      { name: "Baby Toilet", emoji: "🚽", hp: 30, speed: 1.2, gold: 10 },
+      { name: "Mom Toilet", emoji: "🪠", hp: 60, speed: 1.0, gold: 20 },
+      { name: "Dad Toilet", emoji: "🧼", hp: 120, speed: 0.8, gold: 35 },
+      { name: "Huge Toilet", emoji: "🏬", hp: 250, speed: 0.6, gold: 60 },
+      { name: "Booster Mega Boss", emoji: "🚀", hp: 600, speed: 0.5, gold: 120 }
+    ];
+
+    // TOWER TYPES DATA
+    const towerTypes = {
+      normal: { name: "Normal", cost: 50, range: 100, rate: 40, damage: 15, emoji: "💩" },
+      splash: { name: "Splash", cost: 80, range: 90, rate: 60, damage: 10, splashRadius: 40, emoji: "💩" },
+      sniper: { name: "Sniper", cost: 120, range: 220, rate: 90, damage: 45, emoji: "💩" },
+      car: { name: "Poop Car", cost: 200, range: 120, rate: 50, damage: 80, emoji: "🏎️" }
+    };
+
+    let enemies = [];
+    let towers = [];
+    let projectiles = [];
+    let spawnTimer = 0;
+    let enemiesSpawnedInWave = 0;
+
+    // -------------------------------------------------------------
+    // 2. DOM HUD UPDATES & CONTROLS
+    // -------------------------------------------------------------
+    function updateHUD() {
+      document.getElementById("goldDisplay").textContent = gold;
+      document.getElementById("livesDisplay").textContent = lives;
+      document.getElementById("waveDisplay").textContent = wave;
+    }
+
+    // TOWER SELECTION AND SELL BUTTONS
+    document.querySelectorAll(".tower-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tower-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMode = btn.id.replace("btn-", "");
+      });
+    });
+
+    // CHECK IF A POINT IS TOO CLOSE TO THE TRACK
+    function isNearTrack(x, y) {
+      const trackPadding = 25;
+      for (let i = 0; i < path.length - 1; i++) {
+        const p1 = path[i];
+        const p2 = path[i + 1];
+        
+        const A = x - p1.x;
+        const B = y - p1.y;
+        const C = p2.x - p1.x;
+        const D = p2.y - p1.y;
+
+        const dot = A * C + B * D;
+        const len_sq = C * C + D * D;
+        let param = -1;
+        if (len_sq !== 0) param = dot / len_sq;
+
+        let xx, yy;
+        if (param < 0) {
+          xx = p1.x;
+          yy = p1.y;
+        } else if (param > 1) {
+          xx = p2.x;
+          yy = p2.y;
+        } else {
+          xx = p1.x + param * C;
+          yy = p1.y + param * D;
+        }
+
+        const dist = Math.hypot(x - xx, y - yy);
+        if (dist < trackPadding) return true;
+      }
+      return false;
+    }
+
+    // CLICK CANVAS: HANDLE FREE PLACEMENT & SELLING
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+
+      // MODE 1: SELL TOWER
+      if (selectedMode === "sell") {
+        for (let i = towers.length - 1; i >= 0; i--) {
+          const t = towers[i];
+          const dist = Math.hypot(t.x - clickX, t.y - clickY);
+          if (dist < 20) {
+            const refund = Math.floor(t.cost * 0.7);
+            gold += refund;
+            towers.splice(i, 1);
+            updateHUD();
+            return;
+          }
+        }
+        return;
+      }
+
+      // MODE 2: PLACE TOWER ANYWHERE
+      const config = towerTypes[selectedMode];
+      if (!config) return;
+
+      if (gold < config.cost) return;
+      if (isNearTrack(clickX, clickY)) return;
+
+      const overlapsTower = towers.some(t => Math.hypot(t.x - clickX, t.y - clickY) < 30);
+      if (overlapsTower) return;
+
+      gold -= config.cost;
+      towers.push({
+        x: clickX,
+        y: clickY,
+        type: selectedMode,
+        cost: config.cost,
+        range: config.range,
+        rate: config.rate,
+        damage: config.damage,
+        cooldown: 0,
+        emoji: config.emoji
+      });
+
+      updateHUD();
+    });
+
+    // -------------------------------------------------------------
+    // 3. GAME ENGINE & LOOP LOGIC
+    // -------------------------------------------------------------
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      drawTrack();
+      handleEnemies();
+      handleTowers();
+      handleProjectiles();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // DRAW THE PATH TRACK
+    function drawTrack() {
+      ctx.strokeStyle = "#d5c59a";
+      ctx.lineWidth = 30;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) {
+        ctx.lineTo(path[i].x, path[i].y);
+      }
+      ctx.stroke();
+    }
+
+    // ENEMY SPAWNING AND MOVEMENT
+    function handleEnemies() {
+      spawnTimer++;
+      if (spawnTimer > 80 && enemiesSpawnedInWave < 10 && wave <= maxWave) {
+        spawnTimer = 0;
+        enemiesSpawnedInWave++;
+
+        let tierIndex = 0;
+        if (wave > 2) tierIndex = Math.min(Math.floor(Math.random() * 2), 1);
+        if (wave > 5) tierIndex = Math.min(Math.floor(Math.random() * 3), 2);
+        if (wave > 10) tierIndex = Math.min(Math.floor(Math.random() * 4), 3);
+        if (wave % 5 === 0) tierIndex = 4; // Boss wave
+
+        const baseStats = toiletTypes[tierIndex];
+        const hpMultiplier = 1 + (wave * 0.15);
+
+        enemies.push({
+          x: path[0].x,
+          y: path[0].y,
+          pathIndex: 0,
+          hp: baseStats.hp * hpMultiplier,
+          maxHp: baseStats.hp * hpMultiplier,
+          speed: baseStats.speed,
+          gold: baseStats.gold,
+          emoji: baseStats.emoji
+        });
+      }
+
+      if (enemiesSpawnedInWave >= 10 && enemies.length === 0) {
+        wave = Math.min(wave + 1, maxWave);
+        enemiesSpawnedInWave = 0;
+        gold += 50;
+        updateHUD();
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const target = path[e.pathIndex + 1];
+
+        if (target) {
+          const dx = target.x - e.x;
+          const dy = target.y - e.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < e.speed) {
+            e.pathIndex++;
+          } else {
+            e.x += (dx / dist) * e.speed;
+            e.y += (dy / dist) * e.speed;
+          }
+
+          ctx.font = "20px Arial";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(e.emoji, e.x, e.y);
+
+          ctx.fillStyle = "red";
+          ctx.fillRect(e.x - 12, e.y - 18, 24, 4);
+          ctx.fillStyle = "green";
+          ctx.fillRect(e.x - 12, e.y - 18, (24 * (e.hp / e.maxHp)), 4);
+        } else {
+          lives--;
+          enemies.splice(i, 1);
+          updateHUD();
+        }
+      }
+    }
+
+    // TOWERS LOGIC: TARGETING & SHOOTING
+    function handleTowers() {
+      towers.forEach(t => {
+        ctx.font = "24px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(t.emoji, t.x, t.y);
+
+        if (t.cooldown > 0) {
+          t.cooldown--;
+          return;
+        }
+
+        let target = null;
+        let closestDist = t.range;
+
+        enemies.forEach(e => {
+          const dist = Math.hypot(e.x - t.x, e.y - t.y);
+          if (dist < closestDist) {
+            closestDist = dist;
+            target = e;
+          }
+        });
+
+        if (target) {
+          projectiles.push({
+            x: t.x,
+            y: t.y,
+            target: target,
+            type: t.type,
+            damage: t.damage,
+            speed: 5
+          });
+          playFartSound(); // CALLS NEW FART SOUND FUNCTION
+          t.cooldown = t.rate;
+        }
+      });
+    }
+
+    // PROJECTILES LOGIC
+    function handleProjectiles() {
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        
+        if (!enemies.includes(p.target)) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+
+        const dx = p.target.x - p.x;
+        const dy = p.target.y - p.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < p.speed) {
+          p.target.hp -= p.damage;
+
+          if (p.type === "splash") {
+            enemies.forEach(other => {
+              if (other !== p.target && Math.hypot(other.x - p.target.x, other.y - p.target.y) < 40) {
+                other.hp -= p.damage / 2;
+              }
+            });
+          }
+
+          if (p.target.hp <= 0) {
+            const index = enemies.indexOf(p.target);
+            if (index > -1) {
+              gold += p.target.gold;
+              enemies.splice(index, 1);
+              updateHUD();
+            }
+          }
+
+          projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * p.speed;
+          p.y += (dy / dist) * p.speed;
+
+          ctx.font = "22px Arial";
+          ctx.fillText("💩", p.x, p.y);
+        }
+      }
+    }
+
+    // START GAME LOOP
+    gameLoop();
+  </script>
+</body>
+</html>

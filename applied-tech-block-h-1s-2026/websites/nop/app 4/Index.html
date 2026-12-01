@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stack & Trim Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .app-card {
+      background-color: #1e293b;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #38bdf8;
+      font-size: 1.4rem;
+      text-align: center;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      font-size: 1rem;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    .hud span {
+      color: #38bdf8;
+      font-weight: bold;
+    }
+
+    canvas {
+      background-color: #020617;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:hover {
+      background-color: #0ea5e9;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <h2>Tower Stacker</h2>
+
+    <div class="hud">
+      <div>Score: <span id="scoreVal">0</span></div>
+      <div>Best: <span id="bestVal">0</span></div>
+    </div>
+
+    <canvas id="gameCanvas" width="340" height="420"></canvas>
+
+    <button id="dropBtn" class="btn">TAP TO DROP</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const dropBtn = document.getElementById("dropBtn");
+
+    let score = 0;
+    let bestScore = 0;
+    let isGameOver = false;
+
+    const blockHeight = 25;
+    let stack = [];
+    let current = {};
+
+    function startGame() {
+      score = 0;
+      isGameOver = false;
+      scoreVal.textContent = score;
+      dropBtn.textContent = "TAP TO DROP";
+
+      // Clear stack and create solid base platform at the bottom
+      stack = [
+        { x: 90, y: canvas.height - 40, width: 160, color: "#475569" }
+      ];
+
+      spawnBlock();
+    }
+
+    function spawnBlock() {
+      const topBlock = stack[stack.length - 1];
+      const hue = (score * 25) % 360;
+      
+      current = {
+        x: 0,
+        y: topBlock.y - blockHeight,
+        width: topBlock.width,
+        speed: 3 + Math.min(score * 0.2, 5),
+        direction: 1,
+        color: `hsl(${hue}, 80%, 55%)`
+      };
+    }
+
+    function dropBlock() {
+      if (isGameOver) {
+        startGame();
+        return;
+      }
+
+      const topBlock = stack[stack.length - 1];
+
+      // Calculate overlap bounds between moving block and the block below it
+      const overlapLeft = Math.max(current.x, topBlock.x);
+      const overlapRight = Math.min(current.x + current.width, topBlock.x + topBlock.width);
+      const overlapWidth = overlapRight - overlapLeft;
+
+      if (overlapWidth <= 0) {
+        // Completely missed! Game over.
+        isGameOver = true;
+        dropBtn.textContent = "PLAY AGAIN";
+        return;
+      }
+
+      // Successful drop! Trim the block to the overlap size
+      current.x = overlapLeft;
+      current.width = overlapWidth;
+      
+      // Push block onto stack
+      stack.push({
+        x: current.x,
+        y: current.y,
+        width: current.width,
+        color: current.color
+      });
+
+      score++;
+      scoreVal.textContent = score;
+      if (score > bestScore) {
+        bestScore = score;
+        bestVal.textContent = bestScore;
+      }
+
+      // If stack gets too tall, shift everything down smoothly
+      if (stack.length > 12) {
+        stack.shift();
+        stack.forEach(b => b.y += blockHeight);
+      }
+
+      spawnBlock();
+    }
+
+    // Input handlers
+    dropBtn.addEventListener("click", dropBlock);
+    canvas.addEventListener("click", dropBlock);
+
+    // Main Animation Loop
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw all stacked blocks
+      stack.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.width, blockHeight);
+        ctx.strokeStyle = "rgba(0,0,0,0.3)";
+        ctx.strokeRect(b.x, b.y, b.width, blockHeight);
+      });
+
+      // Move and draw active sliding block if game is running
+      if (!isGameOver) {
+        current.x += current.speed * current.direction;
+
+        // Bounce back and forth off canvas edges
+        if (current.x + current.width > canvas.width || current.x < 0) {
+          current.direction *= -1;
+        }
+
+        ctx.fillStyle = current.color;
+        ctx.fillRect(current.x, current.y, current.width, blockHeight);
+      } else {
+        // Game Over Overlay screen
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Game Over!", canvas.width / 2, canvas.height / 2 - 20);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "16px sans-serif";
+        ctx.fillText("Score: " + score, canvas.width / 2, canvas.height / 2 + 15);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // Initialize and start game loop
+    startGame();
+    loop();
+  </script>
+</body>
+</html>

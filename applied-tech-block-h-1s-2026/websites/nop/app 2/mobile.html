@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enhanced Cookie Clicker</title>
+  <style>
+    /* RESET & BASE MOBILE-FIRST STYLES */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fcf8f2;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+      color: #3e2723;
+    }
+
+    /* MAIN CARD CONTAINER: Single vertical column, full width on mobile with max-width */
+    .game-card {
+      background-color: #ffffff;
+      padding: 24px 20px;
+      margin: auto 16px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      width: calc(100% - 32px);
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 480px) {
+      .game-card {
+        margin: auto;
+      }
+    }
+
+    h1 {
+      margin: 0;
+      color: #6d4c41;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    /* CRUMB SCORE & CPS STATS DISPLAY */
+    .score-container {
+      background-color: #fffaf0;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #f3e5f5;
+    }
+
+    .crumb-count {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #d81b60;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+
+    .stat-display {
+      font-size: 0.95rem;
+      color: #795548;
+      font-weight: 500;
+    }
+
+    /* MAIN CLICKABLE COOKIE ICON - Optimized touch area */
+    .cookie-btn {
+      font-size: 5.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      outline: none;
+      display: block;
+      margin: 0 auto;
+      padding: 10px;
+      line-height: 1;
+    }
+
+    .cookie-btn:active {
+      transform: scale(0.85);
+    }
+
+    /* SPECIAL DROP NOTIFICATION BANNER */
+    .drop-banner {
+      min-height: 24px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #ff9800;
+      transition: opacity 0.3s;
+    }
+
+    /* SHOP AND MACHINE TIER SECTION */
+    .shop-section {
+      border-top: 2px dashed #d7ccc8;
+      padding-top: 16px;
+      text-align: left;
+    }
+
+    .shop-section h3 {
+      text-align: center;
+      margin: 0 0 12px 0;
+      color: #5d4037;
+      font-size: 1.1rem;
+    }
+
+    /* ENLARGED BUTTON STYLES FOR TOUCH TARGETS */
+    .upgrade-btn {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background-color: #8d6e63;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 10px rgba(141, 110, 99, 0.2);
+    }
+
+    .upgrade-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .upgrade-btn:disabled {
+      background-color: #e0d8d6;
+      color: #a19694;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .upgrade-btn:hover:not(:disabled) {
+      background-color: #6d4c41;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      margin-top: auto;
+      background-color: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0 env(safe-area-inset-bottom, 12px);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: 500;
+      gap: 4px;
+      transition: color 0.2s;
+      flex: 1;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active, .nav-item:hover {
+      color: #d81b60;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER -->
+  <div class="game-card">
+    <h1>Cookie Empire</h1>
+
+    <!-- DISPLAY AREA: Shows current crumbs and passive rate -->
+    <div class="score-container">
+      <div id="crumbDisplay" class="crumb-count">0 Crumbs</div>
+      <div id="cpsDisplay" class="stat-display">Per second: 0</div>
+    </div>
+
+    <!-- MAIN ACTION BUTTON -->
+    <button id="cookieBtn" class="cookie-btn">🍪</button>
+
+    <!-- NOTIFICATION FOR SPECIAL COOKIES -->
+    <div id="dropBanner" class="drop-banner"></div>
+
+    <!-- MACHINE SHOP TIERS -->
+    <div class="shop-section">
+      <h3>Cookie Machines</h3>
+
+      <!-- TIER 1: Auto-Clicker -->
+      <button id="buyTier1" class="upgrade-btn">
+        <span>🤖 Auto-Clicker (+1/s)</span>
+        <span id="costTier1">15</span>
+      </button>
+
+      <!-- TIER 2: Grandma's Oven -->
+      <button id="buyTier2" class="upgrade-btn">
+        <span>👵 Grandma (+5/s)</span>
+        <span id="costTier2">100</span>
+      </button>
+
+      <!-- TIER 3: Industrial Bakery -->
+      <button id="buyTier3" class="upgrade-btn">
+        <span>🏭 Bakery (+25/s)</span>
+        <span id="costTier3">500</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="nav-item active">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      <span>Empire</span>
+    </button>
+    <button class="nav-item" onclick="alert('Achievements coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M19 5h-2.18c.37-.78.58-1.65.58-2.58C15.4 1.5 13.9 0 12 0S8.6 1.5 8.6 2.42c0 .93.21 1.8.58 2.58H7c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.66 4.4 4.98C9.88 14.19 11 15.9 11 18v3H8v2h8v-2h-3v-3c0-2.1 1.12-3.81 2.6-5.02 2.48-.32 4.4-2.43 4.4-4.98V7c0-1.1-.9-2-2-2zM7 8h2v3.08C7.82 10.74 7 9.48 7 8zm10 3V8h2c0 1.48-.82 2.74-2 3.08z"/></svg>
+      <span>Badges</span>
+    </button>
+    <button class="nav-item" onclick="alert('Settings feature coming soon!')">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <script>
+    // GAME STATE VARIABLES
+    let crumbs = 0;
+    let totalClicks = 0;
+    let crumbsPerSecond = 0;
+
+    // MACHINE TIERS DATA (Cost, CPS generation, and current quantity owned)
+    const tier1 = { cost: 15, cps: 1, owned: 0 };
+    const tier2 = { cost: 100, cps: 5, owned: 0 };
+    const tier3 = { cost: 500, cps: 25, owned: 0 };
+
+    // DOM ELEMENTS
+    const crumbDisplay = document.getElementById("crumbDisplay");
+    const cpsDisplay = document.getElementById("cpsDisplay");
+    const cookieBtn = document.getElementById("cookieBtn");
+    const dropBanner = document.getElementById("dropBanner");
+
+    const buyTier1 = document.getElementById("buyTier1");
+    const buyTier2 = document.getElementById("buyTier2");
+    const buyTier3 = document.getElementById("buyTier3");
+
+    const costTier1 = document.getElementById("costTier1");
+    const costTier2 = document.getElementById("costTier2");
+    const costTier3 = document.getElementById("costTier3");
+
+    // FUNCTION: Updates numbers, button labels, and disabled states
+    function updateUI() {
+      crumbDisplay.textContent = Math.floor(crumbs) + " Crumbs";
+      cpsDisplay.textContent = "Per second: " + crumbsPerSecond;
+
+      // Update button costs & owned quantities
+      costTier1.textContent = tier1.cost + " | Owned: " + tier1.owned;
+      costTier2.textContent = tier2.cost + " | Owned: " + tier2.owned;
+      costTier3.textContent = tier3.cost + " | Owned: " + tier3.owned;
+
+      // Enable/Disable buttons depending on affordability
+      buyTier1.disabled = crumbs < tier1.cost;
+      buyTier2.disabled = crumbs < tier2.cost;
+      buyTier3.disabled = crumbs < tier3.cost;
+    }
+
+    // MAIN CLICK EVENT: Handles manual clicks and special cookie logic
+    cookieBtn.addEventListener("click", function() {
+      totalClicks++;
+      let earned = 1;
+
+      // SPECIAL COOKIE LOGIC BASED ON CLICK MILESTONES
+      if (totalClicks % 1000 === 0) {
+        // Every 1,000 clicks: 50% chance for Diamond Cookie (+500 crumbs)
+        if (Math.random() < 0.5) {
+          earned += 500;
+          dropBanner.textContent = "💎 DIAMOND COOKIE DROP! +500 Crumbs!";
+        } else {
+          earned += 100;
+          dropBanner.textContent = "🪙 Golden Cookie Drop! +100 Crumbs!";
+        }
+      } else if (totalClicks % 100 === 0) {
+        // Every 100 clicks: Golden Cookie (+100 crumbs)
+        earned += 100;
+        dropBanner.textContent = "🪙 Golden Cookie Drop! +100 Crumbs!";
+      }
+
+      crumbs += earned;
+      updateUI();
+    });
+
+    // GENERIC UPGRADE PURCHASE FUNCTION
+    function buyMachine(machine) {
+      if (crumbs >= machine.cost) {
+        crumbs -= machine.cost;
+        machine.owned++;
+        crumbsPerSecond += machine.cps;
+        machine.cost = Math.floor(machine.cost * 1.3); // Increase cost for next purchase
+        updateUI();
+      }
+    }
+
+    // EVENT LISTENERS FOR MACHINE PURCHASES
+    buyTier1.addEventListener("click", function() { buyMachine(tier1); });
+    buyTier2.addEventListener("click", function() { buyMachine(tier2); });
+    buyTier3.addEventListener("click", function() { buyMachine(tier3); });
+
+    // GAME LOOP: Gives passive income every 1 second
+    setInterval(function() {
+      crumbs += crumbsPerSecond;
+      updateUI();
+    }, 1000);
+
+    // Initial render
+    updateUI();
+  </script>
+</body>
+</html>
