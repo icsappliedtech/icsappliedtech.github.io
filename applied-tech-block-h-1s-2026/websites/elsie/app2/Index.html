@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet</title>
+
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN AND SETS BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #333333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER FOR THE PET INTERFACE */
+    .pet-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    /* PET AVATAR DISPLAY AREA */
+    .pet-avatar {
+      font-size: 80px;
+      margin: 15px 0;
+      transition: transform 0.2s ease;
+    }
+
+    /* STAT CONTAINER FOR BARS */
+    .stat-container {
+      margin: 12px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* BACKGROUND BAR FOR STAT TRACKING */
+    .bar-background {
+      background-color: #e2e8f0;
+      border-radius: 8px;
+      height: 16px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* FILL BAR THAT GROWS/SHRINKS WITH STAT VALUES */
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 8px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* SPECIFIC COLOR STYLES FOR EACH STAT */
+    #hunger-bar { background-color: #ff6b6b; }
+    #happiness-bar { background-color: #feca57; }
+    #energy-bar { background-color: #1dd1a1; }
+
+    /* ACTION BUTTONS LAYOUT */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #48dbfb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #0abde3;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Where stats and pet status live -->
+  <div class="pet-card">
+    <h1 id="pet-name">Momiji</h1>
+    
+    <!-- PET AVATAR -->
+    <div class="pet-avatar" id="pet-display">🐲</div>
+    <p id="pet-status">Momiji is happy and energetic!</p>
+
+    <!-- STATS TRACKING SECTION -->
+    <div class="stat-container">
+      <span class="stat-label">Hunger</span>
+      <div class="bar-background">
+        <div class="bar-fill" id="hunger-bar"></div>
+      </div>
+    </div>
+
+    <div class="stat-container">
+      <span class="stat-label">Happiness</span>
+      <div class="bar-background">
+        <div class="bar-fill" id="happiness-bar"></div>
+      </div>
+    </div>
+
+    <div class="stat-container">
+      <span class="stat-label">Energy</span>
+      <div class="bar-background">
+        <div class="bar-fill" id="energy-bar"></div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS: Allows user interaction -->
+    <div class="controls">
+      <button id="feed-btn">🍖 Feed</button>
+      <button id="play-btn">🎾 Play</button>
+      <button id="sleep-btn">😴 Sleep</button>
+    </div>
+  </div>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // STATE OBJECT: Holds the core stat numbers for our pet (0 to 100)
+    const pet = {
+      hunger: 80,
+      happiness: 80,
+      energy: 80
+    };
+
+    // DOM ELEMENTS: Selecting HTML tags to update them with JavaScript
+    const petDisplay = document.getElementById('pet-display');
+    const petStatus = document.getElementById('pet-status');
+    const hungerBar = document.getElementById('hunger-bar');
+    const happinessBar = document.getElementById('happiness-bar');
+    const energyBar = document.getElementById('energy-bar');
+
+    // FUNCTION: Keeps stat values within valid bounds (0 to 100)
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    // FUNCTION: Updates the UI (visual bars, pet emoji, status text)
+    function updateUI() {
+      // Ensure values remain between 0 and 100
+      pet.hunger = clamp(pet.hunger);
+      pet.happiness = clamp(pet.happiness);
+      pet.energy = clamp(pet.energy);
+
+      // Adjust the visual width of the progress bars
+      hungerBar.style.width = pet.hunger + '%';
+      happinessBar.style.width = pet.happiness + '%';
+      energyBar.style.width = pet.energy + '%';
+
+      // Update pet state expression based on lowest stat
+      if (pet.hunger < 30) {
+        petDisplay.textContent = '🍕';
+        petStatus.textContent = 'Momiji is starving!';
+      } else if (pet.energy < 30) {
+        petDisplay.textContent = '😴';
+        petStatus.textContent = 'Momiji is exhausted...';
+      } else if (pet.happiness < 30) {
+        petDisplay.textContent = '😿';
+        petStatus.textContent = 'Momiji feels lonely and bored.';
+      } else {
+        petDisplay.textContent = '🐲';
+        petStatus.textContent = 'Momiji is happy and feeling great!';
+      }
+    }
+
+    // ACTION FUNCTIONS: Triggered when user clicks buttons
+    document.getElementById('feed-btn').addEventListener('click', () => {
+      pet.hunger += 20;
+      pet.energy -= 5;
+      updateUI();
+    });
+
+    document.getElementById('play-btn').addEventListener('click', () => {
+      if (pet.energy >= 15) {
+        pet.happiness += 20;
+        pet.hunger -= 15;
+        pet.energy -= 15;
+      } else {
+        alert("Momiji is too tired to play!");
+      }
+      updateUI();
+    });
+
+    document.getElementById('sleep-btn').addEventListener('click', () => {
+      pet.energy += 30;
+      pet.hunger -= 10;
+      updateUI();
+    });
+
+    // GAME LOOP: Gradually decreases stats every 3 seconds to simulate time passing
+    setInterval(() => {
+      pet.hunger -= 3;
+      pet.happiness -= 2;
+      pet.energy -= 2;
+      updateUI();
+    }, 1500);
+
+    // Initial render call on startup
+    updateUI();
+  </script>
+</body>
+</html>

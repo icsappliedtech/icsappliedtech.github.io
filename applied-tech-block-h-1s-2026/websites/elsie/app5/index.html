@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Match Game</title>
+  <style>
+    /* STYLING THE BASE PAGE */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #334e68;
+      margin-bottom: 10px;
+    }
+
+    /* STATS DISPLAY AREA */
+    .stats {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+      color: #486581;
+    }
+
+    /* THE GRID CONTAINER FOR THE CARDS */
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 80px); /* 4 columns, each 80px wide */
+      gap: 12px; /* Gap between cards */
+    }
+
+    /* CARD STYLING */
+    .card {
+      width: 80px;
+      height: 80px;
+      background-color: #627d98; /* Card back color */
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: transparent; /* Hides emoji when flipped down */
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+
+    .card:hover {
+      transform: scale(1.05); /* Slight grow effect on hover */
+    }
+
+    /* FLIPPED STATE STYLING */
+    .card.flipped {
+      background-color: #ffffff;
+      color: #102a43; /* Shows emoji when flipped */
+      cursor: default;
+    }
+
+    /* MATCHED STATE STYLING */
+    .card.matched {
+      background-color: #9fb3c8;
+      color: #102a43;
+      cursor: default;
+      visibility: visible;
+    }
+
+    /* RESTART BUTTON STYLING */
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      background-color: #102a43;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #243b53;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP TITLE -->
+  <h1>Memory Match</h1>
+
+  <!-- GAME STATS DISPLAY -->
+  <div class="stats">
+    Moves: <span id="move-count">0</span>
+  </div>
+
+  <!-- THE BOARD WHERE CARDS ARE GENERATED -->
+  <div class="game-board" id="board"></div>
+
+  <!-- RESET BUTTON -->
+  <button id="restart-btn">Restart Game</button>
+
+  <script>
+    // LIST OF CARD SYMBOLS (Pairs of emojis)
+    const cardSymbols = ['🐢', '🐢', '♠️', '♠️', '♥️', '♥️', '♦️', '♦️', '♣️', '♣️', '🍙', '🍙', '🐉', '🐉', '🌹', '🌹'];
+
+    // STATE VARIABLES: Keep track of current game status
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false; // Prevents clicking more than 2 cards at once
+    let moves = 0;
+
+    // DOM ELEMENTS: Selecting HTML elements to interact with
+    const board = document.getElementById('board');
+    const moveCountSpan = document.getElementById('move-count');
+    const restartBtn = document.getElementById('restart-btn');
+
+    // FUNCTION: Shuffle cards randomly using Fisher-Yates algorithm
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // FUNCTION: Create and render the board
+    function createBoard() {
+      board.innerHTML = ''; // Clear previous board
+      moves = 0;
+      moveCountSpan.textContent = moves;
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+
+      const shuffledSymbols = shuffle([...cardSymbols]);
+
+      shuffledSymbols.forEach(symbol => {
+        // Create card div element
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.symbol = symbol; // Save symbol inside element data
+        card.textContent = symbol;
+
+        // Add click listener to flip card
+        card.addEventListener('click', flipCard);
+
+        // Add card to grid
+        board.appendChild(card);
+      });
+    }
+
+    // FUNCTION: Handles flipping a card when clicked
+    function flipCard() {
+      // Don't allow flipping if board is locked or card is already flipped
+      if (lockBoard || this === firstCard || this.classList.contains('flipped')) return;
+
+      this.classList.add('flipped');
+
+      if (!firstCard) {
+        // First card flipped
+        firstCard = this;
+      } else {
+        // Second card flipped
+        secondCard = this;
+        moves++;
+        moveCountSpan.textContent = moves;
+
+        checkForMatch();
+      }
+    }
+
+    // FUNCTION: Checks if the two flipped cards match
+    function checkForMatch() {
+      const isMatch = firstCard.dataset.symbol === secondCard.dataset.symbol;
+
+      if (isMatch) {
+        disableCards();
+      } else {
+        unflipCards();
+      }
+    }
+
+    // FUNCTION: Keeps cards revealed if they match
+    function disableCards() {
+      firstCard.classList.add('matched');
+      secondCard.classList.add('matched');
+      resetTurn();
+    }
+
+    // FUNCTION: Flips cards back over after a brief delay if they don't match
+    function unflipCards() {
+      lockBoard = true; // Block clicks during animation
+      setTimeout(() => {
+        firstCard.classList.remove('flipped');
+        secondCard.classList.remove('flipped');
+        resetTurn();
+      }, 1000); // Wait 1 second before hiding
+    }
+
+    // FUNCTION: Clears card selections for the next move
+    function resetTurn() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+
+    // EVENT LISTENER: Restart button click
+    restartBtn.addEventListener('click', createBoard);
+
+    // INITIALIZE GAME ON PAGE LOAD
+    createBoard();
+  </script>
+
+</body>
+</html>

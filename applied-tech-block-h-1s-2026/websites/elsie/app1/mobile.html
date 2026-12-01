@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Magic 8 Ball Mobile</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CSS RESET AND MOBILE BASE SETUP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent; /* Removes touch flash on mobile */
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #121212);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT */
+    .app-card {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 20px 100px 20px; /* Extra bottom padding for mobile nav bar */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 10px;
+      margin-bottom: 8px;
+      color: #8a2be2;
+      font-size: 2rem;
+    }
+
+    p {
+      color: #b3b3cc;
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    /* MOBILE INPUT FIELD: Enlarged touch area */
+    input[type="text"] {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      border: 2px solid #8a2be2;
+      border-radius: 12px;
+      background-color: #1e1e2f;
+      color: #ffffff;
+      font-size: 1.1rem;
+      outline: none;
+      margin-bottom: 16px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    /* ENLARGED TOUCH-FRIENDLY ACTION BUTTON */
+    .action-btn {
+      width: 100%;
+      min-height: 56px; /* High touch target for easy tapping */
+      background-color: #8a2be2;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 15px rgba(138, 43, 226, 0.4);
+    }
+
+    .action-btn:active {
+      background-color: #9f40f5;
+      transform: scale(0.97);
+    }
+
+    /* RESPONSIVE VISUAL MAGIC 8 BALL */
+    .eight-ball {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle at 30% 30%, #444, #000);
+      border-radius: 50%;
+      margin: 32px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+      flex-shrink: 0;
+    }
+
+    /* THE INNER WINDOW WHERE ANSWERS APPEAR */
+    .ball-window {
+      width: 120px;
+      height: 120px;
+      background-color: #0d1b2a;
+      border: 4px solid #1b263b;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      text-align: center;
+    }
+
+    /* DISPLAY TEXT INSIDE THE BALL */
+    .answer-text {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #00f5d4;
+      line-height: 1.2;
+    }
+
+    /* SHAKE ANIMATION WHEN BUTTON IS CLICKED */
+    .shake {
+      animation: shakeBall 0.5s ease-in-out;
+    }
+
+    @keyframes shakeBall {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-10px, 0); }
+      40% { transform: translate(10px, 0); }
+      60% { transform: translate(-10px, 0); }
+      80% { transform: translate(10px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background-color: #2a2a40;
+      border-top: 1px solid #3d3d5c;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #8e8ea0;
+      font-size: 0.75rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #00f5d4;
+    }
+
+    .nav-icon {
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP STRUCTURE (SINGLE VERTICAL COLUMN) -->
+  <div class="app-card">
+    <h1>Magic 8 Ball</h1>
+    <p>Ask a yes/no question and reveal your fate!</p>
+
+    <!-- INPUT: User types their question here -->
+    <input type="text" id="questionInput" placeholder="Will I pass my test?">
+
+    <!-- BUTTON: Triggers the answer logic -->
+    <button class="action-btn" id="askBtn">Ask the Ball</button>
+
+    <!-- THE BALL: Visual element containing the answer -->
+    <div class="eight-ball" id="eightBall">
+      <div class="ball-window">
+        <span class="answer-text" id="answerDisplay">8</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <div class="nav-item active">
+      <span class="nav-icon">🔮</span>
+      <span>Oracle</span>
+    </div>
+    <div class="nav-item" onclick="alert('History features coming soon!')">
+      <span class="nav-icon">📜</span>
+      <span>History</span>
+    </div>
+    <div class="nav-item" onclick="alert('Settings feature coming soon!')">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </div>
+  </nav>
+
+  <!-- APP LOGIC (JAVASCRIPT) - ALL ORIGINAL LOGIC RETAINED -->
+  <script>
+    // LIST OF POSSIBLE RESPONSES
+    const responses = [
+      "It is certain.",
+      "Without a doubt.",
+      "You may rely on it.",
+      "Yes definitely.",
+      "Reply hazy, try again.",
+      "Ask again later.",
+      "Better not tell you now.",
+      "Cannot predict now.",
+      "Don't count on it.",
+      "My reply is no.",
+      "My sources say no.",
+      "Outlook not so good."
+    ];
+
+    // SELECTING HTML ELEMENTS TO WORK WITH IN JS
+    const askButton = document.getElementById('askBtn');
+    const questionInput = document.getElementById('questionInput');
+    const answerDisplay = document.getElementById('answerDisplay');
+    const eightBall = document.getElementById('eightBall');
+
+    // EVENT LISTENER: Runs when the user clicks the "Ask the Ball" button
+    askButton.addEventListener('click', function() {
+      const question = questionInput.value.trim();
+
+      // Check if user entered a question
+      if (question === "") {
+        alert("Please ask a question first!");
+        return;
+      }
+
+      // Add the shake class to trigger CSS animation
+      eightBall.classList.add('shake');
+
+      // Temporarily change text while shaking
+      answerDisplay.style.fontSize = "1rem";
+      answerDisplay.textContent = "Thinking...";
+
+      // Wait 500ms (0.5 seconds) for the shake animation to finish before showing the result
+      setTimeout(function() {
+        // Pick a random index from the responses array
+        const randomIndex = Math.floor(Math.random() * responses.length);
+        const randomResponse = responses[randomIndex];
+
+        // Display the answer and remove the shake animation class
+        answerDisplay.textContent = randomResponse;
+        eightBall.classList.remove('shake');
+      }, 500);
+    });
+  </script>
+</body>
+</html>

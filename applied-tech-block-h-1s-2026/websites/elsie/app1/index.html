@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic 8 Ball</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN AND SETS BACKGROUND */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #121212);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .app-card {
+      background-color: #2a2a40;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #8a2be2;
+    }
+
+    /* INPUT FIELD FOR THE USER'S QUESTION */
+    input[type="text"] {
+      width: 80%;
+      padding: 12px;
+      border: 2px solid #8a2be2;
+      border-radius: 8px;
+      background-color: #1e1e2f;
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    /* ACTION BUTTON */
+    button {
+      background-color: #8a2be2;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #9f40f5;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* THE VISUAL MAGIC 8 BALL */
+    .eight-ball {
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle at 30% 30%, #444, #000);
+      border-radius: 50%;
+      margin: 25px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    /* THE INNER WINDOW WHERE ANSWERS APPEAR */
+    .ball-window {
+      width: 100px;
+      height: 100px;
+      background-color: #0d1b2a;
+      border: 4px solid #1b263b;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      text-align: center;
+    }
+
+    /* DISPLAY TEXT INSIDE THE BALL */
+    .answer-text {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #00f5d4;
+    }
+
+    /* SHAKE ANIMATION WHEN BUTTON IS CLICKED */
+    .shake {
+      animation: shakeBall 0.5s ease-in-out;
+    }
+
+    @keyframes shakeBall {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-10px, 0); }
+      40% { transform: translate(10px, 0); }
+      60% { transform: translate(-10px, 0); }
+      80% { transform: translate(10px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP STRUCTURE (HTML) -->
+  <div class="app-card">
+    <h1>Magic 8 Ball</h1>
+    <p>Ask a yes/no question and reveal your fate!</p>
+
+    <!-- INPUT: User types their question here -->
+    <input type="text" id="questionInput" placeholder="Will I pass my test?">
+
+    <!-- BUTTON: Triggers the answer logic -->
+    <br>
+    <button id="askBtn">Ask the Ball</button>
+
+    <!-- THE BALL: Visual element containing the answer -->
+    <div class="eight-ball" id="eightBall">
+      <div class="ball-window">
+        <span class="answer-text" id="answerDisplay">8</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // LIST OF POSSIBLE RESPONSES
+    const responses = [
+      "It is certain.",
+      "Without a doubt.",
+      "You may rely on it.",
+      "Yes definitely.",
+      "Reply hazy, try again.",
+      "Ask again later.",
+      "Better not tell you now.",
+      "Cannot predict now.",
+      "Don't count on it.",
+      "My reply is no.",
+      "My sources say no.",
+      "Outlook not so good."
+    ];
+
+    // SELECTING HTML ELEMENTS TO WORK WITH IN JS
+    const askButton = document.getElementById('askBtn');
+    const questionInput = document.getElementById('questionInput');
+    const answerDisplay = document.getElementById('answerDisplay');
+    const eightBall = document.getElementById('eightBall');
+
+    // EVENT LISTENER: Runs when the user clicks the "Ask the Ball" button
+    askButton.addEventListener('click', function() {
+      const question = questionInput.value.trim();
+
+      // Check if user entered a question
+      if (question === "") {
+        alert("Please ask a question first!");
+        return;
+      }
+
+      // Add the shake class to trigger CSS animation
+      eightBall.classList.add('shake');
+
+      // Temporarily change text while shaking
+      answerDisplay.style.fontSize = "1rem";
+      answerDisplay.textContent = "Thinking...";
+
+      // Wait 500ms (0.5 seconds) for the shake animation to finish before showing the result
+      setTimeout(function() {
+        // Pick a random index from the responses array
+        const randomIndex = Math.floor(Math.random() * responses.length);
+        const randomResponse = responses[randomIndex];
+
+        // Display the answer and remove the shake animation class
+        answerDisplay.textContent = randomResponse;
+        eightBall.classList.remove('shake');
+      }, 500);
+    });
+  </script>
+</body>
+</html>

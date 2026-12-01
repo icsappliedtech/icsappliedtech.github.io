@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instrument Name Generator</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* BODY: Centers everything on the screen with a clean background */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER: Main white box housing the app */
+    .app-card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    /* HEADINGS & TEXT */
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #7f8c8d;
+      margin-top: 0;
+    }
+
+    /* DISPLAY BOX: Where the generated instrument name shows up */
+    .result-box {
+      background-color: #eef2f5;
+      border: 2px dashed #b0bec5;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #16a085;
+      min-height: 30px;
+    }
+
+    /* BUTTON STYLING */
+    button {
+      background-color: #16a085;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    /* BUTTON HOVER EFFECT: Darkens button on hover */
+    button:hover {
+      background-color: #117964;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Structure of the app -->
+  <div class="app-card">
+    <h1>🎶 Instrument Generator</h1>
+    <p>Click the button below to invent a brand new musical instrument!</p>
+
+    <!-- The element where the new instrument name will be inserted -->
+    <div id="instrumentDisplay" class="result-box">Click Generate!</div>
+
+    <!-- Action button -->
+    <button id="generateBtn">Generate Name</button>
+  </div>
+
+  <!-- APP LOGIC (JAVASCRIPT) -->
+  <script>
+    // ARRAYS: Lists of descriptive prefixes and instrument types
+    const prefixes = ["Electric", "Cosmic", "Thunder", "Crystal", "Sonic", "Shadow", "Neon", "Acoustic", "Pocket", "Starlight"];
+    const baseInstruments = ["Flute", "Guitar", "Synthesizer", "Drum", "Saxophone", "Violin", "Harpsichord", "Trumpet", "Cello", "Xylophone"];
+
+    // DOM ELEMENTS: Selecting HTML elements to interact with in JS
+    const displayArea = document.getElementById("instrumentDisplay");
+    const generateButton = document.getElementById("generateBtn");
+
+    // FUNCTION: Picks a random item from any list (array)
+    function getRandomItem(array) {
+      // Math.random() gives a decimal between 0 and 1
+      // Multiply by array length and floor it to get a valid index number
+      const randomIndex = Math.floor(Math.random() * array.length);
+      return array[randomIndex];
+    }
+
+    // FUNCTION: Combines prefixes and instruments into one custom name
+    function generateInstrument() {
+      const randomPrefix = getRandomItem(prefixes);
+      const randomBase = getRandomItem(baseInstruments);
+      
+      // Combine the words using template literals (backticks)
+      const fullName = `${randomPrefix} ${randomBase}`;
+
+      // Update the HTML on the page with the generated name
+      displayArea.innerText = fullName;
+    }
+
+    // EVENT LISTENER: Triggers generateInstrument when the button is clicked
+    generateButton.addEventListener("click", generateInstrument);
+  </script>
+</body>
+</html>

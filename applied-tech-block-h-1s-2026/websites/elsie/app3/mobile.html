@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Instrument Name Generator Mobile</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* RESET & MOBILE BASE SETUP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent; /* Eliminates tap flash on mobile touch screens */
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT */
+    .app-card {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 30px 20px 100px 20px; /* Bottom padding keeps content above mobile nav */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* HEADINGS & TEXT */
+    h1 {
+      color: #2dd4bf;
+      font-size: 2rem;
+      margin-top: 10px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    /* DISPLAY BOX: Enlarged for mobile screens */
+    .result-box {
+      width: 100%;
+      background-color: #1e293b;
+      border: 2px dashed #2dd4bf;
+      border-radius: 12px;
+      padding: 24px 16px;
+      margin-bottom: 24px;
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: #2dd4bf;
+      min-height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* MOBILE ACTION BUTTON: Enlarged tap target */
+    .action-btn {
+      width: 100%;
+      min-height: 56px; /* High touch target for easy tapping */
+      background-color: #16a085;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 15px rgba(22, 160, 133, 0.4);
+    }
+
+    .action-btn:hover {
+      background-color: #117964;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background-color: #0f172a;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #64748b;
+      font-size: 0.75rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #2dd4bf;
+    }
+
+    .nav-icon {
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Single vertical column layout -->
+  <div class="app-card">
+    <h1>🎶 Instrument Generator</h1>
+    <p>Click the button below to invent a brand new musical instrument!</p>
+
+    <!-- The element where the new instrument name will be inserted -->
+    <div id="instrumentDisplay" class="result-box">Click Generate!</div>
+
+    <!-- Action button -->
+    <button class="action-btn" id="generateBtn">Generate Name</button>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <div class="nav-item active">
+      <span class="nav-icon">🎵</span>
+      <span>Generator</span>
+    </div>
+    <div class="nav-item" onclick="alert('Saved instruments feature coming soon!')">
+      <span class="nav-icon">⭐</span>
+      <span>Saved</span>
+    </div>
+    <div class="nav-item" onclick="alert('Settings feature coming soon!')">
+      <span class="nav-icon">⚙️</span>
+      <span>Settings</span>
+    </div>
+  </nav>
+
+  <!-- APP LOGIC (JAVASCRIPT) - ORIGINAL LOGIC PRESERVED -->
+  <script>
+    // ARRAYS: Lists of descriptive prefixes and instrument types
+    const prefixes = ["Electric", "Cosmic", "Thunder", "Crystal", "Sonic", "Shadow", "Neon", "Acoustic", "Pocket", "Starlight"];
+    const baseInstruments = ["Flute", "Guitar", "Synthesizer", "Drum", "Saxophone", "Violin", "Harpsichord", "Trumpet", "Cello", "Xylophone"];
+
+    // DOM ELEMENTS: Selecting HTML elements to interact with in JS
+    const displayArea = document.getElementById("instrumentDisplay");
+    const generateButton = document.getElementById("generateBtn");
+
+    // FUNCTION: Picks a random item from any list (array)
+    function getRandomItem(array) {
+      // Math.random() gives a decimal between 0 and 1
+      // Multiply by array length and floor it to get a valid index number
+      const randomIndex = Math.floor(Math.random() * array.length);
+      return array[randomIndex];
+    }
+
+    // FUNCTION: Combines prefixes and instruments into one custom name
+    function generateInstrument() {
+      const randomPrefix = getRandomItem(prefixes);
+      const randomBase = getRandomItem(baseInstruments);
+      
+      // Combine the words using template literals (backticks)
+      const fullName = `${randomPrefix} ${randomBase}`;
+
+      // Update the HTML on the page with the generated name
+      displayArea.innerText = fullName;
+    }
+
+    // EVENT LISTENER: Triggers generateInstrument when the button is clicked
+    generateButton.addEventListener("click", generateInstrument);
+  </script>
+</body>
+</html>

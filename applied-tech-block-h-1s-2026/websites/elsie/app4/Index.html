@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Timer</title>
+  <style>
+    /* STYLING THE BODY: Centers everything on the screen */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-color: #2c3e50;
+    }
+
+    /* APP CONTAINER: Boxes our game elements neatly */
+    .container {
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    /* CLICK TARGET AREA: The box that changes state and color */
+    #target-area {
+      width: 100%;
+      height: 250px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s ease;
+      /* Initial state color: Idle/Start */
+      background-color: #E6E6FA; 
+    }
+
+    /* STATS DISPLAY AREA: Shows current score and best score */
+    .stats {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP LAYOUT CONTAINER -->
+  <div class="container">
+    <h1>Reaction Speed Test</h1>
+
+    <!-- THE TARGET AREA: The user clicks inside this box -->
+    <div id="target-area">Click Here to Start</div>
+
+    <!-- STATS AREA: Scores display here -->
+    <div class="stats">
+      <p>Last Time: <span id="last-time">--</span> ms</p>
+      <p>Best Time: <span id="best-time">--</span> ms</p>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------
+    // VARIABLES & STATE
+    // -------------------------------------------------------------------
+    
+    // HTML Elements saved to JavaScript variables
+    const targetArea = document.getElementById('target-area');
+    const lastTimeDisplay = document.getElementById('last-time');
+    const bestTimeDisplay = document.getElementById('best-time');
+
+    // Tracking variables for timing and game state
+    let startTime = 0;       // Holds exact millisecond timestamp when screen turns green
+    let timerTimeout = null; // Stores our countdown timer so we can cancel it if needed
+    let gameState = 'idle';  // States: 'idle', 'waiting', 'ready'
+
+    // Load saved best score from localStorage when page loads
+    let savedBest = localStorage.getItem('bestReactionTime');
+    if (savedBest) {
+      bestTimeDisplay.textContent = savedBest;
+    }
+
+    // -------------------------------------------------------------------
+    // EVENT LISTENERS & GAME LOGIC
+    // -------------------------------------------------------------------
+
+    // Listen for mouse clicks on the target area box
+    targetArea.addEventListener('click', () => {
+      
+      // STATE 1: Player starts the game from 'idle' state
+      if (gameState === 'idle') {
+        startTest();
+      } 
+      // STATE 2: Player clicked TOO EARLY during the 'waiting' state
+      else if (gameState === 'waiting') {
+        handleTooEarly();
+      } 
+      // STATE 3: Player clicked AFTER the color changed to green ('ready' state)
+      else if (gameState === 'ready') {
+        handleSuccess();
+      }
+    });
+
+    // Starts the test countdown
+    function startTest() {
+      gameState = 'waiting';
+      targetArea.textContent = 'Wait for green...';
+      targetArea.style.backgroundColor = '#e74c3c'; // Red background
+
+      // Generate a random delay between 2000ms (2s) and 5000ms (5s)
+      const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+
+      // Set timer to trigger green screen after the random delay
+      timerTimeout = setTimeout(() => {
+        gameState = 'ready';
+        targetArea.textContent = 'CLICK NOW!';
+        targetArea.style.backgroundColor = '#2ecc71'; // Green background
+        startTime = Date.now(); // Record current timestamp in milliseconds
+      }, randomDelay);
+    }
+
+    // Runs if player clicks early
+    function handleTooEarly() {
+      clearTimeout(timerTimeout); // Cancel scheduled green background change
+      gameState = 'idle';
+      targetArea.textContent = 'Too early! Click to try again.';
+      targetArea.style.backgroundColor = '#f39c12'; // Orange warning color
+    }
+
+    // Runs when player clicks correctly on green
+    function handleSuccess() {
+      const endTime = Date.now();
+      const reactionTime = endTime - startTime; // Calculate time difference in ms
+
+      gameState = 'idle';
+      targetArea.textContent = reactionTime + ' ms! Click to try again.';
+      targetArea.style.backgroundColor = '#3498db'; // Reset back to blue
+      lastTimeDisplay.textContent = reactionTime;
+
+      // Update local storage if new score is faster than saved best time
+      let currentBest = localStorage.getItem('bestReactionTime');
+      if (!currentBest || reactionTime < parseInt(currentBest)) {
+        localStorage.setItem('bestReactionTime', reactionTime);
+        bestTimeDisplay.textContent = reactionTime;
+      }
+    }
+  </script>
+</body>
+</html>
