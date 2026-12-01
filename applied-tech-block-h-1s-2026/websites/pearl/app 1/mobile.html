@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Ensure proper mobile viewport rendering -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bill Splitter App</title>
+  
+  <style>
+    /* RESET & BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* MOBILE-FIRST BODY STYLING */
+    body {
+      background-color: #f4f7f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px;
+      padding-bottom: 80px; /* Extra padding so bottom nav doesn't cover content */
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT CONTAINER */
+    .app-container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 480px; /* Mobile width constraint */
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333333;
+      font-size: 1.5rem;
+    }
+
+    /* MOBILE-FRIENDLY SECTIONS */
+    .section {
+      padding-bottom: 15px;
+      border-bottom: 2px solid #eef2f5;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      color: #555555;
+      margin-bottom: 12px;
+    }
+
+    /* SINGLE COLUMN VERTICAL FORM INPUTS FOR EASY TOUCH TARGETS */
+    .input-group {
+      display: flex;
+      flex-direction: column; /* Stacked vertically for mobile ease */
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* LARGER INPUTS & DROPDOWNS FOR TOUCH SURFACES */
+    input, select {
+      width: 100%;
+      padding: 14px; /* Larger tap area */
+      border: 1px solid #cccccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #fafafa;
+    }
+
+    /* ENLARGED BUTTON TOUCH TARGETS */
+    button {
+      width: 100%;
+      padding: 14px; /* Minimum recommended touch target height (~48px) */
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    /* LIST CONTAINERS */
+    ul {
+      list-style-type: none;
+    }
+
+    li {
+      background-color: #f9f9f9;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    /* BREAKDOWN TOTALS DISPLAY */
+    .person-total {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      border-top: 1px solid #e0e0e0;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #666666;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .nav-item span {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APPLICATION UI CONTAINER -->
+  <div class="app-container">
+    <h1>💸 Bill Splitter</h1>
+
+    <!-- SECTION 1: ADD FRIENDS -->
+    <div class="section" id="sec-friends">
+      <h2>1. Add Friends</h2>
+      <div class="input-group">
+        <input type="text" id="friend-name" placeholder="Friend's name...">
+        <button id="add-friend-btn">Add Friend</button>
+      </div>
+      <ul id="friends-list"></ul>
+    </div>
+
+    <!-- SECTION 2: ADD ITEMS & ASSIGN -->
+    <div class="section" id="sec-items">
+      <h2>2. Add Receipt Items</h2>
+      <div class="input-group">
+        <input type="text" id="item-name" placeholder="Item name (e.g., Pizza)">
+        <input type="number" id="item-cost" placeholder="Cost ($)" step="0.01">
+        <select id="friend-select">
+          <option value="">Assign to friend...</option>
+        </select>
+        <button id="add-item-btn">Add Item</button>
+      </div>
+      <ul id="items-list"></ul>
+    </div>
+
+    <!-- SECTION 3: TOTALS BREAKDOWN -->
+    <div class="section" id="sec-totals">
+      <h2>3. Final Breakdown</h2>
+      <ul id="totals-list"></ul>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <!-- Provides quick tap targets to jump directly to sections on narrow screens -->
+  <nav class="bottom-nav">
+    <a href="#sec-friends" class="nav-item">
+      <span>👥</span> Friends
+    </a>
+    <a href="#sec-items" class="nav-item">
+      <span>🍕</span> Items
+    </a>
+    <a href="#sec-totals" class="nav-item">
+      <span>📊</span> Totals
+    </a>
+  </nav>
+
+  <script>
+    // DATA STORAGE ARRAYS
+    // Array to store friend names: ["Alice", "Bob"]
+    let friends = [];
+
+    // Array to store item objects: [{ name: "Pizza", cost: 15.5, assignedTo: "Alice" }]
+    let items = [];
+
+    // DOM ELEMENTS (Connecting JavaScript to HTML elements)
+    const friendNameInput = document.getElementById('friend-name');
+    const addFriendBtn = document.getElementById('add-friend-btn');
+    const friendsList = document.getElementById('friends-list');
+
+    const itemNameInput = document.getElementById('item-name');
+    const itemCostInput = document.getElementById('item-cost');
+    const friendSelect = document.getElementById('friend-select');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const itemsList = document.getElementById('items-list');
+
+    const totalsList = document.getElementById('totals-list');
+
+    // EVENT LISTENERS: Listen for button clicks
+    addFriendBtn.addEventListener('click', addFriend);
+    addItemBtn.addEventListener('click', addItem);
+
+    // FUNCTION: Adds a new friend to the list
+    function addFriend() {
+      const name = friendNameInput.value.trim();
+
+      // Check if input is empty or if friend is already added
+      if (name === '') {
+        alert('Please enter a friend\'s name!');
+        return;
+      }
+      if (friends.includes(name)) {
+        alert('That friend is already added!');
+        return;
+      }
+
+      // Add to array and clear input
+      friends.push(name);
+      friendNameInput.value = '';
+
+      // Update UI components
+      renderFriends();
+      updateSelectDropdown();
+      calculateTotals();
+    }
+
+    // FUNCTION: Renders the list of friends on the screen
+    function renderFriends() {
+      friendsList.innerHTML = '';
+      friends.forEach((friend) => {
+        const li = document.createElement('li');
+        li.textContent = friend;
+        friendsList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Updates the dropdown menu options with current friends
+    function updateSelectDropdown() {
+      friendSelect.innerHTML = '<option value="">Assign to friend...</option>';
+      friends.forEach((friend) => {
+        const option = document.createElement('option');
+        option.value = friend;
+        option.textContent = friend;
+        friendSelect.appendChild(option);
+      });
+    }
+
+    // FUNCTION: Adds a new item and assigns it to a friend
+    function addItem() {
+      const itemName = itemNameInput.value.trim();
+      const itemCost = parseFloat(itemCostInput.value);
+      const assignedTo = friendSelect.value;
+
+      // Validation check
+      if (itemName === '' || isNaN(itemCost) || itemCost <= 0 || assignedTo === '') {
+        alert('Please fill out item name, valid cost, and select a friend!');
+        return;
+      }
+
+      // Create item object and add to items array
+      const newItem = {
+        name: itemName,
+        cost: itemCost,
+        assignedTo: assignedTo
+      };
+      items.push(newItem);
+
+      // Clear input fields
+      itemNameInput.value = '';
+      itemCostInput.value = '';
+
+      // Update UI components
+      renderItems();
+      calculateTotals();
+    }
+
+    // FUNCTION: Renders all receipt items on the screen
+    function renderItems() {
+      itemsList.innerHTML = '';
+      items.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = `${item.name} - $${item.cost.toFixed(2)} (Assigned to: ${item.assignedTo})`;
+        itemsList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Calculates total amount owed per person
+    function calculateTotals() {
+      totalsList.innerHTML = '';
+
+      // Loop through each friend to calculate their total
+      friends.forEach((friend) => {
+        let personTotal = 0;
+
+        // Add cost of all items assigned to this friend
+        items.forEach((item) => {
+          if (item.assignedTo === friend) {
+            personTotal += item.cost;
+          }
+        });
+
+        // Display individual total
+        const li = document.createElement('li');
+        li.className = 'person-total';
+        li.textContent = `${friend} owes: $${personTotal.toFixed(2)}`;
+        totalsList.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>

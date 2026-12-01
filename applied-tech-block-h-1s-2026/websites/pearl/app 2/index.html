@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whack-a-Mole Game</title>
+  <style>
+    /* GLOBAL STYLING: Earth-toned brown background with Impact typography */
+    body {
+      font-family: Impact, Charcoal, sans-serif;
+      background-color: #a37b5e; /* Custom requested brown background */
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    /* MAIN CARD CONTAINER: Darker brown shade for visual depth */
+    .game-container {
+      text-align: center;
+      background-color: #8c6448; /* Darker brown container */
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      border: 4px solid #6e4c34; /* Deep earth outline */
+      width: 320px;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      margin-top: 0;
+      font-size: 2.2rem;
+      text-transform: uppercase;
+      color: #fff9e6; /* Cream accent for title */
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* SCOREBOARD AND TIMER AREA */
+    .info-panel {
+      display: flex;
+      justify-content: space-around;
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      color: #fff9e6; /* Cream accent for text contrast */
+    }
+
+    /* THE 3x3 GRID FOR HOLES */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* INDIVIDUAL HOLE STYLING: Custom green (#b6d7a8) for target visibility */
+    .hole {
+      width: 90px;
+      height: 90px;
+      background-color: #b6d7a8; /* Custom requested green hole */
+      border: 3px solid #91b383; /* Slightly darker green ring */
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 8px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ACTION BUTTON: Accent button using bright cream and dark brown text */
+    .start-btn {
+      font-family: Impact, Charcoal, sans-serif;
+      padding: 12px 24px;
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6e4c34; /* Dark brown text for contrast */
+      background-color: #fff9e6; /* Soft cream accent */
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d4c8a5; /* Button drop shadow */
+    }
+
+    .start-btn:hover {
+      background-color: #f7efd2;
+    }
+
+    .start-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d4c8a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN APP INTERFACE -->
+  <div class="game-container">
+    <h1>Whack-a-Mole!</h1>
+    
+    <!-- DASHBOARD: Tracks current score and remaining time -->
+    <div class="info-panel">
+      <div>Score: <span id="score">0</span></div>
+      <div>Time: <span id="timer">15</span>s</div>
+    </div>
+
+    <!-- GAME BOARD: 9 Holes where target emojis will appear -->
+    <div class="grid">
+      <div class="hole" id="hole-0"></div>
+      <div class="hole" id="hole-1"></div>
+      <div class="hole" id="hole-2"></div>
+      <div class="hole" id="hole-3"></div>
+      <div class="hole" id="hole-4"></div>
+      <div class="hole" id="hole-5"></div>
+      <div class="hole" id="hole-6"></div>
+      <div class="hole" id="hole-7"></div>
+      <div class="hole" id="hole-8"></div>
+    </div>
+
+    <!-- CONTROL BUTTON -->
+    <button class="start-btn" id="start-btn">Start Game</button>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES
+    let score = 0;
+    let timeLeft = 15;
+    let activeHole = null;
+    let gameInterval = null;
+    let moleInterval = null;
+
+    // ARRAY OF EMOJIS: The three target monkey emojis
+    const targetEmojis = ['🙈', '🙉', '🙊'];
+
+    // SELECTING HTML ELEMENTS
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const startBtn = document.getElementById('start-btn');
+    const holes = document.querySelectorAll('.hole');
+
+    // START THE GAME ON BUTTON CLICK
+    startBtn.addEventListener('click', startGame);
+
+    function startGame() {
+      // Reset game variables
+      score = 0;
+      timeLeft = 15;
+      scoreDisplay.textContent = score;
+      timerDisplay.textContent = timeLeft;
+      startBtn.disabled = true;
+
+      // Start timers
+      gameInterval = setInterval(updateTimer, 1000);
+      moleInterval = setInterval(showRandomMole, 800);
+    }
+
+    // UPDATE TIME AND END GAME
+    function updateTimer() {
+      timeLeft--;
+      timerDisplay.textContent = timeLeft;
+
+      if (timeLeft <= 0) {
+        clearInterval(gameInterval);
+        clearInterval(moleInterval);
+        clearHoles();
+        startBtn.disabled = false;
+        alert(`Game Over! Your final score is: ${score}`);
+      }
+    }
+
+    // DISPLAY A RANDOM EMOJI IN A RANDOM HOLE
+    function showRandomMole() {
+      clearHoles();
+      
+      // Select random hole
+      const randomHoleIndex = Math.floor(Math.random() * holes.length);
+      activeHole = holes[randomHoleIndex];
+      
+      // Select random emoji from array
+      const randomEmojiIndex = Math.floor(Math.random() * targetEmojis.length);
+      activeHole.textContent = targetEmojis[randomEmojiIndex];
+    }
+
+    // CLEAR EMOJIS FROM ALL HOLES
+    function clearHoles() {
+      holes.forEach(hole => hole.textContent = '');
+      activeHole = null;
+    }
+
+    // CHECK FOR MOLE CLICKS
+    holes.forEach(hole => {
+      hole.addEventListener('click', () => {
+        if (hole === activeHole) {
+          score++;
+          scoreDisplay.textContent = score;
+          clearHoles(); // Clear target immediately when hit
+        }
+      });
+    });
+  </script>
+</body>
+</html>

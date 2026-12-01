@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Whack-a-Mole Game</title>
+  <style>
+    /* RESET & BASE MOBILE-FIRST STYLES */
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: Impact, Charcoal, sans-serif;
+      background-color: #a37b5e;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+      letter-spacing: 1px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* MAIN SINGLE-COLUMN CONTAINER */
+    .game-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px 100px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 0 auto;
+    }
+
+    /* CARD CONTAINER INSIDE MAIN COLUMN */
+    .card {
+      width: 100%;
+      background-color: #8c6448;
+      padding: 20px 16px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      border: 4px solid #6e4c34;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      margin: 0 0 15px 0;
+      font-size: clamp(1.8rem, 6vw, 2.5rem);
+      text-transform: uppercase;
+      color: #fff9e6;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* SCOREBOARD AND TIMER AREA */
+    .info-panel {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+      margin-bottom: 20px;
+      color: #fff9e6;
+      background: rgba(0, 0, 0, 0.15);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    /* FIXED 3x3 RESPONSIVE GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr); /* Locks rows to equal heights */
+      gap: 12px;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      margin-bottom: 10px;
+    }
+
+    /* INDIVIDUAL HOLE STYLING */
+    .hole {
+      width: 100%;
+      height: 100%;
+      background-color: #b6d7a8;
+      border: 3px solid #91b383;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: clamp(2rem, 8vw, 3rem);
+      line-height: 1; /* Prevents text bounds from affecting row sizing */
+      overflow: hidden; /* Prevents overflow expansion */
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: inset 0 6px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.05s ease;
+    }
+
+    .hole:active {
+      transform: scale(0.95);
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #6e4c34;
+      padding: 12px 16px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    /* ENLARGED TOUCH BUTTON */
+    .start-btn {
+      font-family: Impact, Charcoal, sans-serif;
+      width: 100%;
+      max-width: 400px;
+      min-height: 52px;
+      padding: 14px 28px;
+      font-size: 1.3rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #6e4c34;
+      background-color: #fff9e6;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d4c8a5;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .start-btn:hover {
+      background-color: #f7efd2;
+    }
+
+    .start-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d4c8a5;
+    }
+
+    .start-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP INTERFACE -->
+  <main class="game-container">
+    <div class="card">
+      <h1>Whack-a-Mole!</h1>
+      
+      <!-- DASHBOARD -->
+      <div class="info-panel">
+        <div>Score: <span id="score">0</span></div>
+        <div>Time: <span id="timer">15</span>s</div>
+      </div>
+
+      <!-- GAME BOARD -->
+      <div class="grid">
+        <div class="hole" id="hole-0"></div>
+        <div class="hole" id="hole-1"></div>
+        <div class="hole" id="hole-2"></div>
+        <div class="hole" id="hole-3"></div>
+        <div class="hole" id="hole-4"></div>
+        <div class="hole" id="hole-5"></div>
+        <div class="hole" id="hole-6"></div>
+        <div class="hole" id="hole-7"></div>
+        <div class="hole" id="hole-8"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="start-btn" id="start-btn">Start Game</button>
+  </nav>
+
+  <script>
+    // GAME STATE VARIABLES
+    let score = 0;
+    let timeLeft = 15;
+    let activeHole = null;
+    let gameInterval = null;
+    let moleInterval = null;
+
+    // ARRAY OF EMOJIS
+    const targetEmojis = ['🙈', '🙉', '🙊'];
+
+    // SELECTING HTML ELEMENTS
+    const scoreDisplay = document.getElementById('score');
+    const timerDisplay = document.getElementById('timer');
+    const startBtn = document.getElementById('start-btn');
+    const holes = document.querySelectorAll('.hole');
+
+    // START THE GAME ON BUTTON CLICK
+    startBtn.addEventListener('click', startGame);
+
+    function startGame() {
+      // Reset game variables
+      score = 0;
+      timeLeft = 15;
+      scoreDisplay.textContent = score;
+      timerDisplay.textContent = timeLeft;
+      startBtn.disabled = true;
+
+      // Start timers
+      gameInterval = setInterval(updateTimer, 1000);
+      moleInterval = setInterval(showRandomMole, 800);
+    }
+
+    // UPDATE TIME AND END GAME
+    function updateTimer() {
+      timeLeft--;
+      timerDisplay.textContent = timeLeft;
+
+      if (timeLeft <= 0) {
+        clearInterval(gameInterval);
+        clearInterval(moleInterval);
+        clearHoles();
+        startBtn.disabled = false;
+        alert(`Game Over! Your final score is: ${score}`);
+      }
+    }
+
+    // DISPLAY A RANDOM EMOJI IN A RANDOM HOLE
+    function showRandomMole() {
+      clearHoles();
+      
+      // Select random hole
+      const randomHoleIndex = Math.floor(Math.random() * holes.length);
+      activeHole = holes[randomHoleIndex];
+      
+      // Select random emoji from array
+      const randomEmojiIndex = Math.floor(Math.random() * targetEmojis.length);
+      activeHole.textContent = targetEmojis[randomEmojiIndex];
+    }
+
+    // CLEAR EMOJIS FROM ALL HOLES
+    function clearHoles() {
+      holes.forEach(hole => hole.textContent = '');
+      activeHole = null;
+    }
+
+    // CHECK FOR MOLE CLICKS
+    holes.forEach(hole => {
+      hole.addEventListener('click', () => {
+        if (hole === activeHole) {
+          score++;
+          scoreDisplay.textContent = score;
+          clearHoles(); // Clear target immediately when hit
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Speed Typing Test</title>
+
+  <!-- GOOGLE FONTS IMPORT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <!-- CSS STYLES: Mobile-First Responsive Design -->
+  <style>
+    /* BASE MOBILE STYLES */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Lora', Georgia, 'Times New Roman', serif;
+      background-color: #f4ede2;
+      margin: 0;
+      padding: 0;
+      color: #2b2b2b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 75px; 
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER */
+    .app-viewport {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    /* CARD WRAPPER WITH VINTAGE POSTER BORDER */
+    .typing-card {
+      background-color: #fffefb;
+      padding: 20px;
+      border-radius: 6px;
+      border: 3px solid #2b2b2b;
+      box-shadow: 4px 4px 0px #2b2b2b;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* HEADER */
+    h1 {
+      font-family: 'Abril Fatface', 'Impact', 'Arial Black', serif;
+      font-size: 2rem;
+      letter-spacing: 0.5px;
+      color: #1a1a1a;
+      margin-top: 0;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    /* PASSAGE SELECTOR DROPDOWN (TOUCH FRIENDLY) */
+    .mode-selection {
+      margin-bottom: 16px;
+      font-weight: bold;
+      color: #2b2b2b;
+      font-size: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mode-select {
+      font-family: 'Lora', Georgia, serif;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: 4px;
+      border: 2px solid #2b2b2b;
+      background-color: #ffffff;
+      cursor: pointer;
+      width: 100%;
+      appearance: none;
+      background-image: url('data:image/svg+xml;utf8,<svg fill="%232b2b2b" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    /* STATS DASHBOARD BAR */
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background-color: #f9f3ea;
+      padding: 12px 8px;
+      border: 2px solid #2b2b2b;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .stat-box {
+      font-family: 'Abril Fatface', Georgia, serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      color: #2b2b2b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-value {
+      color: #8c2d19;
+      font-size: 1.4rem;
+      margin-top: 2px;
+    }
+
+    /* BOOK TITLE DISPLAY LABEL */
+    .book-title {
+      font-style: italic;
+      font-weight: bold;
+      color: #8c2d19;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    /* TARGET QUOTE DISPLAY BOX */
+    .quote-display {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #2b2b2b;
+      background: #ffffff;
+      padding: 16px;
+      border: 2px dashed #2b2b2b;
+      border-radius: 4px;
+      min-height: 110px;
+      margin-bottom: 16px;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    /* USER INPUT TEXTAREA */
+    .typing-input {
+      font-family: 'Lora', Georgia, serif;
+      width: 100%;
+      height: 110px;
+      padding: 12px;
+      font-size: 1.05rem;
+      border: 2px solid #2b2b2b;
+      border-radius: 4px;
+      resize: none;
+      outline: none;
+      background-color: #fafafa;
+    }
+
+    .typing-input:focus {
+      background-color: #ffffff;
+      border-color: #8c2d19;
+    }
+
+    /* MAIN POSTER-STYLE ACTION BUTTON */
+    .start-btn {
+      font-family: 'Abril Fatface', serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 16px;
+      padding: 16px 24px;
+      font-size: 1.25rem;
+      color: #ffffff;
+      background-color: #8c2d19;
+      border: 2px solid #2b2b2b;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px #2b2b2b;
+      transition: all 0.1s ease;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .start-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #2b2b2b;
+    }
+
+    /* HIGHLIGHT COLORS FOR TYPED TEXT */
+    .correct {
+      color: #2d6a4f;
+      font-weight: bold;
+    }
+
+    .incorrect {
+      color: #b7094c;
+      text-decoration: underline;
+      background-color: #ffccd5;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #fffefb;
+      border-top: 3px solid #2b2b2b;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0px -4px 10px rgba(0,0,0,0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #2b2b2b;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: bold;
+      font-family: 'Lora', Georgia, serif;
+      background: none;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      margin-bottom: 2px;
+    }
+
+    .nav-item.active {
+      color: #8c2d19;
+    }
+
+    /* DESKTOP & TABLET ENHANCEMENTS */
+    @media (min-width: 600px) {
+      body {
+        padding-bottom: 0;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .typing-card {
+        padding: 35px;
+        box-shadow: 8px 8px 0px #2b2b2b;
+      }
+
+      h1 {
+        font-size: 2.8rem;
+        margin-bottom: 20px;
+      }
+
+      .mode-selection {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mode-select {
+        width: auto;
+        padding: 8px 30px 8px 12px;
+      }
+
+      .stats-container {
+        padding: 15px;
+        font-size: 1.2rem;
+      }
+
+      .stat-box {
+        font-size: 1.1rem;
+      }
+
+      .stat-value {
+        font-size: 1.6rem;
+      }
+
+      .quote-display {
+        font-size: 1.25rem;
+      }
+
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP VIEWPORT WRAPPER -->
+  <div class="app-viewport">
+    <div class="typing-card">
+      <h1>Speed Typing Test</h1>
+
+      <!-- TEST LENGTH SELECTOR -->
+      <div class="mode-selection">
+        <label for="lengthSelect">Select Length Category: </label>
+        <select id="lengthSelect" class="mode-select" onchange="resetTest()">
+          <option value="short">Short Passages</option>
+          <option value="medium" selected>Medium Passages</option>
+          <option value="long">Long Passages</option>
+        </select>
+      </div>
+
+      <!-- STATS DASHBOARD -->
+      <div class="stats-container">
+        <div class="stat-box">TIME <span id="timer" class="stat-value">0s</span></div>
+        <div class="stat-box">WPM <span id="wpm" class="stat-value">0</span></div>
+        <div class="stat-box">ACCURACY <span id="accuracy" class="stat-value">100%</span></div>
+      </div>
+
+      <!-- BOOK SOURCE TITLE -->
+      <div id="bookTitle" class="book-title"></div>
+
+      <!-- TARGET TEXT DISPLAY -->
+      <div id="quoteDisplay" class="quote-display">Click "New Passage" or start typing to begin!</div>
+
+      <!-- USER INPUT TEXTAREA -->
+      <textarea id="typingInput" class="typing-input" placeholder="Start typing here to automatically begin the test..."></textarea>
+
+      <!-- CONTROL BUTTON -->
+      <button id="startBtn" class="start-btn" onclick="resetTest()">New Passage</button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-bottom-nav">
+    <button class="nav-item active" onclick="resetTest()">
+      <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      New
+    </button>
+    <button class="nav-item" onclick="document.getElementById('lengthSelect').focus()">
+      <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3M3 5v2h10V5H3m10 16v-2h8v-2h-8v-2h-2v6h2M7 9v2H3v2h4v2h2V9H7m14 4v-2H11v2h10m-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+      Passage
+    </button>
+    <button class="nav-item" onclick="resetTest()">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      Reset
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // 10 FAMOUS BOOK PASSAGES FOR EACH CATEGORY (30 TOTAL)
+    const famousPassages = {
+      short: [
+        { title: "The Hobbit by J.R.R. Tolkien", text: "In a hole in the ground there lived a hobbit." },
+        { title: "The Call of the Wild by Jack London", text: "Customs were different in the Northland." },
+        { title: "The Little Prince by Antoine de Saint-Exupéry", text: "What is essential is invisible to the eye." },
+        { title: "Treasure Island by Robert Louis Stevenson", text: "Fifteen men on the dead man's chest." },
+        { title: "Fahrenheit 451 by Ray Bradbury", text: "It was a pleasure to burn." },
+        { title: "The Metamorphosis by Franz Kafka", text: "One morning Gregor Samsa awoke from uneasy dreams." },
+        { title: "The Old Man and the Sea by Ernest Hemingway", text: "He was an old man who fished alone in a skiff." },
+        { title: "Charlotte's Web by E.B. White", text: "Where's Papa going with that axe?" },
+        { title: "Frankenstein by Mary Shelley", text: "Beware; for I am fearless, and therefore powerful." },
+        { title: "Dracula by Bram Stoker", text: "Welcome to my house! Enter freely and of your own free will!" }
+      ],
+      medium: [
+        { title: "A Tale of Two Cities by Charles Dickens", text: "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness." },
+        { title: "Pride and Prejudice by Jane Austen", text: "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife." },
+        { title: "Peter Pan by J.M. Barrie", text: "All children, except one, grow up. They soon know that they will grow up, and the way Wendy knew was this." },
+        { title: "To Kill a Mockingbird by Harper Lee", text: "You never really understand a person until you consider things from his point of view, until you climb into his skin and walk around in it." },
+        { title: "The Wonderful Wizard of Oz by L. Frank Baum", text: "There is no place like home, no matter how dreary and gray our homes may be." },
+        { title: "Wuthering Heights by Emily Brontë", text: "He's more myself than I am. Whatever our souls are made of, his and mine are the same." },
+        { title: "The Adventures of Sherlock Holmes by Arthur Conan Doyle", text: "To a great mind, nothing is little. It has long been an axiom of mine that the little things are infinitely the most important." },
+        { title: "The Picture of Dorian Gray by Oscar Wilde", text: "The only way to get rid of a temptation is to yield to it. Resist it, and your soul grows sick with longing." },
+        { title: "Jane Eyre by Charlotte Brontë", text: "I am no bird; and no net ensnares me; I am a free human being with an independent will." },
+        { title: "Anne of Green Gables by L.M. Montgomery", text: "Isn't it splendid to think of all the things there are to find out about? It just makes me feel glad to be alive." }
+      ],
+      long: [
+        { title: "The Great Gatsby by F. Scott Fitzgerald", text: "In my younger and more vulnerable years my father gave me some advice that I've been turning over in my mind ever since. Whenever you feel like criticizing anyone, he told me, just remember that all the people in this world haven't had the advantages that you've had." },
+        { title: "The Secret Garden by Frances Hodgson Burnett", text: "If you look the right way, you can see that the whole world is a garden. One of the new things people began to find out in the last century was that your thoughts are just as powerful as electric batteries." },
+        { title: "Alice's Adventures in Wonderland by Lewis Carroll", text: "Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it." },
+        { title: "The Wind in the Willows by Kenneth Grahame", text: "The River slept on now in the sun, and its quiet murmur was like the humming of bees on a summer afternoon. The Mole drifted along peacefully, taking in all the lovely sights and smells around him." },
+        { title: "Twenty Thousand Leagues Under the Sea by Jules Verne", text: "The sea is only the embodiment of a supernatural and wonderful existence. It is nothing but love and emotion; it is the Living Infinite of our blue planet." },
+        { title: "Around the World in Eighty Days by Jules Verne", text: "Phileas Fogg was one of those mathematical people who, never in a hurry, are always prepared, and who travel through life with the least possible motion." },
+        { title: "Little Women by Louisa May Alcott", text: "Christmas won't be Christmas without any presents, grumbled Jo, lying on the rug. It's so dreadful to be poor, sighed Meg, looking down at her old dress." },
+        { title: "The Time Machine by H.G. Wells", text: "Nature never appeals to intelligence until habit and instinct are useless. There is no intelligence where there is no change and no need of change." },
+        { title: "Great Expectations by Charles Dickens", text: "My father's family name being Pirrip, and my christian name Philip, my infant tongue could make of both names nothing longer or more explicit than Pip." },
+        { title: "The Count of Monte Cristo by Alexandre Dumas", text: "All human wisdom is contained in these two words: Wait and Hope. Life is a storm, my friend. You will bask in the sunlight one moment, be shattered on the rocks the next." }
+      ]
+    };
+
+    // STATE VARIABLES
+    let currentText = "";
+    let timeElapsed = 0;
+    let timerInterval = null;
+    let isTestRunning = false;
+    let timerStarted = false;
+    let totalTypedChars = 0;
+    let correctTypedChars = 0;
+
+    // DOM ELEMENTS
+    const lengthSelect = document.getElementById('lengthSelect');
+    const bookTitleEl = document.getElementById('bookTitle');
+    const quoteDisplay = document.getElementById('quoteDisplay');
+    const typingInput = document.getElementById('typingInput');
+    const timerEl = document.getElementById('timer');
+    const wpmEl = document.getElementById('wpm');
+    const accuracyEl = document.getElementById('accuracy');
+    const startBtn = document.getElementById('startBtn');
+
+    // INITIAL SETUP ON PAGE LOAD
+    resetTest();
+
+    // FUNCTION: Loads a new random passage and resets stats without starting the timer
+    function resetTest() {
+      // Clear active timers
+      clearInterval(timerInterval);
+
+      // Select list based on dropdown choice
+      const selectedLength = lengthSelect.value;
+      const passageList = famousPassages[selectedLength];
+
+      // Pick a random index (0 to 9)
+      const randomIndex = Math.floor(Math.random() * passageList.length);
+      const selectedPassage = passageList[randomIndex];
+
+      currentText = selectedPassage.text;
+      bookTitleEl.textContent = "— " + selectedPassage.title;
+
+      // Reset state flags
+      timeElapsed = 0;
+      totalTypedChars = 0;
+      correctTypedChars = 0;
+      isTestRunning = true;
+      timerStarted = false;
+
+      // Reset UI elements
+      timerEl.textContent = '0s';
+      wpmEl.textContent = 0;
+      accuracyEl.textContent = '100%';
+      typingInput.value = '';
+      typingInput.disabled = false;
+      startBtn.textContent = 'New Passage';
+
+      // Render passage letters into span tags
+      renderQuote();
+    }
+
+    // FUNCTION: Starts the timer clock (triggered only on the first keypress)
+    function startTimer() {
+      timerStarted = true;
+      timerInterval = setInterval(() => {
+        timeElapsed++;
+        timerEl.textContent = timeElapsed + 's';
+        calculateResults();
+      }, 1000);
+    }
+
+    // FUNCTION: Renders target text as letter spans
+    function renderQuote() {
+      quoteDisplay.innerHTML = '';
+      currentText.split('').forEach(char => {
+        const charSpan = document.createElement('span');
+        charSpan.innerText = char;
+        quoteDisplay.appendChild(charSpan);
+      });
+    }
+
+    // EVENT LISTENER: Monitors character input and triggers auto-start timer on keypress
+    typingInput.addEventListener('input', () => {
+      if (!isTestRunning) return;
+
+      // AUTO-START LOGIC: Trigger timer on first entered character
+      if (!timerStarted && typingInput.value.length > 0) {
+        startTimer();
+      }
+
+      const arrayQuote = quoteDisplay.querySelectorAll('span');
+      const arrayValue = typingInput.value.split('');
+
+      totalTypedChars = arrayValue.length;
+      correctTypedChars = 0;
+
+      arrayQuote.forEach((characterSpan, index) => {
+        const character = arrayValue[index];
+
+        if (character == null) {
+          characterSpan.classList.remove('correct');
+          characterSpan.classList.remove('incorrect');
+        } else if (character === characterSpan.innerText) {
+          characterSpan.classList.add('correct');
+          characterSpan.classList.remove('incorrect');
+          correctTypedChars++;
+        } else {
+          characterSpan.classList.remove('correct');
+          characterSpan.classList.add('incorrect');
+        }
+      });
+
+      calculateResults();
+
+      // End test once passage is fully typed
+      if (arrayValue.length === currentText.length) {
+        endTest();
+      }
+    });
+
+    // FUNCTION: Calculates WPM & Accuracy %
+    function calculateResults() {
+      if (timeElapsed > 0) {
+        const wpm = Math.round((correctTypedChars / 5) / (timeElapsed / 60));
+        wpmEl.textContent = wpm >= 0 ? wpm : 0;
+      }
+
+      if (totalTypedChars > 0) {
+        const accuracy = Math.round((correctTypedChars / totalTypedChars) * 100);
+        accuracyEl.textContent = accuracy + '%';
+      }
+    }
+
+    // FUNCTION: Stops timer and locks input upon passage completion
+    function endTest() {
+      clearInterval(timerInterval);
+      isTestRunning = false;
+      typingInput.disabled = true;
+      startBtn.textContent = 'Play Again';
+    }
+  </script>
+</body>
+</html>
