@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator</title>
+  <style>
+    /* CENTERS THE APP AND STYLES THE CONTAINER */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .app-container {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+    }
+
+    /* FORM INPUT STYLES */
+    .input-group {
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    /* CANVAS STYLE WHERE THE MEME RENDERS */
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Holds controls and the output canvas -->
+  <div class="app-container">
+    <h2>Meme Generator</h2>
+
+    <!-- Controls for image upload and text inputs -->
+    <div class="input-group">
+      <label for="imageInput">1. Upload Image:</label>
+      <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div class="input-group">
+      <label for="topTextInput">2. Top Text:</label>
+      <input type="text" id="topTextInput" placeholder="ENTER TOP TEXT">
+    </div>
+
+    <div class="input-group">
+      <label for="bottomTextInput">3. Bottom Text:</label>
+      <input type="text" id="bottomTextInput" placeholder="ENTER BOTTOM TEXT">
+    </div>
+
+    <!-- Canvas element used to render image and text together -->
+    <canvas id="memeCanvas"></canvas>
+  </div>
+
+  <script>
+    // SELECTING HTML ELEMENTS FROM THE DOM
+    const imageInput = document.getElementById('imageInput');
+    const topTextInput = document.getElementById('topTextInput');
+    const bottomTextInput = document.getElementById('bottomTextInput');
+    const canvas = document.getElementById('memeCanvas');
+    
+    // GETTING THE 2D CANVAS RENDERING CONTEXT
+    const ctx = canvas.getContext('2d');
+
+    // VARIABLE: Stores the uploaded image object
+    let uploadedImage = null;
+
+    // FUNCTION: Draws the image and text onto the canvas
+    function updateMeme() {
+      // Clear canvas if no image is loaded yet
+      if (!uploadedImage) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Set canvas dimensions to match the image dimensions
+      canvas.width = uploadedImage.width;
+      canvas.height = uploadedImage.height;
+
+      // Draw the uploaded image onto the canvas
+      ctx.drawImage(uploadedImage, 0, 0);
+
+      // CONFIGURE MEME TEXT STYLES
+      const fontSize = Math.floor(canvas.width / 10);
+      ctx.font = `${fontSize}px Impact`;
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = Math.floor(fontSize / 8);
+      ctx.textAlign = 'center';
+
+      // DRAW TOP TEXT
+      const topText = topTextInput.value.toUpperCase();
+      ctx.textBaseline = 'top';
+      ctx.strokeText(topText, canvas.width / 2, 10);
+      ctx.fillText(topText, canvas.width / 2, 10);
+
+      // DRAW BOTTOM TEXT
+      const bottomText = bottomTextInput.value.toUpperCase();
+      ctx.textBaseline = 'bottom';
+      ctx.strokeText(bottomText, canvas.width / 2, canvas.height - 10);
+      ctx.fillText(bottomText, canvas.width / 2, canvas.height - 10);
+    }
+
+    // EVENT LISTENER: Triggers when a user selects a file
+    imageInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+
+        // Convert file into a usable image source
+        reader.onload = (e) => {
+          uploadedImage = new Image();
+          uploadedImage.src = e.target.result;
+
+          // Once image loads, draw the meme
+          uploadedImage.onload = () => {
+            updateMeme();
+          };
+        };
+
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // EVENT LISTENERS: Update the canvas live as user types
+    topTextInput.addEventListener('input', updateMeme);
+    bottomTextInput.addEventListener('input', updateMeme);
+  </script>
+</body>
+</html>

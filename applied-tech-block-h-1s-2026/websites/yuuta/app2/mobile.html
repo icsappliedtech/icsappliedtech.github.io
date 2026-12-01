@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet - Poop Hazard Edition</title>
+  <style>
+    /* RESET AND MOBILE-FIRST BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background-color: #f0e68c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding-bottom: 80px; /* Space reserved so bottom navbar doesn't cover content */
+    }
+
+    /* MAIN PET DEVICE CONTAINER (SINGLE COLUMN) */
+    .pet-container {
+      background-color: #ff69b4;
+      padding: 20px;
+      border-radius: 25px;
+      box-shadow: 0 8px 0 #c71585, 0 12px 18px rgba(0, 0, 0, 0.2);
+      width: 95%;
+      max-width: 400px;
+      text-align: center;
+      border: 4px solid #ffffff;
+      margin-top: 15px;
+    }
+
+    /* DIGITAL SCREEN DISPLAY AREA */
+    .screen {
+      background-color: #98fb98;
+      border: 4px solid #2e8b57;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+      min-height: 280px;
+      position: relative;
+    }
+
+    /* SELECTION SCREEN STYLES */
+    .selection-screen h3, .selection-screen h4 {
+      margin: 5px 0;
+      color: #000;
+    }
+
+    .select-group {
+      margin-bottom: 15px;
+    }
+
+    /* LARGE TOUCH TARGET SELECT DROPDOWNS */
+    select {
+      width: 90%;
+      padding: 12px;
+      font-size: 16px; /* Prevents unwanted auto-zoom on iOS devices */
+      border-radius: 10px;
+      border: 2px solid #2e8b57;
+      font-family: inherit;
+      font-weight: bold;
+      margin-top: 5px;
+      background-color: #ffffff;
+    }
+
+    /* ENLARGED TOUCH-FRIENDLY BUTTONS */
+    .start-btn {
+      background-color: #00ffff;
+      border: 3px solid #008b8b;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #008b8b;
+      width: 90%;
+    }
+
+    .start-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #008b8b;
+    }
+
+    /* REAL IMAGE DISPLAY FOR PET */
+    .pet-avatar-img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 15px;
+      border: 3px solid #2e8b57;
+      margin: 5px 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* TIMER DISPLAY STYLES */
+    .timer-display {
+      font-size: 12px;
+      font-weight: bold;
+      color: #000;
+      background-color: #ffffff;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid #2e8b57;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    /* POOP OVERLAY */
+    .poop-overlay {
+      font-size: 24px;
+      min-height: 30px;
+      letter-spacing: 2px;
+    }
+
+    /* STATS DISPLAY BAR */
+    .stat-box {
+      margin: 6px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 12px;
+      color: #000;
+    }
+
+    /* PROGRESS BAR STYLING */
+    .progress-bar {
+      width: 100%;
+      background-color: #dddddd;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 12px;
+      border: 1px solid #000;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: #ff4500;
+      width: 100%;
+      transition: width 0.3s ease;
+    }
+
+    /* RESTART BUTTON */
+    .restart-btn {
+      background-color: #ff4500;
+      color: #ffffff;
+      border: 3px solid #8b0000;
+      border-radius: 15px;
+      padding: 14px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8b0000;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .restart-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #8b0000;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: bold;
+      min-height: 28px;
+      color: #000;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      background-color: #ffffff;
+      border-top: 3px solid #2e8b57;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+      padding: 5px;
+    }
+
+    /* TOUCH ACTION BUTTONS INSIDE BOTTOM NAV */
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      margin: 0 3px;
+      background-color: #00ffff;
+      border: 2px solid #008b8b;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #008b8b;
+    }
+
+    .nav-btn span {
+      font-size: 18px;
+    }
+
+    .nav-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #008b8b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Main Pet Container -->
+  <div class="pet-container">
+    
+    <!-- PET & SPECIES SELECTION SCREEN -->
+    <div id="selectionScreen" class="screen selection-screen">
+      <h3>Adopt a Pet!</h3>
+      
+      <div class="select-group">
+        <h4>1. Choose Animal:</h4>
+        <select id="animalSelect" onchange="updateSpeciesOptions()">
+          <option value="dog">Dog 🐶</option>
+          <option value="cat">Cat 🐱</option>
+        </select>
+      </div>
+
+      <div class="select-group">
+        <h4>2. Choose Breed/Species:</h4>
+        <select id="speciesSelect">
+          <!-- Dynamically populated by JS -->
+        </select>
+      </div>
+
+      <button class="start-btn" onclick="startGame()">Adopt Pet!</button>
+    </div>
+
+    <!-- MAIN GAMEPLAY SCREEN -->
+    <div id="gameScreen" class="screen hidden">
+      <div id="timerDisplay" class="timer-display">Care Time: 0s</div>
+      <div id="statusMessage" class="status-text">Your pet is happy!</div>
+      
+      <!-- REAL DYNAMIC IMAGE AVATAR -->
+      <img id="petAvatar" class="pet-avatar-img" src="" alt="Virtual Pet">
+      
+      <div id="poopArea" class="poop-overlay"></div>
+      
+      <!-- STATS DISPLAY: Progress bars -->
+      <div class="stat-box">
+        <span class="stat-label">Hunger:</span>
+        <div class="progress-bar">
+          <div id="hungerBar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-label">Happiness:</span>
+        <div class="progress-bar">
+          <div id="happyBar" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <span class="stat-label">Energy:</span>
+        <div class="progress-bar">
+          <div id="energyBar" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESTART CONTAINER -->
+    <div id="restartContainer" class="hidden">
+      <button class="restart-btn" onclick="restartGame()">🔄 Adopt New Pet</button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav id="controls" class="bottom-nav hidden">
+    <button class="nav-btn" onclick="feedPet()">
+      <span>🍖</span> Feed
+    </button>
+    <button class="nav-btn" onclick="playPet()">
+      <span>🎾</span> Play
+    </button>
+    <button class="nav-btn" onclick="sleepPet()">
+      <span>💤</span> Sleep
+    </button>
+    <button class="nav-btn" onclick="cleanPoop()">
+      <span>🧹</span> Clean
+    </button>
+  </nav>
+
+  <script>
+    // IMAGE DICTIONARY: Photos per breed & random ghost images on death
+    const PET_DATABASE = {
+      dog: {
+        shiba: [
+          'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400',
+          'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400',
+          'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=400'
+        ],
+        golden: [
+          'https://images.unsplash.com/photo-1552053831-71594a27632d?w=400',
+          'https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?w=400',
+          'https://images.unsplash.com/photo-1517849845537-4d257902454a?w=400'
+        ]
+      },
+      cat: {
+        persian: [
+          'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400',
+          'https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400',
+          'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=400'
+        ],
+        siamese: [
+          'https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=400',
+          'https://images.unsplash.com/photo-1561948955-570b270e7c36?w=400',
+          'https://images.unsplash.com/photo-1548802673-380ab8ebc7b7?w=400'
+        ]
+      }
+    };
+
+    const GHOST_IMAGES = [
+      'https://images.unsplash.com/photo-1509557965875-b88c97052f0e?w=400',
+      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400',
+      'https://images.unsplash.com/photo-1508361001413-7a9dca21d08a?w=400'
+    ];
+
+    // SPECIES DISPLAY NAMES
+    const SPECIES_NAMES = {
+      dog: { shiba: 'Shiba Inu', golden: 'Golden Retriever' },
+      cat: { persian: 'Persian Cat', siamese: 'Siamese Cat' }
+    };
+
+    // GAME VARIABLES
+    let selectedAnimal = 'dog';
+    let selectedSpecies = 'shiba';
+    let photoIndex = 0;
+    let hunger = 100;
+    let happiness = 100;
+    let energy = 100;
+    let poopCount = 0;
+    let secondsAlive = 0;
+    let gameInterval = null;
+    let timerInterval = null;
+    let currentGhostImage = null;
+
+    // DOM ELEMENTS
+    const animalSelect = document.getElementById('animalSelect');
+    const speciesSelect = document.getElementById('speciesSelect');
+    const selectionScreen = document.getElementById('selectionScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const controls = document.getElementById('controls');
+    const restartContainer = document.getElementById('restartContainer');
+    const petAvatar = document.getElementById('petAvatar');
+    const statusMessage = document.getElementById('statusMessage');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const poopArea = document.getElementById('poopArea');
+
+    const hungerBar = document.getElementById('hungerBar');
+    const happyBar = document.getElementById('happyBar');
+    const energyBar = document.getElementById('energyBar');
+
+    // DYNAMICALLY POPULATE SPECIES DROPDOWN
+    function updateSpeciesOptions() {
+      selectedAnimal = animalSelect.value;
+      speciesSelect.innerHTML = '';
+      
+      const options = SPECIES_NAMES[selectedAnimal];
+      for (let key in options) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.innerText = options[key];
+        speciesSelect.appendChild(opt);
+      }
+    }
+
+    // START GAME
+    function startGame() {
+      selectedAnimal = animalSelect.value;
+      selectedSpecies = speciesSelect.value;
+      photoIndex = 0;
+      currentGhostImage = null;
+
+      selectionScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      controls.classList.remove('hidden');
+      restartContainer.classList.add('hidden');
+
+      hunger = 100;
+      happiness = 100;
+      energy = 100;
+      poopCount = 0;
+      secondsAlive = 0;
+
+      updateDisplay();
+
+      // TIMER LOOP (Care time)
+      timerInterval = setInterval(() => {
+        secondsAlive++;
+        timerDisplay.innerText = `Care Time: ${secondsAlive}s`;
+      }, 1000);
+
+      // GAME LOOP (Stat decay & poop chance)
+      gameInterval = setInterval(() => {
+        // Decrement stats
+        hunger = Math.max(0, hunger - 5);
+        happiness = Math.max(0, happiness - (5 + poopCount * 3));
+        energy = Math.max(0, energy - 3);
+
+        // 35% chance to spawn a poop each tick
+        if (Math.random() < 0.35) {
+          poopCount++;
+          if (poopCount <= 3) {
+            statusMessage.innerText = 'Oh no! Your pet pooped!';
+          }
+        }
+
+        updateDisplay();
+      }, 3000);
+    }
+
+    // ROTATE PHOTO HELPER FUNCTION
+    function cyclePetPhoto() {
+      const photos = PET_DATABASE[selectedAnimal][selectedSpecies];
+      photoIndex = (photoIndex + 1) % photos.length;
+      petAvatar.src = photos[photoIndex];
+    }
+
+    // UPDATE DISPLAY & CHECK DEATH CONDITIONS
+    function updateDisplay() {
+      hungerBar.style.width = hunger + '%';
+      happyBar.style.width = happiness + '%';
+      energyBar.style.width = energy + '%';
+
+      poopArea.innerText = '💩'.repeat(poopCount);
+
+      // GAME OVER CONDITIONS: Zero stats OR more than 3 poops
+      const isDeadByStats = hunger <= 0 || happiness <= 0 || energy <= 0;
+      const isDeadByPoop = poopCount > 3;
+
+      if (isDeadByStats || isDeadByPoop) {
+        // Select a random ghost photo once upon death
+        if (!currentGhostImage) {
+          const randomIndex = Math.floor(Math.random() * GHOST_IMAGES.length);
+          currentGhostImage = GHOST_IMAGES[randomIndex];
+        }
+        
+        petAvatar.src = currentGhostImage;
+
+        // Custom death message depending on cause
+        if (isDeadByPoop) {
+          statusMessage.innerText = `Game Over! Too much poop! Survived ${secondsAlive}s!`;
+        } else {
+          statusMessage.innerText = `Game Over! You survived for ${secondsAlive} seconds!`;
+        }
+        
+        clearInterval(gameInterval);
+        clearInterval(timerInterval);
+        controls.classList.add('hidden');
+        restartContainer.classList.remove('hidden');
+      } else {
+        const photos = PET_DATABASE[selectedAnimal][selectedSpecies];
+        petAvatar.src = photos[photoIndex];
+
+        if (poopCount > 0 && !statusMessage.innerText.includes('pooped')) {
+          statusMessage.innerText = 'Eww! Clean up the mess!';
+        } else if (hunger < 30 || happiness < 30 || energy < 30) {
+          statusMessage.innerText = 'Your pet needs care!';
+        }
+      }
+    }
+
+    // ACTION FUNCTIONS
+    function feedPet() {
+      if (hunger <= 0 || poopCount > 3) return;
+      hunger = Math.min(100, hunger + 20);
+      statusMessage.innerText = 'Yum! That was delicious!';
+      cyclePetPhoto();
+      updateDisplay();
+    }
+
+    function playPet() {
+      if (hunger <= 0 || poopCount > 3) return;
+      if (energy < 15) {
+        statusMessage.innerText = 'Too tired to play...';
+        return;
+      }
+      happiness = Math.min(100, happiness + 20);
+      energy = Math.max(0, energy - 15);
+      hunger = Math.max(0, hunger - 10);
+      statusMessage.innerText = 'Fun time playing!';
+      cyclePetPhoto();
+      updateDisplay();
+    }
+
+    function sleepPet() {
+      if (hunger <= 0 || poopCount > 3) return;
+      energy = Math.min(100, energy + 30);
+      hunger = Math.max(0, hunger - 10);
+      statusMessage.innerText = 'Zzz... taking a cozy nap!';
+      cyclePetPhoto();
+      updateDisplay();
+    }
+
+    function cleanPoop() {
+      if (poopCount > 0) {
+        poopCount = 0;
+        happiness = Math.min(100, happiness + 10);
+        statusMessage.innerText = 'All cleaned up!';
+        updateDisplay();
+      }
+    }
+
+    // RESTART FUNCTION
+    function restartGame() {
+      gameScreen.classList.add('hidden');
+      restartContainer.classList.add('hidden');
+      selectionScreen.classList.remove('hidden');
+    }
+
+    // INITIALIZE OPTIONS ON LOAD
+    updateSpeciesOptions();
+  </script>
+</body>
+</html>

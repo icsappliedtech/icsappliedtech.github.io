@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator (Mobile First)</title>
+  <style>
+    /* RESET AND BASIC MOBILE SETUP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 70px; /* Space for fixed bottom navigation bar */
+    }
+
+    /* SINGLE VERTICAL COLUMN LAYOUT */
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    /* FORM INPUT STYLES WITH TOUCH-FRIENDLY TARGETS */
+    .input-group {
+      width: 100%;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    /* ENLARGED INPUTS FOR EASY TAP TARGETS */
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px; /* Prevents auto-zoom on iOS */
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    /* CANVAS STYLE WHERE THE MEME RENDERS */
+    canvas {
+      width: 100%;
+      height: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-top: 10px;
+      background-color: #eee;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+      z-index: 100;
+    }
+
+    /* LARGE TOUCH BUTTONS FOR BOTTOM NAV */
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: bold;
+      color: #007bff;
+      cursor: pointer;
+    }
+
+    .nav-btn:active {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Holds controls and the output canvas in a single column -->
+  <div class="app-container">
+    <h2>Meme Generator</h2>
+
+    <!-- Controls for image upload and text inputs -->
+    <div class="input-group">
+      <label for="imageInput">1. Upload Image:</label>
+      <input type="file" id="imageInput" accept="image/*">
+    </div>
+
+    <div class="input-group">
+      <label for="topTextInput">2. Top Text:</label>
+      <input type="text" id="topTextInput" placeholder="ENTER TOP TEXT">
+    </div>
+
+    <div class="input-group">
+      <label for="bottomTextInput">3. Bottom Text:</label>
+      <input type="text" id="bottomTextInput" placeholder="ENTER BOTTOM TEXT">
+    </div>
+
+    <!-- Canvas element used to render image and text together -->
+    <canvas id="memeCanvas"></canvas>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="document.getElementById('imageInput').click()">📷 Upload</button>
+    <button class="nav-btn" onclick="document.getElementById('topTextInput').focus()">✏️ Top Text</button>
+    <button class="nav-btn" onclick="document.getElementById('bottomTextInput').focus()">✏️ Bottom Text</button>
+  </nav>
+
+  <script>
+    // SELECTING HTML ELEMENTS FROM THE DOM
+    const imageInput = document.getElementById('imageInput');
+    const topTextInput = document.getElementById('topTextInput');
+    const bottomTextInput = document.getElementById('bottomTextInput');
+    const canvas = document.getElementById('memeCanvas');
+    
+    // GETTING THE 2D CANVAS RENDERING CONTEXT
+    const ctx = canvas.getContext('2d');
+
+    // VARIABLE: Stores the uploaded image object
+    let uploadedImage = null;
+
+    // FUNCTION: Draws the image and text onto the canvas
+    function updateMeme() {
+      // Clear canvas if no image is loaded yet
+      if (!uploadedImage) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      // Set canvas dimensions to match the image dimensions
+      canvas.width = uploadedImage.width;
+      canvas.height = uploadedImage.height;
+
+      // Draw the uploaded image onto the canvas
+      ctx.drawImage(uploadedImage, 0, 0);
+
+      // CONFIGURE MEME TEXT STYLES
+      const fontSize = Math.floor(canvas.width / 10);
+      ctx.font = `${fontSize}px Impact`;
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = Math.floor(fontSize / 8);
+      ctx.textAlign = 'center';
+
+      // DRAW TOP TEXT
+      const topText = topTextInput.value.toUpperCase();
+      ctx.textBaseline = 'top';
+      ctx.strokeText(topText, canvas.width / 2, 10);
+      ctx.fillText(topText, canvas.width / 2, 10);
+
+      // DRAW BOTTOM TEXT
+      const bottomText = bottomTextInput.value.toUpperCase();
+      ctx.textBaseline = 'bottom';
+      ctx.strokeText(bottomText, canvas.width / 2, canvas.height - 10);
+      ctx.fillText(bottomText, canvas.width / 2, canvas.height - 10);
+    }
+
+    // EVENT LISTENER: Triggers when a user selects a file
+    imageInput.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+
+        // Convert file into a usable image source
+        reader.onload = (e) => {
+          uploadedImage = new Image();
+          uploadedImage.src = e.target.result;
+
+          // Once image loads, draw the meme
+          uploadedImage.onload = () => {
+            updateMeme();
+          };
+        };
+
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // EVENT LISTENERS: Update the canvas live as user types
+    topTextInput.addEventListener('input', updateMeme);
+    bottomTextInput.addEventListener('input', updateMeme);
+  </script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Soundboard</title>
+  <style>
+    /* CENTERS THE APP AND STYLES THE CONTAINER */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .soundboard-container {
+      background-color: #16213e;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #e94560;
+    }
+
+    /* GRID LAYOUT FOR SOUND BUTTONS */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    /* BUTTON STYLING AND CLICK ANIMATIONS */
+    .sound-btn {
+      background-color: #0f3460;
+      color: #fff;
+      border: 2px solid #e94560;
+      padding: 20px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* HIGHLIGHT EFFECT WHEN BUTTON IS CLICKED */
+    .sound-btn:active {
+      transform: scale(0.95);
+      background-color: #e94560;
+    }
+
+    .emoji {
+      font-size: 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Holds the soundboard controls and buttons -->
+  <div class="soundboard-container">
+    <h1>🔥 Meme Soundboard 🔥</h1>
+    <p>Click any button to trigger custom sounds & synthesized meme effects!</p>
+
+    <!-- GRID CONTAINER: Holds all interactive sound buttons -->
+    <div class="sound-grid">
+      <button class="sound-btn" onclick="playSahur()">
+        <span class="emoji">🥁</span>
+        <span>Tung Tung Sahur</span>
+      </button>
+
+      <button class="sound-btn" onclick="playMentality()">
+        <span class="emoji">🧠</span>
+        <span>Mentality</span>
+      </button>
+
+      <button class="sound-btn" onclick="playVineBoom()">
+        <span class="emoji">💥</span>
+        <span>Vine Boom</span>
+      </button>
+
+      <button class="sound-btn" onclick="playAirhorn()">
+        <span class="emoji">📢</span>
+        <span>Air Horn</span>
+      </button>
+
+      <button class="sound-btn" onclick="playCoin()">
+        <span class="emoji">🪙</span>
+        <span>8-Bit Coin</span>
+      </button>
+
+      <button class="sound-btn" onclick="playLaser()">
+        <span class="emoji">🔫</span>
+        <span>Pew Pew</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // WEB AUDIO CONTEXT: Enables synthesizing custom sound waves directly in the browser
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    // FUNCTION: Synthesizes a repeating "Tung Tung Tung Sahur" drum beat
+    function playSahur() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      const times = [0, 0.15, 0.3, 0.6]; // Rhythm timing pattern
+      times.forEach((timeOffset) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        // Metallic drum-like tone setup
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(350, audioCtx.currentTime + timeOffset);
+        osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + timeOffset + 0.12);
+
+        // Volume decay envelope
+        gain.gain.setValueAtTime(1, audioCtx.currentTime + timeOffset);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + timeOffset + 0.12);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + timeOffset);
+        osc.stop(audioCtx.currentTime + timeOffset + 0.12);
+      });
+    }
+
+    // FUNCTION: Synthesizes the deep "Mentality" motivational synth bass slide
+    function playMentality() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Deep sawtooth synth sound
+      osc.type = 'sawtooth';
+      
+      // Pitch slides upwards dynamically
+      osc.frequency.setValueAtTime(60, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.8);
+
+      // Volume envelope
+      gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.8);
+    }
+
+    // FUNCTION: Low-frequency "Vine Boom" impact
+    function playVineBoom() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.6);
+
+      gain.gain.setValueAtTime(1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.6);
+    }
+
+    // FUNCTION: Staccato "Air Horn" blip
+    function playAirhorn() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(466.16, audioCtx.currentTime); // Bb4 note
+
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.25);
+    }
+
+    // FUNCTION: Retro 8-bit coin sound
+    function playCoin() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(987.77, audioCtx.currentTime); // B5 note
+      osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.08); // E6 note
+
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.3);
+    }
+
+    // FUNCTION: Retro laser beam sound
+    function playLaser() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.15);
+
+      gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+  </script>
+</body>
+</html>
