@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Number Game</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN AND SETS THE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* THE MAIN CARD CONTAINER */
+    .game-card {
+      background-color: #2b2b3d;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      text-align: center;
+      width: 320px;
+    }
+
+    /* APP HEADING */
+    h1 {
+      margin-top: 0;
+      color: #f5c2e7;
+    }
+
+    /* NUMBER INPUT FIELD */
+    input[type="number"] {
+      width: 80px;
+      padding: 10px;
+      font-size: 1.2rem;
+      text-align: center;
+      border-radius: 8px;
+      border: 2px solid #cba6f7;
+      background-color: #181825;
+      color: #ffffff;
+      margin-bottom: 15px;
+    }
+
+    /* ACTION BUTTONS */
+    button {
+      background-color: #cba6f7;
+      color: #11111b;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.1s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    /* FEEDBACK MESSAGE AREA */
+    .hint-message {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      min-height: 30px;
+    }
+
+    /* ATTEMPTS COUNTER */
+    .attempts-text {
+      color: #a6adc8;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN DISPLAY AREA: Game interface -->
+  <div class="game-card">
+    <h1>Guess The Number</h1>
+    <p>I'm thinking of a number between 1 and 100.</p>
+    
+    <!-- INPUT FIELD: Where player types their guess -->
+    <input type="number" id="guess-input" min="1" max="100" placeholder="?">
+    <br>
+    
+    <!-- BUTTON: Triggers the check logic -->
+    <button id="guess-btn">Guess!</button>
+    
+    <!-- FEEDBACK AREA: Displays "Too High", "Too Low", or "Correct!" -->
+    <div id="hint" class="hint-message"></div>
+    
+    <!-- STATS AREA: Tracks number of attempts -->
+    <div id="attempts" class="attempts-text">Attempts: 0</div>
+  </div>
+
+  <!-- APP JAVASCRIPT LOGIC -->
+  <script>
+    // VARIABLES: Store secret number and attempt count
+    let secretNumber = Math.floor(Math.random() * 100) + 1; // Generates number 1-100
+    let attemptsCount = 0;
+
+    // DOM ELEMENTS: Connecting HTML elements to JavaScript
+    const guessInput = document.getElementById('guess-input');
+    const guessButton = document.getElementById('guess-btn');
+    const hintDisplay = document.getElementById('hint');
+    const attemptsDisplay = document.getElementById('attempts');
+
+    // FUNCTION: Checks user input against the secret number
+    function checkGuess() {
+      const userGuess = Number(guessInput.value);
+
+      // Validate if input is empty or invalid
+      if (!userGuess || userGuess < 1 || userGuess > 100) {
+        hintDisplay.textContent = "Please enter a number between 1 & 100!";
+        hintDisplay.style.color = "#f38ba8";
+        return;
+      }
+
+      attemptsCount++;
+      attemptsDisplay.textContent = `Attempts: ${attemptsCount}`;
+
+      // Game conditional logic
+      if (userGuess === secretNumber) {
+        hintDisplay.textContent = `🎉 You got it in ${attemptsCount} tries!`;
+        hintDisplay.style.color = "#a6e3a1"; // Green for win
+        guessButton.disabled = true;
+      } else if (userGuess > secretNumber) {
+        hintDisplay.textContent = "📈 Too High! Try lower."; // Higher hint
+        hintDisplay.style.color = "#f9e2af"; // Yellow alert
+      } else {
+        hintDisplay.textContent = "📉 Too Low! Try higher."; // Lower hint
+        hintDisplay.style.color = "#89b4fa"; // Blue alert
+      }
+
+      // Clear the input box for the next turn
+      guessInput.value = '';
+    }
+
+    // EVENT LISTENER: Trigger check function when button is clicked
+    guessButton.addEventListener('click', checkGuess);
+  </script>
+</body>
+</html>

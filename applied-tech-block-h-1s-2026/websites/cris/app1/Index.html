@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN AND SETS THE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #2c3e50;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* THE MAIN APP CONTAINER CARD */
+    .timer-card {
+      background-color: #34495e;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      width: 320px;
+    }
+
+    /* APP TITLE */
+    h1 {
+      margin-top: 0;
+      font-size: 1.8rem;
+    }
+
+    /* STATUS TEXT (Displays Work Time or Break Time) */
+    .status-text {
+      font-size: 1.2rem;
+      color: #e74c3c;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* BIG DIGITAL TIMER DISPLAY */
+    .timer-display {
+      font-size: 4rem;
+      font-weight: bold;
+      margin: 20px 0;
+      font-family: monospace;
+    }
+
+    /* BUTTON CONTAINERS AND STYLING */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s ease;
+    }
+
+    /* HOVER EFFECT FOR BUTTONS */
+    button:hover {
+      background-color: #c0392b;
+    }
+
+    /* SECONDARY RESET BUTTON STYLE */
+    button.reset-btn {
+      background-color: #7f8c8d;
+    }
+
+    button.reset-btn:hover {
+      background-color: #95a5a6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN DISPLAY AREA -->
+  <div class="timer-card">
+    <h1>Pomodoro Timer</h1>
+    
+    <!-- STATUS INDICATOR: Shows if you are working or taking a break -->
+    <div id="status" class="status-text">Work Time</div>
+    
+    <!-- TIMER NUMBERS: Shows MM:SS -->
+    <div id="timer-display" class="timer-display">25:00</div>
+    
+    <!-- INTERACTIVE BUTTONS -->
+    <div class="button-group">
+      <button id="start-btn">Start</button>
+      <button id="reset-btn" class="reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <!-- APP JAVASCRIPT LOGIC -->
+  <script>
+    // CONSTANTS: Set timer durations in seconds
+    const WORK_TIME = 25 * 60; // 25 minutes = 1500 seconds
+    const BREAK_TIME = 5 * 60;  // 5 minutes = 300 seconds
+
+    // STATE VARIABLES: Keep track of current app status
+    let timeLeft = WORK_TIME;
+    let isWorkTime = true;
+    let timerInterval = null;
+
+    // DOM ELEMENTS: Linking HTML elements to JavaScript variables
+    const displayElement = document.getElementById('timer-display');
+    const statusElement = document.getElementById('status');
+    const startButton = document.getElementById('start-btn');
+    const resetButton = document.getElementById('reset-btn');
+
+    // FUNCTION: Formats remaining seconds into MM:SS string display
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      
+      // Formats numbers less than 10 to always have two digits (e.g., 05 instead of 5)
+      const formattedMinutes = minutes.toString().padStart(2, '0');
+      const formattedSeconds = seconds.toString().padStart(2, '0');
+
+      displayElement.textContent = `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    // FUNCTION: Logic executed every single second while the timer runs
+    function stepTimer() {
+      if (timeLeft > 0) {
+        timeLeft--;
+        updateDisplay();
+      } else {
+        // TIMER REACHED 0: Switch mode between Work and Break
+        isWorkTime = !isWorkTime; 
+
+        if (isWorkTime) {
+          timeLeft = WORK_TIME;
+          statusElement.textContent = "Work Time";
+          statusElement.style.color = "#e74c3c"; // Red theme for work
+        } else {
+          timeLeft = BREAK_TIME;
+          statusElement.textContent = "Break Time!";
+          statusElement.style.color = "#2ecc71"; // Green theme for break
+        }
+        
+        updateDisplay();
+        alert(isWorkTime ? "Break is over! Time to get back to work!" : "Great job! Take a 5-minute break.");
+      }
+    }
+
+    // EVENT LISTENER: Start / Pause Toggle
+    startButton.addEventListener('click', () => {
+      if (timerInterval === null) {
+        // Start running the timer every 1000ms (1 second)
+        timerInterval = setInterval(stepTimer, 1000);
+        startButton.textContent = 'Pause';
+      } else {
+        // Pause the running timer
+        clearInterval(timerInterval);
+        timerInterval = null;
+        startButton.textContent = 'Start';
+      }
+    });
+
+    // EVENT LISTENER: Reset Button
+    resetButton.addEventListener('click', () => {
+      // Clear active interval timer
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      // Reset state variables to defaults
+      isWorkTime = true;
+      timeLeft = WORK_TIME;
+      statusElement.textContent = "Work Time";
+      statusElement.style.color = "#e74c3c";
+      startButton.textContent = 'Start';
+
+      // Update the visible screen numbers
+      updateDisplay();
+    });
+
+    // INITIALIZATION: Display initial time when page loads
+    updateDisplay();
+  </script>
+</body>
+</html>

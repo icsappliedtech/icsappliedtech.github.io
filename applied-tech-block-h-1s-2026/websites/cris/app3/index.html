@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Funny Soundboard</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN AND SETS THE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* THE MAIN SOUNDBOARD CONTAINER */
+    .soundboard-card {
+      background-color: #16213e;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    /* APP TITLE */
+    h1 {
+      margin-top: 0;
+      color: #e94560;
+    }
+
+    p {
+      color: #8d99ae;
+      font-size: 0.95rem;
+    }
+
+    /* THE GRID CONTAINING ALL SOUND BUTTONS */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    /* BUTTON STYLING */
+    .sound-btn {
+      background-color: #0f3460;
+      color: #ffffff;
+      border: 2px solid #e94560;
+      padding: 20px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* HOVER AND CLICK EFFECTS FOR ANIMATION */
+    .sound-btn:hover {
+      background-color: #e94560;
+      transform: translateY(-3px);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* EMOJI ICON SIZE INSIDE BUTTONS */
+    .emoji {
+      font-size: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN DISPLAY AREA -->
+  <div class="soundboard-card">
+    <h1>🔊 Retro Soundboard</h1>
+    <p>Tap any button to play a synthesized sound effect!</p>
+    
+    <!-- GRID OF SOUND BUTTONS -->
+    <div class="sound-grid">
+      <button class="sound-btn" id="laser-btn">
+        <span class="emoji">🔫</span>
+        Laser Zap
+      </button>
+
+      <button class="sound-btn" id="jump-btn">
+        <span class="emoji">🦘</span>
+        8-Bit Jump
+      </button>
+
+      <button class="sound-btn" id="coin-btn">
+        <span class="emoji">🪙</span>
+        Coin Pickup
+      </button>
+
+      <button class="sound-btn" id="drop-btn">
+        <span class="emoji">📉</span>
+        Bass Drop
+      </button>
+    </div>
+  </div>
+
+  <!-- APP JAVASCRIPT LOGIC -->
+  <script>
+    // AUDIO CONTEXT: Initialize the Web Audio API engine
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    // FUNCTION: Plays a synthesized retro sound using frequency oscillator
+    function playSynthSound(startFreq, endFreq, type, duration) {
+      // Resume audio context if browser paused it
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // Create an oscillator (sound generator) and gain node (volume controller)
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      // Configure sound type ('sawtooth', 'square', 'sine', or 'triangle')
+      osc.type = type;
+
+      // Set frequency sweep (pitch shift over time)
+      osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+
+      // Fade sound out gracefully at the end
+      gain.gain.setValueAtTime(1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+      // Connect nodes to speakers
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      // Start sound now and stop after specified duration
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // DOM ELEMENTS: Linking buttons to JavaScript
+    const laserBtn = document.getElementById('laser-btn');
+    const jumpBtn = document.getElementById('jump-btn');
+    const coinBtn = document.getElementById('coin-btn');
+    const dropBtn = document.getElementById('drop-btn');
+
+    // EVENT LISTENERS: Trigger unique sounds on click
+    laserBtn.addEventListener('click', () => {
+      playSynthSound(800, 100, 'sawtooth', 0.15); // Fast high to low pitch
+    });
+
+    jumpBtn.addEventListener('click', () => {
+      playSynthSound(150, 600, 'square', 0.2); // Low to high pitch sweep
+    });
+
+    coinBtn.addEventListener('click', () => {
+      playSynthSound(987, 1318, 'sine', 0.25); // High ding-like tone
+    });
+
+    dropBtn.addEventListener('click', () => {
+      playSynthSound(300, 40, 'triangle', 0.4); // Deep pitch drop
+    });
+  </script>
+</body>
+</html>
