@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- RESPONSIVE VIEWPORT: Essential for proper scaling on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Soundboard - Mobile</title>
+    <style>
+        /* CSS RESET & BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Removes tap highlight box on mobile */
+        }
+
+        body {
+            /* THEME COLORS */
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            
+            /* SINGLE VERTICAL COLUMN LAYOUT */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            
+            /* PREVENT CONTENT COVERAGE BY BOTTOM NAV */
+            padding-bottom: 70px;
+        }
+
+        /* HEADER SECTION */
+        header {
+            background-color: #313244;
+            color: #89b4fa;
+            padding: 18px 16px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+        }
+
+        /* MAIN CONTENT CONTAINER (SINGLE COLUMN) */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 480px; /* Keeps layout clean on desktop while remaining 100% wide on mobile */
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* TAB CONTENT SECTIONS */
+        .tab-content {
+            display: none; /* Hide inactive tabs */
+        }
+
+        .tab-content.active {
+            display: flex; /* Show active tab */
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* CARD CONTAINERS FOR CONTENT */
+        .card {
+            background-color: #313244;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card p {
+            color: #a6adc8;
+            font-size: 0.95rem;
+        }
+
+        /* SINGLE VERTICAL COLUMN GRID FOR SOUND BUTTONS */
+        .sound-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ENLARGED ACCESSIBLE TOUCH TARGETS FOR SOUND BUTTONS */
+        .sound-btn {
+            background-color: #45475a;
+            color: #f5e0dc;
+            border: none;
+            padding: 16px 20px; /* Large touch area */
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            min-height: 54px; /* ENLARGED TOUCH TARGET: Exceeds standard 48px minimum */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%; /* Full width for easy mobile tap */
+            transition: transform 0.1s ease, background-color 0.2s ease;
+            box-shadow: 0 4px 0 #181825;
+        }
+
+        /* CLICK/TOUCH EFFECT */
+        .sound-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #181825;
+            background-color: #585b70;
+        }
+
+        /* MOBILE BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #181825;
+            border-top: 1px solid #313244;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* NAV ITEM ENLARGED TOUCH TARGETS */
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: #a6adc8;
+            font-size: 0.8rem;
+            cursor: pointer;
+            gap: 4px;
+            min-height: 48px; /* ENLARGED TOUCH TARGET */
+        }
+
+        .nav-item.active {
+            color: #89b4fa;
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- APP HEADER -->
+    <header>
+        <h1>🔊 Retro Soundboard</h1>
+    </header>
+
+    <!-- MAIN DISPLAY AREA (Single Column Layout) -->
+    <main>
+        <!-- TAB 1 CONTENT: MAIN SOUNDBOARD -->
+        <section id="sounds-tab" class="tab-content active">
+            <div class="card">
+                <h2>Sound FX</h2>
+                <p>Tap any button below to trigger retro synth audio!</p>
+            </div>
+            
+            <!-- SINGLE VERTICAL COLUMN OF BUTTONS -->
+            <div class="sound-grid">
+                <button class="sound-btn" onclick="playSound('laser')">🚀 Laser Beam</button>
+                <button class="sound-btn" onclick="playSound('coin')">🪙 Coin Collect</button>
+                <button class="sound-btn" onclick="playSound('jump')">🦘 Power Jump</button>
+                <button class="sound-btn" onclick="playSound('zap')">⚡ Energy Zap</button>
+                <button class="sound-btn" onclick="playSound('powerup')">⭐ Power Up</button>
+                <button class="sound-btn" onclick="playSound('blip')">🤖 Robot Blip</button>
+            </div>
+        </section>
+
+        <!-- TAB 2 CONTENT: INFO & SETTINGS -->
+        <section id="info-tab" class="tab-content">
+            <div class="card">
+                <h2>About Soundboard</h2>
+                <p>This web app generates real-time retro audio using the Web Audio API without using any external sound files.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('sounds-tab', this)">
+            <span class="nav-icon">🔊</span>
+            <span>Sounds</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('info-tab', this)">
+            <span class="nav-icon">ℹ️</span>
+            <span>Info</span>
+        </button>
+    </nav>
+
+    <!-- JAVASCRIPT LOGIC SECTION: Preserved original audio code + mobile tab navigation -->
+    <script>
+        // AUDIO CONTEXT: The master audio engine built into your web browser
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // FUNCTION: Plays synthesized sound effects dynamically based on sound type
+        function playSound(type) {
+            // Resume context if browser suspended audio (security policy feature)
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Create an oscillator (makes the frequency sound wave) and gain node (controls volume)
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            // Connect sound wave -> volume control -> computer speakers
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            // CONDITIONAL LOGIC: Configures frequency & pitch bends per sound effect
+            if (type === 'laser') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.2); // Pitch slides DOWN fast
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+
+            } else if (type === 'coin') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now); // Note B5
+                osc.frequency.setValueAtTime(1318.51, now + 0.08); // Note E6
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+
+            } else if (type === 'jump') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.15); // Pitch slides UP fast
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+
+            } else if (type === 'zap') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(1200, now);
+                osc.frequency.linearRampToValueAtTime(200, now + 0.1);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+
+            } else if (type === 'powerup') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(330, now + 0.1);
+                osc.frequency.setValueAtTime(440, now + 0.2);
+                osc.frequency.setValueAtTime(660, now + 0.3);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+
+            } else if (type === 'blip') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        // NAVIGATION LOGIC: Handles switching views from the mobile bottom navbar
+        function switchTab(tabId, navElement) {
+            // Hide all tab content sections
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active state from all bottom nav buttons
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // Show selected tab content section and highlight button
+            document.getElementById(tabId).classList.add('active');
+            navElement.classList.add('active');
+        }
+    </script>
+</body>
+</html>

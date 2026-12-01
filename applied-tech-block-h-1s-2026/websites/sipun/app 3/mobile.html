@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- RESPONSIVE VIEWPORT: Ensures correct layout scale on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic Cinema Reel - Mobile Edition</title>
+
+    <!-- GOOGLE FONTS: Loads antique cursive (Great Vibes) and classic cinema fonts (Cinzel, Playfair Display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
+    <!-- CSS STYLING SECTION: Mobile-First Responsive Layout with Antique Cinema Aesthetics -->
+    <style>
+        /* CSS RESET & BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Playfair Display', serif;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile devices */
+        }
+
+        body {
+            /* BASE BACKGROUND: Dark cinema vignette */
+            background: radial-gradient(circle at center, #222222 0%, #050505 100%);
+            color: #e0e0e0;
+            
+            /* SINGLE VERTICAL COLUMN LAYOUT FOR MOBILE */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            
+            /* PREVENT CONTENT FROM BEING COVERED BY FIXED BOTTOM NAVIGATION */
+            padding-bottom: 70px;
+            position: relative;
+        }
+
+        /* RED THEATER CURTAINS DRAPED AT THE TOP */
+        .curtain-container {
+            width: 100%;
+            height: 70px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9);
+        }
+
+        .curtain-panel {
+            flex: 1;
+            height: 100%;
+            /* Vertical velvet curtain folds */
+            background: repeating-linear-gradient(
+                90deg,
+                #400005 0px,
+                #80000a 15px,
+                #b3000f 30px,
+                #80000a 45px,
+                #400005 60px
+            );
+            border-bottom: 4px solid #d4af37;
+        }
+
+        /* CURTAIN VALANCE TRIM AT THE BOTTOM */
+        .curtain-trim {
+            position: absolute;
+            bottom: -15px;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: radial-gradient(circle, #80000a 60%, transparent 65%);
+            background-size: 40px 40px;
+        }
+
+        /* MOBILE HEADER SECTION */
+        header {
+            margin-top: 85px;
+            text-align: center;
+            padding: 0 16px;
+        }
+
+        /* ANTIQUE GOLD CURSIVE HEADING */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #d4af37;
+            margin: 0 0 4px 0;
+            text-shadow: 
+                0 0 10px rgba(212, 175, 55, 0.4),
+                0 0 20px rgba(212, 175, 55, 0.2),
+                2px 2px 4px rgba(0, 0, 0, 0.9);
+            font-weight: normal;
+        }
+
+        header p {
+            color: #aaaaaa;
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* MAIN CONTENT CONTAINER (SINGLE COLUMN) */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 480px; /* Constrains width on larger screens while taking 100% on mobile */
+            margin: 0 auto;
+            padding: 10px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* TAB SECTIONS FOR BOTTOM NAV SWITCHING */
+        .tab-content {
+            display: none; /* Hide non-active views */
+            width: 100%;
+        }
+
+        .tab-content.active {
+            display: flex; /* Show active view */
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* CONTROLS AREA FOR MANUAL SCROLLING */
+        .controls {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ENLARGED TOUCH TARGETS FOR NAVIGATION BUTTONS */
+        .nav-btn {
+            background: linear-gradient(145deg, #d4af37, #997a22);
+            color: #0d0d0d;
+            border: 1px solid #f1d77a;
+            padding: 14px 20px; /* ENLARGED TOUCH TARGET: Meets mobile accessibility guidelines */
+            min-height: 48px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+            transition: all 0.2s ease;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+            background: linear-gradient(145deg, #f1d77a, #d4af37);
+        }
+
+        /* THE FILM REEL CONTAINER: Black and white film tape */
+        .film-reel-wrapper {
+            width: 100%;
+            background-color: #000000;
+            border-top: 6px solid #ffffff;
+            border-bottom: 6px solid #ffffff;
+            padding: 12px 0;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.95), 0 0 15px rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* FILM PERFORATIONS (SPROCKET HOLES) */
+        .sprocket-holes {
+            display: flex;
+            justify-content: space-around;
+            padding: 4px 0;
+            border-top: 1px dashed rgba(255, 255, 255, 0.3);
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+            margin: 4px 0;
+        }
+
+        .hole {
+            width: 14px;
+            height: 10px;
+            background-color: #ffffff;
+            border-radius: 2px;
+            box-shadow: inset 0 0 3px rgba(0,0,0,0.8);
+        }
+
+        /* FILM TRACK: Holds frames horizontally */
+        .film-track {
+            display: flex;
+            gap: 16px;
+            padding: 15px 16px;
+            width: max-content;
+        }
+
+        /* INDIVIDUAL FILM FRAME ENLARGED TOUCH TARGET */
+        .film-frame {
+            width: 160px;
+            height: 260px;
+            background: #0d0d0d;
+            border: 3px solid #ffffff;
+            border-radius: 2px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.8);
+        }
+
+        .film-frame:active {
+            transform: scale(0.96);
+            border-color: #d4af37;
+        }
+
+        /* POSTER ART STYLING */
+        .poster-img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 1px;
+            filter: grayscale(100%) contrast(110%);
+            transition: filter 0.3s ease;
+            border: 1px solid #333333;
+        }
+
+        .film-frame:active .poster-img {
+            filter: grayscale(0%);
+        }
+
+        .poster-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 4px;
+            color: #ffffff;
+            line-height: 1.2;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* MODAL POPUP FOR MOVIE DETAILS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #111111;
+            padding: 24px 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid #d4af37;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            position: relative;
+        }
+
+        .modal-poster {
+            width: 130px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 2px;
+            margin-bottom: 12px;
+            border: 2px solid #d4af37;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.8);
+        }
+
+        /* ENLARGED CLOSE BUTTON TOUCH TARGET */
+        .close-btn {
+            position: absolute;
+            top: 6px;
+            right: 12px;
+            font-size: 2rem;
+            color: #aaaaaa;
+            cursor: pointer;
+            padding: 8px; /* ENLARGED TOUCH TARGET AREA */
+            line-height: 1;
+        }
+
+        .close-btn:active {
+            color: #d4af37;
+        }
+
+        /* ABOUT / INFO CONTAINER */
+        .info-card {
+            background: #111111;
+            border: 1px solid #d4af37;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .info-card h2 {
+            font-family: 'Great Vibes', cursive;
+            color: #d4af37;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #cccccc;
+        }
+
+        /* MOBILE BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #0a0a0a;
+            border-top: 1px solid #333333;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        /* NAV ITEM ENLARGED TOUCH TARGETS */
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: #aaaaaa;
+            font-size: 0.75rem;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            gap: 3px;
+            min-height: 48px; /* ENLARGED TOUCH TARGET */
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: #d4af37;
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- RED THEATER CURTAINS DRAPED AT THE TOP -->
+    <div class="curtain-container">
+        <div class="curtain-panel"></div>
+        <div class="curtain-trim"></div>
+    </div>
+
+    <!-- APP HEADER -->
+    <header>
+        <h1>Classic Cinema Reel</h1>
+        <p>Browse through featured titles on the iconic film strip</p>
+    </header>
+
+    <!-- MAIN SINGLE COLUMN CONTAINER -->
+    <main>
+        <!-- TAB 1: MAIN REEL VIEW -->
+        <section id="reel-tab" class="tab-content active">
+            <!-- MANUAL SCROLL CONTROLS WITH ENLARGED TOUCH TARGETS -->
+            <div class="controls">
+                <button class="nav-btn" onclick="scrollReel(-280)">◀ Left</button>
+                <button class="nav-btn" onclick="scrollReel(280)">Right ▶</button>
+            </div>
+
+            <!-- THE MAIN FILM REEL WRAPPER -->
+            <div class="film-reel-wrapper" id="reel">
+                <!-- TOP SPROCKET HOLES -->
+                <div class="sprocket-holes" id="top-sprockets"></div>
+
+                <!-- MOVIE POSTERS FILM TRACK -->
+                <div class="film-track" id="film-track"></div>
+
+                <!-- BOTTOM SPROCKET HOLES -->
+                <div class="sprocket-holes" id="bottom-sprockets"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ABOUT / THEATER INFO VIEW -->
+        <section id="info-tab" class="tab-content">
+            <div class="info-card">
+                <h2>The Grand Theater</h2>
+                <p>Welcome to the Classic Cinema Reel! Tap on any film frame on the main strip to reveal detailed plot synopses, genres, and poster artwork from cinema's golden era.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- POPUP MODAL FOR MOVIE DETAILS -->
+    <div class="modal" id="movie-modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <img id="modal-img" class="modal-poster" src="" alt="Movie Poster">
+            <h2 id="modal-title" style="font-family: 'Great Vibes', cursive; color: #d4af37; font-size: 2.2rem; font-weight: normal; margin: 0 0 5px 0;"></h2>
+            <p id="modal-genre" style="font-style: italic; color: #aaaaaa; margin-bottom: 10px; font-size: 0.85rem;"></p>
+            <p id="modal-desc" style="line-height: 1.5; color: #dddddd; margin: 0; font-size: 0.9rem;"></p>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('reel-tab', this)">
+            <span class="nav-icon">🎬</span>
+            <span>Reel</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('info-tab', this)">
+            <span class="nav-icon">ℹ️</span>
+            <span>About</span>
+        </button>
+    </nav>
+
+    <!-- JAVASCRIPT LOGIC SECTION (Original logic 100% preserved + tab switching logic added) -->
+    <script>
+        // 1. MOVIE DATA LIST
+        const movies = [
+            { 
+                title: "Galactic Odyssey", 
+                genre: "Sci-Fi / Adventure", 
+                poster: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=600&auto=format&fit=crop", 
+                desc: "A breathtaking journey across deep space to discover distant worlds and unravel ancient cosmic secrets." 
+            },
+            { 
+                title: "Shadows in Berlin", 
+                genre: "Mystery / Thriller", 
+                poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=600&auto=format&fit=crop", 
+                desc: "A noir detective thriller taking place through fog-covered streets and secret alleys of 1950s Europe." 
+            },
+            { 
+                title: "The Hidden Kingdom", 
+                genre: "Fantasy / Epic", 
+                poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop", 
+                desc: "A grand mythical adventure following a brave traveler into an ancient, enchanted woodland realm." 
+            },
+            { 
+                title: "Cyber City 2099", 
+                genre: "Cyberpunk / Action", 
+                poster: "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?q=80&w=600&auto=format&fit=crop", 
+                desc: "High-octane cyberpunk action unfolding inside a rain-slicked, neon-drenched futuristic metropolis." 
+            },
+            { 
+                title: "Ocean's Whisper", 
+                genre: "Drama / Survival", 
+                poster: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=600&auto=format&fit=crop", 
+                desc: "A moving tale of mystery, courage, and survival on the wide open, uncharted oceanic horizons." 
+            },
+            { 
+                title: "Haunted Manor", 
+                genre: "Horror / Supernatural", 
+                poster: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=600&auto=format&fit=crop", 
+                desc: "Eerie supernatural phenomena unravel as courageous investigators step into a dark, centuries-old estate." 
+            },
+            { 
+                title: "Speedline Rally", 
+                genre: "Action / Sports", 
+                poster: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?q=80&w=600&auto=format&fit=crop", 
+                desc: "Underdog racers test their limits in a high-stakes, adrenaline-fueled international speed racing championship." 
+            },
+            { 
+                title: "Neon Horizon", 
+                genre: "Retro / Synthwave", 
+                poster: "https://images.unsplash.com/photo-1511447333015-45b65e60f6d5?q=80&w=600&auto=format&fit=crop", 
+                desc: "A stylized 1980s retro-futuristic journey across radiant grid-highways and electric desert sunsets." 
+            },
+            { 
+                title: "The Lost Temple", 
+                genre: "Adventure / Expedition", 
+                poster: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=600&auto=format&fit=crop", 
+                desc: "Explorers decode forgotten symbols to locate a golden sanctuary hidden deep inside the dense jungle." 
+            },
+            { 
+                title: "Starlight Echoes", 
+                genre: "Sci-Fi / Drama", 
+                poster: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=600&auto=format&fit=crop", 
+                desc: "An emotional sci-fi drama exploring communication and hope across light-years of distant constellations." 
+            }
+        ];
+
+        const filmTrack = document.getElementById('film-track');
+        const reel = document.getElementById('reel');
+
+        // 2. GENERATE SPROCKET HOLES (TOP & BOTTOM)
+        function createSprockets() {
+            const topContainer = document.getElementById('top-sprockets');
+            const bottomContainer = document.getElementById('bottom-sprockets');
+            
+            for (let i = 0; i < 40; i++) {
+                const holeTop = document.createElement('div');
+                holeTop.className = 'hole';
+                topContainer.appendChild(holeTop);
+
+                const holeBottom = document.createElement('div');
+                holeBottom.className = 'hole';
+                bottomContainer.appendChild(holeBottom);
+            }
+        }
+
+        // 3. POPULATE FILM STRIP WITH POSTER IMAGES
+        function renderPosters() {
+            movies.forEach(movie => {
+                const frame = document.createElement('div');
+                frame.className = 'film-frame';
+                frame.onclick = () => openModal(movie);
+
+                frame.innerHTML = `
+                    <img class="poster-img" src="${movie.poster}" alt="${movie.title}" loading="lazy">
+                    <div class="poster-title">${movie.title}</div>
+                `;
+
+                filmTrack.appendChild(frame);
+            });
+        }
+
+        // 4. SCROLL REEL FUNCTIONALITY
+        function scrollReel(distance) {
+            reel.scrollBy({ left: distance, behavior: 'smooth' });
+        }
+
+        // 5. MODAL POPUP LOGIC
+        function openModal(movie) {
+            document.getElementById('modal-img').src = movie.poster;
+            document.getElementById('modal-title').innerText = movie.title;
+            document.getElementById('modal-genre').innerText = `Genre: ${movie.genre}`;
+            document.getElementById('modal-desc').innerText = movie.desc;
+            document.getElementById('movie-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('movie-modal').style.display = 'none';
+        }
+
+        // 6. MOBILE NAVIGATION TAB SWITCHING
+        function switchTab(tabId, navElement) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            navElement.classList.add('active');
+        }
+
+        // INITIALIZE APP
+        createSprockets();
+        renderPosters();
+    </script>
+</body>
+</html>

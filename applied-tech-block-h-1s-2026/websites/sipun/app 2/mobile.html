@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- RESPONSIVE VIEWPORT: Ensures proper scale and mobile rendering -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coquette Bakery Clicker - Mobile</title>
+
+    <!-- GOOGLE FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+
+    <!-- CSS STYLING SECTION: Mobile-First Responsive Layout -->
+    <style>
+        /* CSS RESET & BASE STYLES */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Playfair Display', serif;
+            -webkit-tap-highlight-color: transparent; /* Removes blue highlight box on mobile tap */
+        }
+
+        body {
+            /* THEME BACKGROUND */
+            background: radial-gradient(circle at center, #2e1a17 0%, #170b0a 100%);
+            color: #fff0f5;
+            
+            /* SINGLE VERTICAL COLUMN LAYOUT */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            
+            /* PREVENT NAVIGATION BAR FROM COVERING BOTTOM CONTENT */
+            padding-bottom: 70px;
+        }
+
+        /* MOBILE HEADER SECTION */
+        header {
+            background: linear-gradient(145deg, #422621, #2b1815);
+            border-bottom: 2px solid #ffccd5;
+            padding: 12px 16px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        header h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #ffccd5;
+            text-shadow: 0 0 10px rgba(255, 183, 197, 0.4);
+            margin: 0;
+        }
+
+        /* MAIN CONTENT CONTAINER (SINGLE COLUMN) */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 480px; /* Limits desktop width while stretching 100% on mobile */
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* TAB SECTIONS FOR MOBILE BOTTOM NAV SWITCHING */
+        .tab-content {
+            display: none; /* Hide non-active views */
+        }
+
+        .tab-content.active {
+            display: flex; /* Show active view */
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* MAIN GAME CONTAINER CARD */
+        .game-card {
+            background: linear-gradient(145deg, #422621, #2b1815);
+            padding: 24px 20px;
+            border-radius: 24px;
+            border: 3px solid #ffccd5;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255, 204, 213, 0.15);
+            text-align: center;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* LACE FRILLS (TOP AND BOTTOM) */
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            right: 15px;
+            height: 14px;
+            background: radial-gradient(circle at 8px 0, transparent 6px, #ffffff 7px);
+            background-size: 16px 14px;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.4));
+            z-index: 5;
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 15px;
+            right: 15px;
+            height: 14px;
+            background: radial-gradient(circle at 8px 14px, transparent 6px, #ffffff 7px);
+            background-size: 16px 14px;
+            filter: drop-shadow(0 -2px 4px rgba(0,0,0,0.3));
+            z-index: 5;
+        }
+
+        /* STATS DISPLAY */
+        .cake-count {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #fff0f3;
+            margin: 5px 0;
+            text-shadow: 0 0 8px rgba(255, 240, 243, 0.3);
+        }
+
+        .cps-count {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #e0b0a0;
+            margin-bottom: 15px;
+        }
+
+        /* CANDLES & CAKE STAGE */
+        .stage-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .candle {
+            width: 12px;
+            height: 70px;
+            background: linear-gradient(to right, #fff0f3 0%, #ffccd5 50%, #f7cad0 100%);
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .candle::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 5px;
+            width: 2px;
+            height: 6px;
+            background-color: #2b1815;
+        }
+
+        .flame {
+            width: 14px;
+            height: 22px;
+            background: radial-gradient(ellipse at bottom, #ffffff 0%, #ffb703 40%, #fb8500 100%);
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -26px;
+            left: -1px;
+            box-shadow: 0 0 15px #ffb703, 0 0 30px #fb8500, 0 0 45px rgba(251, 133, 0, 0.5);
+            animation: flicker 1.2s infinite alternate ease-in-out;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); opacity: 0.95; }
+            100% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+        }
+
+        /* CLICKABLE CAKE ENLARGED TOUCH TARGET */
+        .cake-btn-wrapper {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            padding: 10px; /* Enlarged touch padding */
+            user-select: none;
+            position: relative;
+            min-height: 150px; /* Accessible mobile touch area */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-cake {
+            width: 160px;
+            height: 130px;
+            position: relative;
+            transition: transform 0.1s ease;
+            filter: drop-shadow(0 15px 18px rgba(0,0,0,0.6));
+        }
+
+        .cake-btn-wrapper:active .custom-cake {
+            transform: scale(0.93);
+        }
+
+        .cake-base {
+            width: 160px;
+            height: 80px;
+            background: linear-gradient(to bottom, 
+                #3b1c0a 0%, 
+                #4a250e 30%, 
+                #2b1205 35%, 
+                #4a250e 40%, 
+                #2d1306 100%);
+            border-radius: 0 0 16px 16px;
+            position: absolute;
+            bottom: 0;
+            box-shadow: inset 0 -8px 12px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.1);
+        }
+
+        .cake-frosting {
+            width: 160px;
+            height: 52px;
+            background: linear-gradient(180deg, #ffc2d1 0%, #ff9ebb 70%, #ff85a1 100%);
+            border-radius: 18px 18px 6px 6px;
+            position: absolute;
+            top: 0;
+            box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.6), inset 0 -4px 6px rgba(0,0,0,0.1);
+        }
+
+        .cake-lace-frill {
+            position: absolute;
+            top: 42px;
+            left: 0;
+            width: 100%;
+            height: 14px;
+            background: radial-gradient(circle at 8px 0, #ffffff 7px, transparent 8px);
+            background-size: 16px 14px;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+            z-index: 3;
+        }
+
+        .cake-frosting::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 100%;
+            height: 16px;
+            background: radial-gradient(circle at 10px 0, #ff85a1 9px, transparent 10px);
+            background-size: 20px 16px;
+        }
+
+        .cake-cherry {
+            width: 26px;
+            height: 26px;
+            background: radial-gradient(circle at 35% 35%, #ff4d6d, #b7094c 60%, #590d22 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: -20px;
+            left: 67px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            z-index: 4;
+        }
+
+        .cake-cherry::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 12px;
+            width: 100%;
+            height: 12px;
+            border-radius: 50% 0 0 0;
+            border-left: 2px solid #588157;
+        }
+
+        /* UPGRADES SHOP SECTION */
+        .upgrades-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ENLARGED TOUCH TARGETS FOR UPGRADE BUTTONS */
+        .upgrade-btn {
+            background: linear-gradient(145deg, #4a2e28, #36201b);
+            color: #ffe6eb;
+            border: 1px solid #ffccd5;
+            padding: 16px 20px; /* Enlarged touch padding */
+            min-height: 52px; /* ENLARGED TOUCH TARGET: Meets 48px+ guideline */
+            border-radius: 16px;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .upgrade-btn:active:not(:disabled) {
+            transform: scale(0.98);
+            background: linear-gradient(145deg, #5c3a32, #472923);
+        }
+
+        .upgrade-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #5c4038;
+            box-shadow: none;
+        }
+
+        /* ENLARGED TOUCH TARGET FOR RESET BUTTON */
+        .reset-btn {
+            background: transparent;
+            border: 1px dashed #e0b0a0;
+            color: #e0b0a0;
+            padding: 14px 20px;
+            min-height: 48px; /* ENLARGED TOUCH TARGET */
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            font-size: 0.85rem;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+
+        .reset-btn:active {
+            background: rgba(224, 176, 160, 0.2);
+        }
+
+        /* MOBILE BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #170b0a;
+            border-top: 1px solid #422621;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* NAV ITEM ENLARGED TOUCH TARGETS */
+        .nav-item {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            color: #e0b0a0;
+            font-size: 0.8rem;
+            cursor: pointer;
+            gap: 4px;
+            min-height: 48px; /* ENLARGED TOUCH TARGET */
+        }
+
+        .nav-item.active {
+            color: #ffccd5;
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- APP HEADER -->
+    <header>
+        <h1>Patisserie Clicker</h1>
+    </header>
+
+    <!-- MAIN DISPLAY AREA (Single Vertical Column Layout) -->
+    <main>
+        <!-- TAB 1: BAKERY MAIN CLICKER VIEW -->
+        <section id="bake-tab" class="tab-content active">
+            <div class="game-card">
+                <!-- STATS COUNTERS -->
+                <div class="cake-count"><span id="cakes">0</span> 🍰</div>
+                <div class="cps-count"><span id="cps">0</span> cakes per second</div>
+
+                <!-- CAKE AND CANDLES STAGE -->
+                <div class="stage-container">
+                    <div class="candle"><div class="flame"></div></div>
+
+                    <!-- CLICKABLE CAKE WITH TOUCH AREA -->
+                    <button class="cake-btn-wrapper" id="cake-btn" title="Tap to bake!">
+                        <div class="custom-cake">
+                            <div class="cake-cherry"></div>
+                            <div class="cake-frosting"></div>
+                            <div class="cake-lace-frill"></div>
+                            <div class="cake-base"></div>
+                        </div>
+                    </button>
+
+                    <div class="candle"><div class="flame"></div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: UPGRADES SHOP VIEW -->
+        <section id="shop-tab" class="tab-content">
+            <div class="game-card">
+                <h2 style="color: #ffccd5; margin-bottom: 15px;">Bakery Upgrades</h2>
+                <div class="upgrades-section">
+                    <button class="upgrade-btn" id="buy-mixer" disabled>
+                        <span>🥣 Silver Whisk (+1/clk)</span>
+                        <span id="mixer-cost">15 🍰</span>
+                    </button>
+
+                    <button class="upgrade-btn" id="buy-baker" disabled>
+                        <span>👨‍🍳 Head Chef (+5/sec)</span>
+                        <span id="baker-cost">100 🍰</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: SETTINGS VIEW -->
+        <section id="settings-tab" class="tab-content">
+            <div class="game-card">
+                <h2 style="color: #ffccd5; margin-bottom: 15px;">Settings</h2>
+                <button class="reset-btn" id="reset-btn">Reset Bakery Progress</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('bake-tab', this)">
+            <span class="nav-icon">🍰</span>
+            <span>Bake</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('shop-tab', this)">
+            <span class="nav-icon">🛒</span>
+            <span>Shop</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('settings-tab', this)">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- JAVASCRIPT LOGIC SECTION (Original logic 100% preserved + tab switching logic added) -->
+    <script>
+        // 1. GAME STATE VARIABLES
+        let cakes = parseFloat(localStorage.getItem('coquette_cake_count')) || 0;
+        let clickPower = parseInt(localStorage.getItem('coquette_click_power')) || 1;
+        let autoCPS = parseInt(localStorage.getItem('coquette_auto_cps')) || 0;
+
+        let mixerCost = parseInt(localStorage.getItem('coquette_mixer_cost')) || 15;
+        let bakerCost = parseInt(localStorage.getItem('coquette_baker_cost')) || 100;
+
+        // 2. DOM ELEMENT REFERENCES
+        const cakesDisplay = document.getElementById('cakes');
+        const cpsDisplay = document.getElementById('cps');
+        const cakeBtn = document.getElementById('cake-btn');
+
+        const buyMixerBtn = document.getElementById('buy-mixer');
+        const mixerCostDisplay = document.getElementById('mixer-cost');
+
+        const buyBakerBtn = document.getElementById('buy-baker');
+        const bakerCostDisplay = document.getElementById('baker-cost');
+
+        const resetBtn = document.getElementById('reset-btn');
+
+        // 3. CORE FUNCTIONS
+        function updateUI() {
+            cakesDisplay.innerText = Math.floor(cakes);
+            cpsDisplay.innerText = autoCPS;
+
+            mixerCostDisplay.innerText = mixerCost + ' 🍰';
+            bakerCostDisplay.innerText = bakerCost + ' 🍰';
+
+            buyMixerBtn.disabled = cakes < mixerCost;
+            buyBakerBtn.disabled = cakes < bakerCost;
+        }
+
+        function saveProgress() {
+            localStorage.setItem('coquette_cake_count', cakes);
+            localStorage.setItem('coquette_click_power', clickPower);
+            localStorage.setItem('coquette_auto_cps', autoCPS);
+            localStorage.setItem('coquette_mixer_cost', mixerCost);
+            localStorage.setItem('coquette_baker_cost', bakerCost);
+        }
+
+        // 4. EVENT LISTENERS
+        cakeBtn.addEventListener('click', () => {
+            cakes += clickPower;
+            updateUI();
+            saveProgress();
+        });
+
+        buyMixerBtn.addEventListener('click', () => {
+            if (cakes >= mixerCost) {
+                cakes -= mixerCost;
+                clickPower += 1;
+                mixerCost = Math.floor(mixerCost * 1.5);
+                updateUI();
+                saveProgress();
+            }
+        });
+
+        buyBakerBtn.addEventListener('click', () => {
+            if (cakes >= bakerCost) {
+                cakes -= bakerCost;
+                autoCPS += 5;
+                bakerCost = Math.floor(bakerCost * 1.5);
+                updateUI();
+                saveProgress();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (confirm("Are you sure you want to reset your bakery progress?")) {
+                localStorage.clear();
+                cakes = 0;
+                clickPower = 1;
+                autoCPS = 0;
+                mixerCost = 15;
+                bakerCost = 100;
+                updateUI();
+            }
+        });
+
+        // 5. GAME LOOP (AUTO-BAKER TICK)
+        setInterval(() => {
+            if (autoCPS > 0) {
+                cakes += autoCPS;
+                updateUI();
+                saveProgress();
+            }
+        }, 1000);
+
+        // 6. MOBILE NAVIGATION LOGIC: Switches tab content and active bottom nav icon
+        function switchTab(tabId, navElement) {
+            // Hide all tab content sections
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active style from all bottom navigation buttons
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+
+            // Show selected tab content section and set nav item active
+            document.getElementById(tabId).classList.add('active');
+            navElement.classList.add('active');
+        }
+
+        // Start app UI
+        updateUI();
+    </script>
+</body>
+</html>
