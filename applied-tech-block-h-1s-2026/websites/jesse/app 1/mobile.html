@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Positive Affirmations</title>
+  
+  <style>
+    /* RESET AND BASIC PAGE SETUP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MOBILE-FIRST BODY: Centered vertical column with bottom padding to make room for fixed navigation */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      padding: 16px;
+      padding-bottom: 90px; /* Space so bottom navigation doesn't hide content */
+      color: #333;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* MAIN SINGLE-COLUMN CARD CONTAINER */
+    .app-card {
+      background-color: #ffffff;
+      padding: 24px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 480px; /* Constrains width on larger screens */
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* APP TITLE STYLING */
+    h1 {
+      font-size: 1.6rem;
+      text-align: center;
+      color: #4a4e69;
+    }
+
+    /* DISPLAY AREA FOR THE AFFIRMATION QUOTE */
+    .quote-box {
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f8f9fa;
+      border-left: 6px solid #70a1ff;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .quote-text {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #2b2d42;
+      line-height: 1.5;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR: Sticky dock at screen bottom */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 16px;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    /* TOUCH-FRIENDLY BUTTONS (Minimum 48px height for thumb tapping) */
+    .btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-primary {
+      background-color: #70a1ff;
+      color: white;
+    }
+
+    .btn-primary:active {
+      background-color: #5352ed;
+      transform: scale(0.97);
+    }
+
+    .btn-fav {
+      background-color: #ff6b81;
+      color: white;
+    }
+
+    .btn-fav:active {
+      background-color: #ff4757;
+      transform: scale(0.97);
+    }
+
+    /* FAVORITES SECTION STYLING */
+    .favorites-section {
+      border-top: 1px solid #e0e0e0;
+      padding-top: 16px;
+    }
+
+    .favorites-section h2 {
+      font-size: 1.1rem;
+      color: #4a4e69;
+      margin-bottom: 12px;
+    }
+
+    .favorites-list {
+      list-style-type: none;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .favorites-list li {
+      background-color: #f1f2f6;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ENLARGED TOUCH TARGET FOR DELETE BUTTON */
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ff4757;
+      font-weight: bold;
+      font-size: 1.2rem;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .delete-btn:active {
+      background-color: #ffe0e3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SINGLE VERTICAL COLUMN LAYOUT -->
+  <main class="app-card">
+    <h1>✨ Daily Affirmations ✨</h1>
+
+    <!-- DISPLAY AREA: Shows the active quote -->
+    <section class="quote-box">
+      <p id="quoteDisplay" class="quote-text">Click the button below to get your positive affirmation!</p>
+    </section>
+
+    <!-- SAVED FAVORITES AREA -->
+    <section class="favorites-section">
+      <h2>Your Saved Affirmations</h2>
+      <ul id="favoritesList" class="favorites-list">
+        <!-- Saved items appear dynamically here -->
+      </ul>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button id="newQuoteBtn" class="btn btn-primary">✨ New Quote</button>
+    <button id="saveFavBtn" class="btn btn-fav">❤️ Save Favorite</button>
+  </nav>
+
+  <script>
+    // ARRAY: Stores our list of positive affirmation strings
+    const affirmations = [
+      "I am capable of achieving anything I set my mind to.",
+      "Mistakes are just proof that I am trying and learning.",
+      "I belong here, and my voice matters.",
+      "I choose to focus on what I can control and let go of what I cannot.",
+      "My strength is greater than any struggle I face.",
+      "I am allowed to take breaks and recharge my energy.",
+      "I bring unique value and light into the world.",
+      "Small progress every day adds up to big results.",
+      "I trust myself and my ability to solve problems."
+    ];
+
+    // VARIABLES: Grab HTML elements by their IDs to interact with them
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const newQuoteBtn = document.getElementById("newQuoteBtn");
+    const saveFavBtn = document.getElementById("saveFavBtn");
+    const favoritesList = document.getElementById("favoritesList");
+
+    // VARIABLE: Stores the current displayed quote text
+    let currentQuote = "";
+
+    // FUNCTION: Picks a random quote from the array and displays it
+    function generateNewQuote() {
+      // Pick a random index number based on the length of the list
+      const randomIndex = Math.floor(Math.random() * affirmations.length);
+      currentQuote = affirmations[randomIndex];
+      
+      // Update the HTML element text on the screen
+      quoteDisplay.textContent = currentQuote;
+    }
+
+    // FUNCTION: Saves the current quote to localStorage
+    function saveFavorite() {
+      if (!currentQuote) return; // Don't save if no quote is generated yet
+
+      // Fetch saved favorites from browser storage (or start empty)
+      let favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+
+      // Avoid adding duplicate quotes
+      if (!favorites.includes(currentQuote)) {
+        favorites.push(currentQuote);
+        // Save updated list back to browser memory
+        localStorage.setItem("myAffirmations", JSON.stringify(favorites));
+        renderFavorites();
+      }
+    }
+
+    // FUNCTION: Reads stored favorites and creates list items on screen
+    function renderFavorites() {
+      favoritesList.innerHTML = ""; // Clear existing list items
+      const favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+
+      favorites.forEach((favText, index) => {
+        const li = document.createElement("li");
+        li.textContent = favText;
+
+        // Create a delete button for each saved quote
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "✕";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = function() {
+          removeFavorite(index);
+        };
+
+        li.appendChild(deleteBtn);
+        favoritesList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Removes a specific quote from localStorage
+    function removeFavorite(indexToRemove) {
+      let favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+      favorites.splice(indexToRemove, 1); // Remove 1 item at the chosen index
+      localStorage.setItem("myAffirmations", JSON.stringify(favorites));
+      renderFavorites(); // Refresh the list display
+    }
+
+    // EVENT LISTENERS: Listen for user clicks on the buttons
+    newQuoteBtn.addEventListener("click", generateNewQuote);
+    saveFavBtn.addEventListener("click", saveFavorite);
+
+    // INITIALIZATION: Load saved favorites when the page first opens
+    renderFavorites();
+  </script>
+</body>
+</html>

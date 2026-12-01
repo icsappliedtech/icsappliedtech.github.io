@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Mystery Country Guesser - Mobile Edition</title>
+  
+  <style>
+    /* RESET AND BASIC PAGE LAYOUT */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* FULLSCREEN CONFETTI CANVAS OVERLAY */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* MOBILE-FIRST BODY: Centered vertical column with bottom padding for fixed nav */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+      padding-bottom: 95px; /* Line 31: Reserve space so bottom navigation bar doesn't block history */
+      color: #333;
+      /* Default cold start background */
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      transition: background 0.8s ease;
+    }
+
+    /* MAIN SINGLE-COLUMN CARD CONTAINER */
+    .game-card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 24px 20px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #1e293b;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* DYNAMIC TEMPERATURE DISPLAY BOX */
+    .feedback-box {
+      min-height: 100px;
+      background-color: #f8f9fa;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 3px solid #cbd5e1;
+      transition: border-color 0.5s ease, background-color 0.5s ease;
+    }
+
+    .feedback-text {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .temp-badge {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* FULL-WIDTH SELECT DROPDOWN FOR EASY TOUCH TAPPING */
+    .input-group {
+      width: 100%;
+    }
+
+    select {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      background-color: white;
+      appearance: auto;
+    }
+
+    /* FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.15);
+      padding: 12px 16px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    /* ENLARGED TOUCH TARGET BUTTONS (Min 48px height) */
+    .nav-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .guess-btn {
+      background-color: #3b82f6;
+    }
+
+    .guess-btn:active {
+      background-color: #2563eb;
+      transform: scale(0.97);
+    }
+
+    .reset-btn {
+      background-color: #64748b;
+    }
+
+    .reset-btn:active {
+      background-color: #475569;
+      transform: scale(0.97);
+    }
+
+    /* PREVIOUS GUESS HISTORY LOG STYLING */
+    .history-section {
+      text-align: left;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 15px;
+    }
+
+    .history-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .history-list {
+      list-style: none;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background-color: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* STATS FOOTER */
+    .stats-container {
+      display: flex;
+      justify-content: space-around;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CELEBRATION CANVAS FOR PARTY POPPERS -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- MAIN SINGLE-COLUMN GAME CARD -->
+  <main class="game-card">
+    <h1>🌍 Mystery Country Finder</h1>
+    <p class="description">Select a country to test its distance from the hidden target location!</p>
+
+    <!-- FEEDBACK AREA: SHIFTS COLOR AND DISTANCE READOUT -->
+    <div id="feedbackBox" class="feedback-box">
+      <div id="feedbackText" class="feedback-text">Take your first guess!</div>
+      <div id="tempBadge" class="temp-badge" style="display: none;"></div>
+    </div>
+
+    <!-- USER INPUT CONTROLS -->
+    <div class="input-group">
+      <select id="countrySelect">
+        <option value="">-- Choose a Country --</option>
+      </select>
+    </div>
+
+    <!-- GUESS HISTORY LIST -->
+    <div class="history-section">
+      <div class="history-title">Previous Guesses:</div>
+      <ul id="historyList" class="history-list"></ul>
+    </div>
+
+    <!-- STATS TRACKER -->
+    <div class="stats-container">
+      <div>Attempts: <span id="attemptsCount">0</span></div>
+      <div>Best Score: <span id="bestScore">--</span></div>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button id="guessBtn" class="nav-btn guess-btn">Guess</button>
+    <button id="resetBtn" class="nav-btn reset-btn">Play Again</button>
+  </nav>
+
+  <script>
+    // DATABASE: World countries with latitude and longitude coordinates
+    const countries = [
+      { name: "Argentina", lat: -38.41, lng: -63.61 },
+      { name: "Australia", lat: -25.27, lng: 133.77 },
+      { name: "Brazil", lat: -14.23, lng: -51.92 },
+      { name: "Canada", lat: 56.13, lng: -106.34 },
+      { name: "China", lat: 35.86, lng: 104.19 },
+      { name: "Egypt", lat: 26.82, lng: 30.80 },
+      { name: "France", lat: 46.22, lng: 2.21 },
+      { name: "Germany", lat: 51.16, lng: 10.45 },
+      { name: "India", lat: 20.59, lng: 78.96 },
+      { name: "Italy", lat: 41.87, lng: 12.56 },
+      { name: "Japan", lat: 36.20, lng: 138.25 },
+      { name: "Mexico", lat: 23.63, lng: -102.55 },
+      { name: "Nigeria", lat: 9.08, lng: 8.67 },
+      { name: "South Africa", lat: -30.55, lng: 22.93 },
+      { name: "South Korea", lat: 35.90, lng: 127.76 },
+      { name: "Spain", lat: 40.46, lng: -3.74 },
+      { name: "Thailand", lat: 15.87, lng: 100.99 },
+      { name: "United Kingdom", lat: 55.37, lng: -3.43 },
+      { name: "United States", lat: 37.09, lng: -95.71 }
+    ];
+
+    // STATE VARIABLES
+    let secretCountry = null;
+    let attempts = 0;
+
+    // DOM ELEMENTS
+    const countrySelect = document.getElementById('countrySelect');
+    const guessBtn = document.getElementById('guessBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackText = document.getElementById('feedbackText');
+    const tempBadge = document.getElementById('tempBadge');
+    const historyList = document.getElementById('historyList');
+    const attemptsCount = document.getElementById('attemptsCount');
+    const bestScoreDisplay = document.getElementById('bestScore');
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // SETUP CANVAS FOR PARTY POPPER CONFETTI
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // POPULATE DROPDOWN MENU WITH COUNTRIES
+    function populateDropdown() {
+      countrySelect.innerHTML = '<option value="">-- Choose a Country --</option>';
+      countries.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.name;
+        opt.textContent = c.name;
+        countrySelect.appendChild(opt);
+      });
+    }
+
+    // MATH HELPER: Calculates spherical distance in kilometers between two geographic points
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Earth radius in kilometers
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return Math.round(R * c);
+    }
+
+    // INITIALIZE A NEW GAME
+    function initGame() {
+      // Pick a random secret country from array
+      secretCountry = countries[Math.floor(Math.random() * countries.length)];
+      attempts = 0;
+
+      // Reset DOM elements
+      attemptsCount.textContent = '0';
+      feedbackText.textContent = "Take your first guess!";
+      tempBadge.style.display = 'none';
+      historyList.innerHTML = '';
+      countrySelect.value = '';
+      guessBtn.disabled = false;
+      countrySelect.disabled = false;
+
+      // Reset card and page colors to initial cold state
+      document.body.style.background = "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)";
+      feedbackBox.style.borderColor = "#cbd5e1";
+      feedbackBox.style.backgroundColor = "#f8f9fa";
+
+      loadBestScore();
+    }
+
+    // MAIN GUESS EVALUATION LOGIC
+    function handleGuess() {
+      const selectedName = countrySelect.value;
+      if (!selectedName) {
+        feedbackText.textContent = "⚠️ Please pick a country from the list.";
+        tempBadge.style.display = 'none';
+        return;
+      }
+
+      const guessedCountry = countries.find(c => c.name === selectedName);
+      attempts++;
+      attemptsCount.textContent = attempts;
+
+      // Calculate distance in km
+      const distance = calculateDistance(
+        guessedCountry.lat, guessedCountry.lng,
+        secretCountry.lat, secretCountry.lng
+      );
+
+      // WIN CONDITION
+      if (guessedCountry.name === secretCountry.name) {
+        feedbackText.textContent = `🎉 WINNER! The mystery country was ${secretCountry.name}!`;
+        tempBadge.textContent = "🏆 PERFECT TARGET!";
+        tempBadge.style.backgroundColor = "#dcfce7";
+        tempBadge.style.color = "#16a34a";
+        tempBadge.style.display = "inline-block";
+
+        document.body.style.background = "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)";
+        feedbackBox.style.borderColor = "#22c55e";
+
+        guessBtn.disabled = true;
+        countrySelect.disabled = true;
+
+        updateBestScore(attempts);
+        triggerPartyPoppers();
+        addHistoryItem(guessedCountry.name, 0, "🔥 WINNER!");
+        return;
+      }
+
+      // DISTANCE & COLOR SHIFT LOGIC (Redder = Closer, Lighter/Colder = Farther)
+      let heatLabel = "";
+      let badgeBg = "";
+      let badgeColor = "";
+
+      if (distance < 2500) {
+        // Red Hot (Extremely close)
+        document.body.style.background = "linear-gradient(135deg, #cb2d3e 0%, #ef473a 100%)";
+        feedbackBox.style.borderColor = "#ef4444";
+        heatLabel = "🔥 Red Hot (Very Close!)";
+        badgeBg = "#fee2e2";
+        badgeColor = "#ef4444";
+      } else if (distance < 6000) {
+        // Warm Orange
+        document.body.style.background = "linear-gradient(135deg, #ff8008 0%, #ffc837 100%)";
+        feedbackBox.style.borderColor = "#f97316";
+        heatLabel = "🟠 Warm Orange";
+        badgeBg = "#ffedd5";
+        badgeColor = "#c2410c";
+      } else if (distance < 10000) {
+        // Cool Yellow
+        document.body.style.background = "linear-gradient(135deg, #f2994a 0%, #f2c94c 100%)";
+        feedbackBox.style.borderColor = "#eab308";
+        heatLabel = "🟡 Cool Yellow";
+        badgeBg = "#fef9c3";
+        badgeColor = "#a16207";
+      } else {
+        // Freezing Blue (Far)
+        document.body.style.background = "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)";
+        feedbackBox.style.borderColor = "#3b82f6";
+        heatLabel = "❄️ Freezing Cold (Far Away)";
+        badgeBg = "#e0f2fe";
+        badgeColor = "#0369a1";
+      }
+
+      // Update feedback display
+      feedbackText.textContent = `${guessedCountry.name} is ${distance.toLocaleString()} km away.`;
+      tempBadge.textContent = heatLabel;
+      tempBadge.style.backgroundColor = badgeBg;
+      tempBadge.style.color = badgeColor;
+      tempBadge.style.display = "inline-block";
+
+      addHistoryItem(guessedCountry.name, distance, heatLabel);
+    }
+
+    // GUESS HISTORY LOG BUILDER
+    function addHistoryItem(name, dist, label) {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+      li.innerHTML = `<span><strong>${name}</strong></span> <span>${dist > 0 ? dist.toLocaleString() + ' km' : ''} (${label})</span>`;
+      historyList.prepend(li);
+    }
+
+    // CANVAS CONFETTI PARTY POPPERS
+    let particles = [];
+    function triggerPartyPoppers() {
+      particles = [];
+      const colors = ['#ff4757', '#2ed573', '#ffa502', '#1e90ff', '#ffffff'];
+
+      for (let i = 0; i < 100; i++) {
+        const fromLeft = i % 2 === 0;
+        particles.push({
+          x: fromLeft ? 0 : canvas.width,
+          y: canvas.height,
+          vx: (fromLeft ? 1 : -1) * (Math.random() * 12 + 4),
+          vy: -(Math.random() * 15 + 10),
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.3,
+          rotation: Math.random() * 360,
+          rotationSpeed: Math.random() * 10 - 5
+        });
+      }
+      animatePoppers();
+    }
+
+    function animatePoppers() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.rotationSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+
+        if (p.y > canvas.height + 20) {
+          particles.splice(index, 1);
+        }
+      });
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animatePoppers);
+      }
+    }
+
+    // LOCAL STORAGE BEST SCORE TRACKING
+    function updateBestScore(newScore) {
+      const savedBest = localStorage.getItem('geoGuessBestScore');
+      if (!savedBest || newScore < parseInt(savedBest)) {
+        localStorage.setItem('geoGuessBestScore', newScore);
+        bestScoreDisplay.textContent = newScore;
+      }
+    }
+
+    function loadBestScore() {
+      const savedBest = localStorage.getItem('geoGuessBestScore');
+      bestScoreDisplay.textContent = savedBest ? savedBest : '--';
+    }
+
+    // EVENT LISTENERS
+    guessBtn.addEventListener('click', handleGuess);
+    resetBtn.addEventListener('click', initGame);
+
+    // INITIAL STARTUP
+    populateDropdown();
+    initGame();
+  </script>
+</body>
+</html>

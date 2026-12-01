@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Number - Party Edition</title>
+  
+  <style>
+    /* RESET AND BASIC PAGE LAYOUT */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* FULLSCREEN CANVAS FOR PARTY POPPERS */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none; /* Allows clicks to pass through to the game */
+      z-index: 99;
+    }
+
+    /* DYNAMIC BACKGROUND: Smooth color shift transition */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #333;
+      /* Line 28: Initial cold gradient background */
+      background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+      transition: background 0.8s ease;
+    }
+
+    /* MAIN CARD CONTAINER */
+    .game-card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      max-width: 450px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    /* SPECIAL STYLING FOR ALL NUMBER DISPLAYS */
+    .number-font {
+      /* Line 60: Custom font style for numbers */
+      font-family: 'Impact', 'Trebuchet MS', sans-serif;
+      letter-spacing: 1px;
+    }
+
+    /* FEEDBACK DISPLAY BOX */
+    .feedback-box {
+      min-height: 90px;
+      background-color: #f8f9fa;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border: 2px dashed #cbd5e1;
+    }
+
+    .feedback-text {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    /* TEMPERATURE BADGE */
+    .temp-badge {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* INPUT & BUTTON CONTROLS */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px;
+      font-size: 1.4rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      text-align: center;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #3b82f6;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: white;
+      background-color: #3b82f6;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    .reset-btn {
+      background-color: #64748b;
+      width: 100%;
+    }
+
+    .reset-btn:hover {
+      background-color: #475569;
+    }
+
+    /* SCOREBOARD AREA */
+    .stats-container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 1rem;
+      color: #475569;
+    }
+
+    .stats-value {
+      font-size: 1.2rem;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PARTY POPPER CANVAS OVERLAY -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- MAIN GAME DISPLAY CARD -->
+  <div class="game-card">
+    <h1>🎉 Dynamic Guessing Game</h1>
+    <p class="description">I'm thinking of a number between 1 and 50. Watch the background change as you get closer!</p>
+
+    <!-- FEEDBACK BOX: Shows temperature and direction -->
+    <div class="feedback-box">
+      <div id="feedbackText" class="feedback-text">Make your first guess!</div>
+      <div id="tempBadge" class="temp-badge" style="display: none;"></div>
+    </div>
+
+    <!-- USER INPUT SECTION -->
+    <div class="input-group">
+      <input type="number" id="guessInput" class="number-font" min="1" max="50" placeholder="1-50">
+      <button id="guessBtn">Submit</button>
+    </div>
+
+    <button id="resetBtn" class="reset-btn">Play Again</button>
+
+    <!-- STATS DISPLAY WITH STYLED NUMBERS -->
+    <div class="stats-container">
+      <div>Attempts: <span id="attemptsCount" class="number-font stats-value">0</span></div>
+      <div>Best Score: <span id="bestScore" class="number-font stats-value">--</span></div>
+    </div>
+  </div>
+
+  <script>
+    // GAME STATE VARIABLES
+    let secretNum = 0;
+    let attempts = 0;
+
+    // DOM ELEMENTS
+    const guessInput = document.getElementById('guessInput');
+    const guessBtn = document.getElementById('guessBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const feedbackText = document.getElementById('feedbackText');
+    const tempBadge = document.getElementById('tempBadge');
+    const attemptsCount = document.getElementById('attemptsCount');
+    const bestScoreDisplay = document.getElementById('bestScore');
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // SETUP CANVAS SIZE TO FILL SCREEN
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // INITIALIZE GAME
+    function initGame() {
+      secretNum = Math.floor(Math.random() * 50) + 1;
+      attempts = 0;
+
+      // Reset text and styles
+      attemptsCount.textContent = '0';
+      feedbackText.textContent = "Make your first guess!";
+      tempBadge.style.display = 'none';
+      guessInput.value = '';
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+
+      // Default background gradient (Freezing cold default)
+      document.body.style.background = "linear-gradient(135deg, #2b5876 0%, #4e4376 100%)";
+
+      loadBestScore();
+    }
+
+    // MAIN GAME LOGIC
+    function handleGuess() {
+      const userGuess = parseInt(guessInput.value);
+
+      // Validate user input
+      if (isNaN(userGuess) || userGuess < 1 || userGuess > 50) {
+        feedbackText.textContent = "⚠️ Enter a number between 1 and 50.";
+        tempBadge.style.display = 'none';
+        return;
+      }
+
+      attempts++;
+      attemptsCount.textContent = attempts;
+
+      // Calculate distance from secret number
+      const distance = Math.abs(userGuess - secretNum);
+
+      // 1. WIN CONDITION
+      if (userGuess === secretNum) {
+        feedbackText.textContent = `🎉 YOU WON! The number was ${secretNum}!`;
+        tempBadge.textContent = "🏆 PERFECT GUESS!";
+        tempBadge.style.backgroundColor = "#dcfce7";
+        tempBadge.style.color = "#16a34a";
+        tempBadge.style.display = "inline-block";
+
+        // Green Victory background
+        document.body.style.background = "linear-gradient(135deg, #11998e 0%, #38ef7d 100%)";
+        
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+
+        updateBestScore(attempts);
+        triggerPartyPoppers(); // Launch party popper celebration!
+        return;
+      }
+
+      // 2. DIRECTION HINT (Higher / Lower)
+      const directionHint = userGuess < secretNum ? "📈 Guess Higher!" : "📉 Guess Lower!";
+      feedbackText.textContent = directionHint;
+
+      // 3. DYNAMIC BACKGROUND & TEMPERATURE HINTS
+      if (distance <= 3) {
+        // Burning Hot: Red/Orange theme
+        document.body.style.background = "linear-gradient(135deg, #f83600 0%, #f9d423 100%)";
+        tempBadge.textContent = "🔥 Burning Hot!";
+        tempBadge.style.backgroundColor = "#fee2e2";
+        tempBadge.style.color = "#ef4444";
+      } else if (distance <= 8) {
+        // Warm: Orange/Yellow theme
+        document.body.style.background = "linear-gradient(135deg, #f6d365 0%, #fda085 100%)";
+        tempBadge.textContent = "☀️ Warm";
+        tempBadge.style.backgroundColor = "#fef3c7";
+        tempBadge.style.color = "#d97706";
+      } else if (distance <= 15) {
+        // Cool: Light Blue theme
+        document.body.style.background = "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)";
+        tempBadge.textContent = "❄️ Cool";
+        tempBadge.style.backgroundColor = "#e0f2fe";
+        tempBadge.style.color = "#0284c7";
+      } else {
+        // Freezing Cold: Dark Purple/Blue theme
+        document.body.style.background = "linear-gradient(135deg, #2b5876 0%, #4e4376 100%)";
+        tempBadge.textContent = "🥶 Freezing Cold!";
+        tempBadge.style.backgroundColor = "#f1f5f9";
+        tempBadge.style.color = "#475569";
+      }
+
+      tempBadge.style.display = "inline-block";
+      guessInput.value = '';
+      guessInput.focus();
+    }
+
+    // PARTY POPPERS (CANVAS CONFETTI ENGINE)
+    let particles = [];
+    function triggerPartyPoppers() {
+      particles = [];
+      const colors = ['#ff4757', '#2ed573', '#ffa502', '#1e90ff', '#3742fa', '#ffffff'];
+
+      // Create 120 confetti particles starting from two bottom corners
+      for (let i = 0; i < 120; i++) {
+        const fromLeft = i % 2 === 0;
+        particles.push({
+          x: fromLeft ? 0 : canvas.width,
+          y: canvas.height,
+          vx: (fromLeft ? 1 : -1) * (Math.random() * 12 + 4),
+          vy: -(Math.random() * 15 + 10),
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.3,
+          rotation: Math.random() * 360,
+          rotationSpeed: Math.random() * 10 - 5
+        });
+      }
+      animatePoppers();
+    }
+
+    function animatePoppers() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, index) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.rotation += p.rotationSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+
+        // Remove particles that fall off screen
+        if (p.y > canvas.height + 20) {
+          particles.splice(index, 1);
+        }
+      });
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animatePoppers);
+      }
+    }
+
+    // BEST SCORE (LOCALSTORAGE)
+    function updateBestScore(newScore) {
+      const savedBest = localStorage.getItem('guessBestScoreParty');
+      if (!savedBest || newScore < parseInt(savedBest)) {
+        localStorage.setItem('guessBestScoreParty', newScore);
+        bestScoreDisplay.textContent = newScore;
+      }
+    }
+
+    function loadBestScore() {
+      const savedBest = localStorage.getItem('guessBestScoreParty');
+      bestScoreDisplay.textContent = savedBest ? savedBest : '--';
+    }
+
+    // EVENT LISTENERS
+    guessBtn.addEventListener('click', handleGuess);
+    resetBtn.addEventListener('click', initGame);
+    guessInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') handleGuess();
+    });
+
+    // START GAME
+    initGame();
+  </script>
+</body>
+</html>

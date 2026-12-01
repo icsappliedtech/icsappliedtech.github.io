@@ -1,0 +1,19 @@
+# humanstxt.org/
+# The humans responsible & technology colophon
+
+# TEAM
+
+
+     Jesse - Designer and developer
+
+# THANKS
+
+    My mum  and dad for having me
+    Mr Jason for being my teacher
+    Myself for being a good student
+
+
+# TECHNOLOGY COLOPHON
+
+    CSS3, HTML5
+    Apache Server Configs, jQuery, Modernizr, Normalize.css

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Positive Affirmations</title>
+  
+  <style>
+    /* RESET AND BASIC PAGE SETUP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* CENTERS THE APP ON THE SCREEN WITH A SOFT GRADIENT BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      padding: 20px;
+      color: #333;
+    }
+
+    /* MAIN CONTAINER CARD FOR THE APP */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* APP TITLE STYLING */
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #4a4e69;
+    }
+
+    /* DISPLAY AREA FOR THE AFFIRMATION QUOTE */
+    .quote-box {
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f8f9fa;
+      border-left: 5px solid #70a1ff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 25px;
+      transition: opacity 0.3s ease;
+    }
+
+    .quote-text {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #2b2d42;
+      line-height: 1.5;
+    }
+
+    /* BUTTON CONTAINER AND STYLING */
+    .button-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background-color: #70a1ff;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    /* HOVER AND CLICK EFFECTS FOR BUTTONS */
+    button:hover {
+      background-color: #5352ed;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .fav-btn {
+      background-color: #ff6b81;
+    }
+
+    .fav-btn:hover {
+      background-color: #ff4757;
+    }
+
+    /* FAVORITES SECTION STYLING */
+    .favorites-section {
+      margin-top: 30px;
+      text-align: left;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 20px;
+    }
+
+    .favorites-section h2 {
+      font-size: 1.1rem;
+      color: #4a4e69;
+      margin-bottom: 10px;
+    }
+
+    .favorites-list {
+      list-style-type: none;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .favorites-list li {
+      background-color: #f1f2f6;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ff4757;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP DISPLAY STRUCTURE -->
+  <div class="app-card">
+    <h1>✨ Daily Affirmations ✨</h1>
+
+    <!-- DISPLAY AREA: Shows the current active quote -->
+    <div class="quote-box">
+      <p id="quoteDisplay" class="quote-text">Click the button below to get your positive affirmation!</p>
+    </div>
+
+    <!-- ACTION BUTTONS: Controls for generating and saving quotes -->
+    <div class="button-group">
+      <button id="newQuoteBtn">New Affirmation</button>
+      <button id="saveFavBtn" class="fav-btn">❤️ Save Favorite</button>
+    </div>
+
+    <!-- SAVED FAVORITES AREA: Displays quotes stored in browser memory -->
+    <div class="favorites-section">
+      <h2>Your Saved Affirmations</h2>
+      <ul id="favoritesList" class="favorites-list">
+        <!-- Favorite items will appear here dynamically -->
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // ARRAY: Stores our list of positive affirmation strings
+    const affirmations = [
+      "I am capable of achieving anything I set my mind to.",
+      "Mistakes are just proof that I am trying and learning.",
+      "I belong here, and my voice matters.",
+      "I choose to focus on what I can control and let go of what I cannot.",
+      "My strength is greater than any struggle I face.",
+      "I am allowed to take breaks and recharge my energy.",
+      "I bring unique value and light into the world.",
+      "Small progress every day adds up to big results.",
+      "I trust myself and my ability to solve problems."
+    ];
+
+    // VARIABLES: Grab HTML elements by their IDs to interact with them
+    const quoteDisplay = document.getElementById("quoteDisplay");
+    const newQuoteBtn = document.getElementById("newQuoteBtn");
+    const saveFavBtn = document.getElementById("saveFavBtn");
+    const favoritesList = document.getElementById("favoritesList");
+
+    // VARIABLE: Stores the current displayed quote text
+    let currentQuote = "";
+
+    // FUNCTION: Picks a random quote from the array and displays it
+    function generateNewQuote() {
+      // Pick a random index number based on the length of the list
+      const randomIndex = Math.floor(Math.random() * affirmations.length);
+      currentQuote = affirmations[randomIndex];
+      
+      // Update the HTML element text on the screen
+      quoteDisplay.textContent = currentQuote;
+    }
+
+    // FUNCTION: Saves the current quote to localStorage
+    function saveFavorite() {
+      if (!currentQuote) return; // Don't save if no quote is generated yet
+
+      // Fetch saved favorites from browser storage (or start empty)
+      let favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+
+      // Avoid adding duplicate quotes
+      if (!favorites.includes(currentQuote)) {
+        favorites.push(currentQuote);
+        // Save updated list back to browser memory
+        localStorage.setItem("myAffirmations", JSON.stringify(favorites));
+        renderFavorites();
+      }
+    }
+
+    // FUNCTION: Reads stored favorites and creates list items on screen
+    function renderFavorites() {
+      favoritesList.innerHTML = ""; // Clear existing list items
+      const favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+
+      favorites.forEach((favText, index) => {
+        const li = document.createElement("li");
+        li.textContent = favText;
+
+        // Create a delete button for each saved quote
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "✕";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = function() {
+          removeFavorite(index);
+        };
+
+        li.appendChild(deleteBtn);
+        favoritesList.appendChild(li);
+      });
+    }
+
+    // FUNCTION: Removes a specific quote from localStorage
+    function removeFavorite(indexToRemove) {
+      let favorites = JSON.parse(localStorage.getItem("myAffirmations")) || [];
+      favorites.splice(indexToRemove, 1); // Remove 1 item at the chosen index
+      localStorage.setItem("myAffirmations", JSON.stringify(favorites));
+      renderFavorites(); // Refresh the list display
+    }
+
+    // EVENT LISTENERS: Listen for user clicks on the buttons
+    newQuoteBtn.addEventListener("click", generateNewQuote);
+    saveFavBtn.addEventListener("click", saveFavorite);
+
+    // INITIALIZATION: Load saved favorites when the page first opens
+    renderFavorites();
+  </script>
+</body>
+</html>
