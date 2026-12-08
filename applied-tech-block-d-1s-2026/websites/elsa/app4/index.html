@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dynamic Tailoring Studio - 动态服装版型工坊</title>
+  <style>
+    /* 全局页面样式：高端暗黑工作室风格 */
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #0d0f14;
+      color: #e1e1e6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    /* 主应用容器 */
+    .app-container {
+      display: flex;
+      flex-direction: row;
+      background: #151821;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+      width: 1000px;
+      max-width: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* 左侧：画板舞台 */
+    .studio-panel {
+      flex: 1.3;
+      background: radial-gradient(circle at center, #1e2230, #0d0f14);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 360px;
+      height: 520px;
+      filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.6));
+    }
+
+    .suit-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 右侧：控制面板 */
+    .controls-panel {
+      flex: 1;
+      padding: 28px;
+      background: #11131a;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: 540px;
+    }
+
+    /* 顶部语言选择区 */
+    .lang-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #e5a93c;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* 下拉选择框样式 */
+    select {
+      background: #1f2430;
+      color: #e5a93c;
+      border: 1px solid #e5a93c;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #7f8b9e;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 4px;
+      margin-top: 6px;
+    }
+
+    /* 控制条组合 */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: #a4b0be;
+    }
+
+    .control-label-val {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .control-label-val span {
+      color: #e5a93c;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #e5a93c;
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 2px solid #2e3547;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+    input[type="text"] {
+      background: #1f2430;
+      border: 1px solid #2e3547;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    button {
+      background: #1f2430;
+      color: #d1d5db;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: #2e3547;
+    }
+
+    .tech-spec {
+      font-family: monospace;
+      font-size: 8px;
+      fill: #e5a93c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 应用主容器 -->
+  <div class="app-container">
+    
+    <!-- 左侧：渲染画板 -->
+    <div class="studio-panel">
+      <div class="canvas-wrapper">
+        <svg viewBox="0 0 200 400" class="suit-svg" id="suitCanvas">
+          <defs>
+            <!-- 仿真光影遮罩 -->
+            <linearGradient id="jacketShading" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#000000" stop-opacity="0.4" />
+              <stop offset="35%" stop-color="#ffffff" stop-opacity="0.12" />
+              <stop offset="65%" stop-color="#ffffff" stop-opacity="0.05" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.45" />
+            </linearGradient>
+          </defs>
+
+          <!-- 1. 人体人台基准 -->
+          <g id="mannequin">
+            <rect x="98" y="280" width="4" height="110" fill="#4a5568" />
+            <path d="M 70,390 L 130,390 L 100,370 Z" fill="#2d3748" />
+            <path d="M 92,55 C 92,72 108,72 108,55 L 105,78 L 95,78 Z" fill="#d0bba2" />
+            <ellipse cx="100" cy="45" rx="13" ry="17" fill="#d0bba2" />
+          </g>
+
+          <!-- 2. 西裤基准 -->
+          <g id="trousers">
+            <path id="pants-path" fill="#1e272e" d="M 74,230 Q 100,234 126,230 L 131,365 L 104,365 L 100,265 L 96,365 L 69,365 Z" />
+            <path d="M 74,230 Q 100,234 126,230 L 131,365 L 104,365 L 100,265 L 96,365 L 69,365 Z" fill="url(#jacketShading)" />
+          </g>
+
+          <!-- 3. 内搭衬衫与领带 -->
+          <g id="inner-shirt">
+            <path d="M 86,75 L 114,75 L 100,160 Z" fill="#ffffff" />
+            <path d="M 86,75 L 98,92 L 93,75 Z" fill="#f5f6fa" />
+            <path d="M 114,75 L 102,92 L 107,75 Z" fill="#dcdde1" />
+            <path id="tie-path" fill="#b71c1c" d="M 97,90 L 103,90 L 105,160 L 100,170 L 95,160 Z" />
+            <polygon points="96,85 104,85 102,91 98,91" fill="#880e4f" />
+          </g>
+
+          <!-- 4. 动态袖子 -->
+          <g id="sleeves">
+            <path id="sleeve-left" fill="#1e272e" d="M 45,85 L 25,200 L 40,205 L 55,100 Z" />
+            <path id="sleeve-right" fill="#1e272e" d="M 155,85 L 175,200 L 160,205 L 145,100 Z" />
+            <path id="sleeve-left-shade" fill="url(#jacketShading)" d="M 45,85 L 25,200 L 40,205 L 55,100 Z" />
+            <path id="sleeve-right-shade" fill="url(#jacketShading)" d="M 155,85 L 175,200 L 160,205 L 145,100 Z" />
+          </g>
+
+          <!-- 5. 动态西装大身 -->
+          <g id="jacket-body">
+            <path id="jacket-left" fill="#1e272e" d="M 45,85 C 65,80 85,78 87,78 L 87,240 C 65,245 55,242 45,232 Z" />
+            <path id="jacket-right" fill="#1e272e" d="M 155,85 C 135,80 115,78 113,78 L 113,240 C 135,245 145,242 155,232 Z" />
+            <path id="jacket-center-overlap" fill="#1e272e" d="M 87,140 Q 100,146 113,140 L 113,240 L 87,240 Z" />
+          </g>
+
+          <!-- 6. 领型结构层 -->
+          <g id="lapel-layer">
+            <path id="lapel-left" class="lapel-part" fill="#1e272e" d="M 45,85 C 68,81 83,80 86,79 L 88,118 L 76,123 L 87,148 L 87,175 Z" />
+            <path id="lapel-right" class="lapel-part" fill="#1e272e" d="M 155,85 C 132,81 117,80 114,79 L 112,118 L 124,123 L 113,148 L 113,175 Z" />
+          </g>
+
+          <!-- 7. 动态阴影叠加层 -->
+          <g id="shading-overlay">
+            <path id="shading-left" d="M 45,85 C 65,80 85,78 87,78 L 87,240 C 65,245 55,242 45,232 Z" fill="url(#jacketShading)" />
+            <path id="shading-right" d="M 155,85 C 135,80 115,78 113,78 L 113,240 C 135,245 145,242 155,232 Z" fill="url(#jacketShading)" />
+          </g>
+
+          <!-- 8. 细节与扣子 -->
+          <g id="accents">
+            <circle cx="107" cy="165" r="2.5" fill="#e5a93c" />
+            <circle cx="107" cy="185" r="2.5" fill="#e5a93c" />
+            <path d="M 60,145 L 76,143 L 75,147 L 59,149 Z" fill="#11131a" />
+            <polygon id="pocket-square" points="62,144 67,132 72,143" fill="#ffffff" />
+            <path id="dart-left" d="M 72,145 Q 68,170 71,195" stroke="rgba(0,0,0,0.4)" stroke-width="1.2" fill="none" />
+            <path id="dart-right" d="M 128,145 Q 132,170 129,195" stroke="rgba(0,0,0,0.4)" stroke-width="1.2" fill="none" />
+          </g>
+
+          <!-- 9. 工厂尺寸标注层 -->
+          <g id="tech-pack-overlay">
+            <line id="guide-shoulder" x1="45" y1="70" x2="155" y2="70" stroke="#e5a93c" stroke-width="1" stroke-dasharray="2,2" />
+            <text id="txt-shoulder" x="80" y="66" class="tech-spec">肩宽: 44.0cm</text>
+
+            <line id="guide-waist" x1="68" y1="170" x2="132" y2="170" stroke="#e5a93c" stroke-width="1" stroke-dasharray="2,2" />
+            <text id="txt-waist" x="80" y="167" class="tech-spec">腰围: 78.0cm</text>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+    <!-- 右侧：交互控制面板 -->
+    <div class="controls-panel">
+      
+      <!-- 顶部标题与语言选择框 -->
+      <div class="lang-header">
+        <h2 id="app-title">动态版型引擎</h2>
+        <!-- 语言选择 Option 菜单 -->
+        <select id="langSelect" onchange="changeLanguage(this.value)">
+          <option value="zh">中文 (Chinese)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="section-title" id="sec-1">1. 工艺单命名</div>
+      <input type="text" id="designName" placeholder="命名版型..." value="收腰意式剪裁西装">
+
+      <div class="section-title" id="sec-2">2. 收腰幅度 (Waist Cinch)</div>
+      <div class="control-row">
+        <div class="control-label-val"><span id="lbl-cinch">腰部收进 (内收量):</span><span id="val-cinch">10 px</span></div>
+        <input type="range" id="inputCinch" min="0" max="22" value="10" oninput="renderGarment()">
+      </div>
+
+      <div class="section-title" id="sec-3">3. 肩宽调节 (Shoulder Width)</div>
+      <div class="control-row">
+        <div class="control-label-val"><span id="lbl-shoulder">肩点外拓/内收:</span><span id="val-shoulder">45 px</span></div>
+        <input type="range" id="inputShoulder" min="35" max="60" value="45" oninput="renderGarment()">
+      </div>
+
+      <div class="section-title" id="sec-4">4. 袖长调节 (Sleeve Length)</div>
+      <div class="control-row">
+        <div class="control-label-val"><span id="lbl-sleeve-len">袖长拉伸:</span><span id="val-sleeve-len">200 px</span></div>
+        <input type="range" id="inputSleeveLen" min="150" max="240" value="200" oninput="renderGarment()">
+      </div>
+
+      <div class="section-title" id="sec-5">5. 袖口胖瘦 (Sleeve Width)</div>
+      <div class="control-row">
+        <div class="control-label-val"><span id="lbl-sleeve-wid">袖肥/肥瘦度:</span><span id="val-sleeve-wid">15 px</span></div>
+        <input type="range" id="inputSleeveWid" min="8" max="25" value="15" oninput="renderGarment()">
+      </div>
+
+      <div class="section-title" id="sec-6">6. 面料颜色</div>
+      <div class="control-row">
+        <div class="control-label-val"><span id="lbl-color">面料色值:</span></div>
+        <input type="color" id="suitColor" value="#1e272e" onchange="renderGarment()">
+      </div>
+
+      <div class="section-title" id="sec-7">7. 数据导出与保存</div>
+      <button id="btn-save" onclick="saveDesign()" style="background: linear-gradient(135deg, #e5a93c, #c88924); color: #0d0f14;">💾 保存版型参数至 Atelier Vault</button>
+    </div>
+
+  </div>
+
+  <!-- JAVASCRIPT 参数化渲染与 i18n 多语言逻辑 -->
+  <script>
+    // 语言翻译字典表 (i18n Dictionary)
+    const translations = {
+      zh: {
+        appTitle: "动态版型引擎",
+        sec1: "1. 工艺单命名",
+        sec2: "2. 收腰幅度 (Waist Cinch)",
+        sec3: "3. 肩宽调节 (Shoulder Width)",
+        sec4: "4. 袖长调节 (Sleeve Length)",
+        sec5: "5. 袖口胖瘦 (Sleeve Width)",
+        sec6: "6. 面料颜色",
+        sec7: "7. 数据导出与保存",
+        lblCinch: "腰部收进 (内收量):",
+        lblShoulder: "肩点外拓/内收:",
+        lblSleeveLen: "袖长拉伸:",
+        lblSleeveWid: "袖肥/肥瘦度:",
+        lblColor: "面料色值:",
+        btnSave: "💾 保存版型参数至 Atelier Vault",
+        shoulderSpec: "肩宽",
+        waistSpec: "腰围",
+        defaultName: "收腰意式剪裁西装",
+        saveMsg: "✨ 版型已成功保存至本地 Vault 数据库！"
+      },
+      en: {
+        appTitle: "Parametric Studio",
+        sec1: "1. Tech Pack Title",
+        sec2: "2. Waist Suppression",
+        sec3: "3. Shoulder Width",
+        sec4: "4. Sleeve Length",
+        sec5: "5. Sleeve Width",
+        sec6: "6. Fabric Color",
+        sec7: "7. Data Export & Save",
+        lblCinch: "Waist Cinch Inset:",
+        lblShoulder: "Shoulder Point Shift:",
+        lblSleeveLen: "Sleeve Length Ext:",
+        lblSleeveWid: "Sleeve Width Fit:",
+        lblColor: "Fabric Color Value:",
+        btnSave: "💾 Save Spec Sheet to Vault",
+        shoulderSpec: "Shoulder",
+        waistSpec: "Waist",
+        defaultName: "Italian Tailored Suit",
+        saveMsg: "✨ Spec sheet successfully saved to local Vault!"
+      }
+    };
+
+    let currentLang = 'zh';
+
+    // FUNCTION: 切换语言处理函数
+    function changeLanguage(langKey) {
+      currentLang = langKey;
+      const t = translations[langKey];
+
+      // 更新界面所有文本 DOM
+      document.getElementById('app-title').innerText = t.appTitle;
+      document.getElementById('sec-1').innerText = t.sec1;
+      document.getElementById('sec-2').innerText = t.sec2;
+      document.getElementById('sec-3').innerText = t.sec3;
+      document.getElementById('sec-4').innerText = t.sec4;
+      document.getElementById('sec-5').innerText = t.sec5;
+      document.getElementById('sec-6').innerText = t.sec6;
+      document.getElementById('sec-7').innerText = t.sec7;
+
+      document.getElementById('lbl-cinch').innerText = t.lblCinch;
+      document.getElementById('lbl-shoulder').innerText = t.lblShoulder;
+      document.getElementById('lbl-sleeve-len').innerText = t.lblSleeveLen;
+      document.getElementById('lbl-sleeve-wid').innerText = t.lblSleeveWid;
+      document.getElementById('lbl-color').innerText = t.lblColor;
+      document.getElementById('btn-save').innerText = t.btnSave;
+
+      // 重新触发图形渲染以更新 SVG 标注文字
+      renderGarment();
+    }
+
+    // FUNCTION: 核心版型几何渲染引擎
+    function renderGarment() {
+      const cinch = parseInt(document.getElementById('inputCinch').value);
+      const shoulderX = parseInt(document.getElementById('inputShoulder').value);
+      const sleeveLen = parseInt(document.getElementById('inputSleeveLen').value);
+      const sleeveWid = parseInt(document.getElementById('inputSleeveWid').value);
+      const fabricColor = document.getElementById('suitColor').value;
+      const t = translations[currentLang];
+
+      const rightShoulderX = 200 - shoulderX;
+
+      // 更新 Slider 旁的文本
+      const shoulderCm = (44 + (45 - shoulderX) * 0.2).toFixed(1);
+      const waistCm = (78 - cinch * 0.5).toFixed(1);
+
+      document.getElementById('val-cinch').innerText = cinch + ' px';
+      document.getElementById('val-shoulder').innerText = shoulderCm + ' cm';
+      document.getElementById('val-sleeve-len').innerText = sleeveLen + ' px';
+      document.getElementById('val-sleeve-wid').innerText = sleeveWid + ' px';
+
+      // 动态大身
+      const waistLeftX = 55 + cinch;
+      const waistRightX = 145 - cinch;
+
+      const jacketLeftD = `M ${shoulderX},85 C 65,80 85,78 87,78 L 87,240 C 70,245 ${waistLeftX + 5},242 ${shoulderX},232 C ${waistLeftX},170 ${shoulderX - 2},120 ${shoulderX},85 Z`;
+      const jacketRightD = `M ${rightShoulderX},85 C 135,80 115,78 113,78 L 113,240 C 130,245 ${waistRightX - 5},242 ${rightShoulderX},232 C ${waistRightX},170 ${rightShoulderX + 2},120 ${rightShoulderX},85 Z`;
+
+      document.getElementById('jacket-left').setAttribute('d', jacketLeftD);
+      document.getElementById('jacket-right').setAttribute('d', jacketRightD);
+      document.getElementById('shading-left').setAttribute('d', jacketLeftD);
+      document.getElementById('shading-right').setAttribute('d', jacketRightD);
+
+      // 动态袖子
+      const sleeveLeftD = `M ${shoulderX},85 L ${shoulderX - 20},${sleeveLen} L ${shoulderX - 20 + sleeveWid},${sleeveLen + 5} L ${shoulderX + 10},100 Z`;
+      const sleeveRightD = `M ${rightShoulderX},85 L ${rightShoulderX + 20},${sleeveLen} L ${rightShoulderX + 20 - sleeveWid},${sleeveLen + 5} L ${rightShoulderX - 10},100 Z`;
+
+      document.getElementById('sleeve-left').setAttribute('d', sleeveLeftD);
+      document.getElementById('sleeve-right').setAttribute('d', sleeveRightD);
+      document.getElementById('sleeve-left-shade').setAttribute('d', sleeveLeftD);
+      document.getElementById('sleeve-right-shade').setAttribute('d', sleeveRightD);
+
+      // 领口
+      const lapelLeftD = `M ${shoulderX},85 C 68,81 83,80 86,79 L 88,118 L 76,123 L 87,148 L 87,175 Z`;
+      const lapelRightD = `M ${rightShoulderX},85 C 132,81 117,80 114,79 L 112,118 L 124,123 L 113,148 L 113,175 Z`;
+
+      document.getElementById('lapel-left').setAttribute('d', lapelLeftD);
+      document.getElementById('lapel-right').setAttribute('d', lapelRightD);
+
+      // 省线
+      document.getElementById('dart-left').setAttribute('d', `M ${waistLeftX + 12},145 Q ${waistLeftX + 8},170 ${waistLeftX + 11},195`);
+      document.getElementById('dart-right').setAttribute('d', `M ${waistRightX - 12},145 Q ${waistRightX - 8},170 ${waistRightX - 11},195`);
+
+      // SVG 技术标注 (随语言改变文字)
+      document.getElementById('guide-shoulder').setAttribute('x1', shoulderX);
+      document.getElementById('guide-shoulder').setAttribute('x2', rightShoulderX);
+      document.getElementById('txt-shoulder').setAttribute('x', shoulderX + (rightShoulderX - shoulderX)/2 - 25);
+      document.getElementById('txt-shoulder').textContent = `${t.shoulderSpec}: ${shoulderCm}cm`;
+
+      document.getElementById('guide-waist').setAttribute('x1', waistLeftX);
+      document.getElementById('guide-waist').setAttribute('x2', waistRightX);
+      document.getElementById('txt-waist').setAttribute('x', waistLeftX + (waistRightX - waistLeftX)/2 - 22);
+      document.getElementById('txt-waist').textContent = `${t.waistSpec}: ${waistCm}cm`;
+
+      // 填充颜色
+      document.getElementById('jacket-left').setAttribute('fill', fabricColor);
+      document.getElementById('jacket-right').setAttribute('fill', fabricColor);
+      document.getElementById('jacket-center-overlap').setAttribute('fill', fabricColor);
+      document.getElementById('pants-path').setAttribute('fill', fabricColor);
+      document.getElementById('sleeve-left').setAttribute('fill', fabricColor);
+      document.getElementById('sleeve-right').setAttribute('fill', fabricColor);
+      document.querySelectorAll('.lapel-part').forEach(el => el.setAttribute('fill', fabricColor));
+    }
+
+    // 保存配置
+    function saveDesign() {
+      const title = document.getElementById('designName').value || 'Untitled Spec';
+      const config = {
+        name: title,
+        lang: currentLang,
+        cinch: document.getElementById('inputCinch').value,
+        shoulder: document.getElementById('inputShoulder').value,
+        sleeveLen: document.getElementById('inputSleeveLen').value,
+        sleeveWid: document.getElementById('inputSleeveWid').value,
+        color: document.getElementById('suitColor').value
+      };
+
+      localStorage.setItem('savedParametricSuit', JSON.stringify(config));
+      alert(translations[currentLang].saveMsg);
+    }
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedData = localStorage.getItem('savedParametricSuit');
+      if (savedData) {
+        const config = JSON.parse(savedData);
+        if (config.lang) {
+          currentLang = config.lang;
+          document.getElementById('langSelect').value = currentLang;
+        }
+        document.getElementById('designName').value = config.name;
+        document.getElementById('inputCinch').value = config.cinch;
+        document.getElementById('inputShoulder').value = config.shoulder;
+        document.getElementById('inputSleeveLen').value = config.sleeveLen;
+        document.getElementById('inputSleeveWid').value = config.sleeveWid;
+        document.getElementById('suitColor').value = config.color;
+      }
+      changeLanguage(currentLang);
+    });
+  </script>
+</body>
+</html>

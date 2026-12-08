@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>超级解压站 - Mobile Stress Relief</title>
+  <style>
+    /* ==========================================
+       1. GLOBAL MOBILE STYLES
+       ========================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      /* Padding bottom creates space so content doesn't hide behind the bottom nav bar */
+      padding: 15px 15px 90px 15px; 
+      background-color: #1a1a24;
+      color: #ffffff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    /* TOP CONTROLS (Language Selector) */
+    .top-bar {
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .lang-select {
+      background-color: #2f3542;
+      color: #ffffff;
+      border: 1px solid #57606f;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    h1 {
+      color: #ff4757;
+      letter-spacing: 1px;
+      margin-bottom: 5px;
+      margin-top: 0;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    p.subtitle {
+      color: #a4b0be;
+      margin-top: 0;
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* ==========================================
+       2. DISPLAY & COUNTER BOARD
+       ========================================== */
+    .counter-board {
+      width: 100%;
+      max-width: 450px;
+      background-color: #2f3542;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      margin-bottom: 15px;
+      border: 2px solid #57606f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+
+    .counter-board span.highlight {
+      color: #ffa502;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .btn-clear {
+      background-color: #ff6b81;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    .anger-bar-bg {
+      width: 100px;
+      height: 14px;
+      background-color: #57606f;
+      border-radius: 7px;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .anger-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ffa502, #ff4757);
+      transition: width 0.15s ease-out;
+    }
+
+    /* ==========================================
+       3. MAIN STAGE AREA (RESPONSIVE)
+       ========================================== */
+    .stage-container {
+      width: 100%;
+      max-width: 450px;
+      /* Uses responsive aspect ratio for screen size adaptability */
+      height: 320px;
+      background-color: #2f3542;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 50px;
+      background-color: #57606f;
+      border-top: 4px solid #747d8c;
+    }
+
+    .mode-scene {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .mode-scene.active { display: block; }
+
+    /* CHARACTER ANIMATIONS */
+    .character-area {
+      position: absolute;
+      bottom: 50px;
+      left: 15%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.12s ease;
+    }
+
+    .stick-figure {
+      font-size: 70px;
+      line-height: 1;
+      transform: scaleX(-1);
+    }
+
+    .character-area.lifting { transform: translateY(-20px); }
+    .character-area.smashing { transform: translateY(10px) rotate(-10deg); }
+    .character-area.flipping { transform: translateY(-15px) rotate(-15deg); }
+
+    /* MODE 1: POT */
+    .pot {
+      font-size: 55px;
+      position: absolute;
+      bottom: 50px;
+      left: 55%;
+      cursor: pointer;
+      transition: all 0.12s ease-in;
+      transform-origin: center bottom;
+    }
+
+    .pot.lifted { transform: translate(-30px, -100px) rotate(-20deg); }
+    .pot.smashed { transform: translate(40px, 0px) scale(0); opacity: 0; }
+
+    .shard {
+      position: absolute;
+      font-size: 20px;
+      bottom: 60px;
+      left: 65%;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.35s ease;
+    }
+
+    .shard.fly {
+      opacity: 1;
+      transform: translate(var(--dx), var(--dy)) rotate(var(--dr));
+    }
+
+    /* MODE 2: TABLE */
+    .table-container {
+      position: absolute;
+      bottom: 50px;
+      left: 45%;
+      cursor: pointer;
+      transform-origin: left bottom;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .table-container.flipped { transform: rotate(-120deg) translateY(-30px); }
+    .table { font-size: 65px; line-height: 1; }
+
+    .table-item {
+      position: absolute;
+      font-size: 26px;
+      bottom: 110px;
+      pointer-events: none;
+      opacity: 1;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.35s ease;
+    }
+
+    .item-laptop { left: 48%; }
+    .item-book   { left: 60%; }
+    .item-hw     { left: 72%; }
+
+    .table-item.fly {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) rotate(var(--dr));
+    }
+
+    /* MODE 3: DRUM */
+    .drum-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .drum {
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, #f5cd79 0%, #e67e22 70%, #d35400 100%);
+      border: 8px solid #8e44ad;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 8px 0 #5e2750, 0 12px 18px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.05s ease;
+    }
+
+    .drum.hit { transform: scale(0.95) translateY(4px); }
+
+    .drum-head {
+      width: 80%;
+      height: 80%;
+      border: 3px dashed #d35400;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .ripple {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.8);
+      top: 0; left: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ripple.active { animation: ripple-out 0.25s ease-out; }
+
+    @keyframes ripple-out {
+      0% { transform: scale(0.3); opacity: 1; }
+      100% { transform: scale(1.1); opacity: 0; }
+    }
+
+    .drumstick {
+      font-size: 50px;
+      position: absolute;
+      top: 25px;
+      pointer-events: none;
+      transition: transform 0.08s ease-in-out;
+    }
+
+    .stick-left {
+      left: 20%;
+      transform: rotate(-30deg) translateY(-20px);
+    }
+    .stick-left.strike { transform: rotate(15deg) translate(20px, 35px); }
+
+    .stick-right {
+      right: 20%;
+      transform: scaleX(-1) rotate(-30deg) translateY(-20px);
+    }
+    .stick-right.strike { transform: scaleX(-1) rotate(15deg) translate(20px, 35px); }
+
+    /* ==========================================
+       4. MOBILE ACTION BUTTONS (LARGE TOUCH TARGETS)
+       ========================================== */
+    .button-group {
+      width: 100%;
+      max-width: 450px;
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px; /* Enlarged for mobile fingers */
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #ff4757;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b33939;
+      transition: all 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b33939;
+    }
+
+    .btn:disabled {
+      background-color: #747d8c;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #2ed573;
+      box-shadow: 0 4px 0 #218c74;
+      display: none;
+    }
+
+    /* ==========================================
+       5. FIXED MOBILE BOTTOM NAVIGATION BAR
+       ========================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 70px;
+      background-color: #2f3542;
+      border-top: 2px solid #57606f;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.3);
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      border: none;
+      color: #a4b0be;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-item .icon {
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+
+    .nav-item.active {
+      color: #ff4757;
+      background-color: rgba(255, 71, 87, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 0. TOP CONTROLS (LANGUAGE SWITCHER) -->
+  <div class="top-bar">
+    <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <!-- 1. HEADER -->
+  <h1 id="app-title">超级解压站</h1>
+  <p id="app-subtitle" class="subtitle">摔瓦罐、掀桌子还是疯狂敲鼓？释放所有压力！</p>
+
+  <!-- 2. COUNTER & STATUS BOARD -->
+  <div id="counter-board" class="counter-board"></div>
+
+  <!-- 3. STAGE CONTAINER -->
+  <div class="stage-container">
+    <div id="stage-floor" class="floor"></div>
+
+    <!-- SCENE 1: POT -->
+    <div id="pot-mode" class="mode-scene active">
+      <div id="pot-character" class="character-area">
+        <div id="pot-char-emoji" class="stick-figure">🧍</div>
+      </div>
+      <div id="pot" class="pot" onclick="smashPot()">🏺</div>
+      <div id="shard1" class="shard" style="--dx: -60px; --dy: -50px; --dr: -180deg;">🏺</div>
+      <div id="shard2" class="shard" style="--dx: 60px; --dy: -80px; --dr: 240deg;">💥</div>
+      <div id="shard3" class="shard" style="--dx: 90px; --dy: -30px; --dr: 360deg;">🏺</div>
+      <div id="shard4" class="shard" style="--dx: -30px; --dy: -90px; --dr: -300deg;">💥</div>
+    </div>
+
+    <!-- SCENE 2: TABLE -->
+    <div id="table-mode" class="mode-scene">
+      <div id="table-character" class="character-area">
+        <div id="table-char-emoji" class="stick-figure">🧍</div>
+      </div>
+      <div id="item-laptop" class="table-item item-laptop" style="--dx: 80px; --dy: -120px; --dr: 540deg;">💻</div>
+      <div id="item-book"   class="table-item item-book"   style="--dx: 120px; --dy: -150px; --dr: -720deg;">📚</div>
+      <div id="item-hw"     class="table-item item-hw"     style="--dx: 160px; --dy: -80px; --dr: 360deg;">📝🔥</div>
+      <div id="table-container" class="table-container" onclick="flipTable()">
+        <div class="table">┬─┬</div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: DRUM -->
+    <div id="drum-mode" class="mode-scene">
+      <div class="drum-stage" onclick="hitDrum()">
+        <div id="stick-left" class="drumstick stick-left">🥢</div>
+        <div id="stick-right" class="drumstick stick-right">🥢</div>
+        <div id="drum" class="drum">
+          <div class="drum-head">
+            <div id="ripple" class="ripple"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ACTION BUTTONS (PRIMARY MOBILE TARGET) -->
+  <div class="button-group">
+    <button id="action-btn" class="btn" onclick="handleAction()">摔瓦罐！💥</button>
+    <button id="reset-anger-btn" class="btn btn-secondary" onclick="resetAnger()">重新拉满怒气 😡</button>
+  </div>
+
+  <!-- 5. FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button id="tab-pot" class="nav-item active" onclick="switchMode('pot-mode', this)">
+      <span class="icon">🏺</span>
+      <span class="label">摔瓦罐</span>
+    </button>
+    <button id="tab-table" class="nav-item" onclick="switchMode('table-mode', this)">
+      <span class="icon">┬─┬</span>
+      <span class="label">掀桌子</span>
+    </button>
+    <button id="tab-drum" class="nav-item" onclick="switchMode('drum-mode', this)">
+      <span class="icon">🥁</span>
+      <span class="label">打鼓</span>
+    </button>
+  </nav>
+
+  <!-- 6. JAVASCRIPT LOGIC (ORIGINAL LOGIC PRESERVED) -->
+  <script>
+    // ==========================================
+    // I18N DICTIONARY
+    // ==========================================
+    const i18n = {
+      zh: {
+        title: "超级解压站",
+        subtitle: "摔瓦罐、掀桌子还是疯狂敲鼓？释放所有压力！",
+        tabPot: "摔瓦罐",
+        tabTable: "掀桌子",
+        tabDrum: "打鼓",
+        potLabel: "累计摔碎瓦罐",
+        tableLabel: "累计掀桌",
+        angerLabel: "怒气值：",
+        clearBtn: "清零",
+        btnPot: "摔瓦罐！💥",
+        btnTable: "(╯°□°)╯ 掀桌！",
+        btnDrum: "敲鼓！🥁",
+        btnResetAnger: "重新拉满怒气 😡",
+        relaxedText: "0 (心情通畅! 😌)",
+        unitTimes: "次"
+      },
+      en: {
+        title: "Super Stress Relief",
+        subtitle: "Smash pots, flip tables, or hit drums? Release your stress!",
+        tabPot: "Smash Pot",
+        tabTable: "Flip Table",
+        tabDrum: "Play Drum",
+        potLabel: "Pots Smashed",
+        tableLabel: "Tables Flipped",
+        angerLabel: "Anger Level:",
+        clearBtn: "Reset",
+        btnPot: "Smash Pot! 💥",
+        btnTable: "(╯°□°)╯ Flip Table!",
+        btnDrum: "Hit Drum! 🥁",
+        btnResetAnger: "Refill Anger 😡",
+        relaxedText: "0 (Relaxed! 😌)",
+        unitTimes: "times"
+      }
+    };
+
+    // ==========================================
+    // GLOBAL STATE
+    // ==========================================
+    let currentLang = localStorage.getItem('appLang') || 'zh';
+    let currentMode = 'pot-mode';
+    let isAnimating = false;
+    let useLeftStick = true;
+
+    // LocalStorage Reading
+    let potCount = parseInt(localStorage.getItem('potSmashCount')) || 0;
+    let flipCount = parseInt(localStorage.getItem('tableFlipCount')) || 0;
+    let angerLevel = parseInt(localStorage.getItem('drumAngerLevel'));
+    if (isNaN(angerLevel)) angerLevel = 100;
+
+    const counterBoard = document.getElementById('counter-board');
+    const actionBtn = document.getElementById('action-btn');
+    const resetAngerBtn = document.getElementById('reset-anger-btn');
+    const floor = document.getElementById('stage-floor');
+    const langSelect = document.getElementById('lang-select');
+
+    // Initialize UI
+    langSelect.value = currentLang;
+    updateLanguageUI();
+    updateDisplay();
+
+    // ==========================================
+    // LANGUAGE SWITCHING
+    // ==========================================
+    function changeLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('appLang', lang);
+      updateLanguageUI();
+      updateDisplay();
+    }
+
+    function updateLanguageUI() {
+      const texts = i18n[currentLang];
+      document.getElementById('app-title').innerText = texts.title;
+      document.getElementById('app-subtitle').innerText = texts.subtitle;
+      
+      document.querySelector('#tab-pot .label').innerText = texts.tabPot;
+      document.querySelector('#tab-table .label').innerText = texts.tabTable;
+      document.querySelector('#tab-drum .label').innerText = texts.tabDrum;
+      
+      resetAngerBtn.innerText = texts.btnResetAnger;
+
+      if (currentMode === 'pot-mode') actionBtn.innerText = texts.btnPot;
+      else if (currentMode === 'table-mode') actionBtn.innerText = texts.btnTable;
+      else actionBtn.innerText = texts.btnDrum;
+    }
+
+    // ==========================================
+    // CLEAR COUNTERS
+    // ==========================================
+    function clearCount(type) {
+      if (type === 'pot') {
+        potCount = 0;
+        localStorage.setItem('potSmashCount', 0);
+      } else if (type === 'table') {
+        flipCount = 0;
+        localStorage.setItem('tableFlipCount', 0);
+      }
+      updateDisplay();
+    }
+
+    // ==========================================
+    // NAVIGATION SWITCHING
+    // ==========================================
+    function switchMode(modeId, btnElement) {
+      if (isAnimating) return;
+
+      currentMode = modeId;
+
+      document.querySelectorAll('.mode-scene').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(modeId).classList.add('active');
+      btnElement.classList.add('active');
+
+      floor.style.display = (currentMode === 'drum-mode') ? 'none' : 'block';
+      resetAngerBtn.style.display = (currentMode === 'drum-mode') ? 'block' : 'none';
+
+      const texts = i18n[currentLang];
+      if (currentMode === 'pot-mode') actionBtn.innerText = texts.btnPot;
+      else if (currentMode === 'table-mode') actionBtn.innerText = texts.btnTable;
+      else actionBtn.innerText = texts.btnDrum;
+
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      const texts = i18n[currentLang];
+      if (currentMode === 'pot-mode') {
+        counterBoard.innerHTML = `
+          <span>${texts.potLabel}</span>：<span class="highlight">${potCount}</span> ${texts.unitTimes}
+          <button class="btn-clear" onclick="clearCount('pot')">${texts.clearBtn}</button>
+        `;
+      } else if (currentMode === 'table-mode') {
+        counterBoard.innerHTML = `
+          <span>${texts.tableLabel}</span>：<span class="highlight">${flipCount}</span> ${texts.unitTimes}
+          <button class="btn-clear" onclick="clearCount('table')">${texts.clearBtn}</button>
+        `;
+      } else {
+        counterBoard.innerHTML = `
+          <span>${texts.angerLabel}</span>
+          <div class="anger-bar-bg">
+            <div class="anger-bar-fill" style="width: ${angerLevel}%"></div>
+          </div>
+          <span class="highlight">${angerLevel === 0 ? texts.relaxedText : angerLevel}</span>
+        `;
+      }
+    }
+
+    function handleAction() {
+      if (currentMode === 'pot-mode') smashPot();
+      else if (currentMode === 'table-mode') flipTable();
+      else hitDrum();
+    }
+
+    // ==========================================
+    // AUDIO SYNTHESIS (WEB AUDIO API)
+    // ==========================================
+    function playSmashSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = audioCtx.sampleRate * 0.25;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+
+        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        noise.start(); noise.stop(audioCtx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function playFlipSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.2);
+
+        gain.gain.setValueAtTime(1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+      } catch (e) {}
+    }
+
+    function playDrumSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.18);
+
+        gain.gain.setValueAtTime(1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // GAME CORE LOGIC
+    // ==========================================
+    function smashPot() {
+      if (isAnimating) return;
+      isAnimating = true;
+      actionBtn.disabled = true;
+
+      const character = document.getElementById('pot-character');
+      const charEmoji = document.getElementById('pot-char-emoji');
+      const pot = document.getElementById('pot');
+      const shards = [document.getElementById('shard1'), document.getElementById('shard2'), document.getElementById('shard3'), document.getElementById('shard4')];
+
+      character.classList.add('lifting');
+      pot.classList.add('lifted');
+      charEmoji.innerText = "😡";
+
+      setTimeout(() => {
+        character.classList.remove('lifting');
+        character.classList.add('smashing');
+        pot.classList.remove('lifted');
+        pot.classList.add('smashed');
+
+        playSmashSound();
+        shards.forEach(s => s.classList.add('fly'));
+
+        potCount++;
+        localStorage.setItem('potSmashCount', potCount);
+        updateDisplay();
+      }, 200);
+
+      setTimeout(() => {
+        shards.forEach(s => s.classList.remove('fly'));
+        pot.classList.remove('smashed');
+        character.classList.remove('smashing');
+        charEmoji.innerText = "🧍";
+
+        isAnimating = false;
+        actionBtn.disabled = false;
+      }, 450);
+    }
+
+    function flipTable() {
+      if (isAnimating) return;
+      isAnimating = true;
+      actionBtn.disabled = true;
+
+      const character = document.getElementById('table-character');
+      const charEmoji = document.getElementById('table-char-emoji');
+      const tableContainer = document.getElementById('table-container');
+      const items = [document.getElementById('item-laptop'), document.getElementById('item-book'), document.getElementById('item-hw')];
+
+      character.classList.add('flipping');
+      charEmoji.innerText = "🤬";
+
+      setTimeout(() => {
+        tableContainer.classList.add('flipped');
+        playFlipSound();
+        items.forEach(item => item.classList.add('fly'));
+
+        flipCount++;
+        localStorage.setItem('tableFlipCount', flipCount);
+        updateDisplay();
+      }, 120);
+
+      setTimeout(() => {
+        tableContainer.classList.remove('flipped');
+        items.forEach(item => item.classList.remove('fly'));
+        character.classList.remove('flipping');
+        charEmoji.innerText = "🧍";
+
+        isAnimating = false;
+        actionBtn.disabled = false;
+      }, 450);
+    }
+
+    function hitDrum() {
+      const drum = document.getElementById('drum');
+      const ripple = document.getElementById('ripple');
+      const stickLeft = document.getElementById('stick-left');
+      const stickRight = document.getElementById('stick-right');
+
+      playDrumSound();
+
+      drum.classList.add('hit');
+      setTimeout(() => drum.classList.remove('hit'), 50);
+
+      ripple.classList.remove('active');
+      void ripple.offsetWidth;
+      ripple.classList.add('active');
+
+      if (useLeftStick) {
+        stickLeft.classList.add('strike');
+        setTimeout(() => stickLeft.classList.remove('strike'), 80);
+      } else {
+        stickRight.classList.add('strike');
+        setTimeout(() => stickRight.classList.remove('strike'), 80);
+      }
+      useLeftStick = !useLeftStick;
+
+      if (angerLevel > 0) {
+        angerLevel--;
+        localStorage.setItem('drumAngerLevel', angerLevel);
+        updateDisplay();
+      }
+    }
+
+    function resetAnger() {
+      angerLevel = 100;
+      localStorage.setItem('drumAngerLevel', angerLevel);
+      updateDisplay();
+    }
+
+    // Keyboard support for spacebar
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && currentMode === 'drum-mode') {
+        hitDrum();
+      }
+    });
+  </script>
+</body>
+</html>

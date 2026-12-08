@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cute Bakery Clicker</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS STYLING: Mobile-First Responsive Design & Touch Targets
+       ------------------------------------------------------------- */
+
+    /* RESET & BASE LAYOUT */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* MAIN BACKGROUND: Soft pink background with single-column vertical alignment */
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Fredoka', cursive, sans-serif;
+      background-color: #ffdeeb; /* Line 22: Light pastel pink background */
+      color: #5d4037; /* Warm chocolate brown text */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 15px 15px 80px 15px; /* Bottom padding prevents nav bar overlap */
+    }
+
+    /* TITLE STYLING: Cute pastel blue header */
+    h1 {
+      margin: 10px 0 15px 0;
+      color: #3a86ff;
+      text-shadow: 2px 2px #ffffff;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    /* CARD STRUCTURE FOR VIEWS - Single Vertical Column Layout */
+    .view-card {
+      background-color: #ffffff;
+      border: 3px solid #fbcfe8;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 8px 15px rgba(244, 114, 182, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* INSTRUCTIONS BANNER */
+    .instructions {
+      background-color: #fff7ed;
+      border: 2px dashed #ff8a65;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 0.85rem;
+      color: #d84315;
+      line-height: 1.4;
+      text-align: left;
+      width: 100%;
+    }
+
+    /* STATS DISPLAY CARD: Cute pastel blue container */
+    .dashboard {
+      background-color: #e0f2fe; /* Soft light blue */
+      border: 4px solid #bae6fd;
+      padding: 12px 20px;
+      border-radius: 25px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(244, 114, 182, 0.2);
+      width: 100%;
+    }
+
+    .sweet-count {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #ec4899; /* Bright pink numbers */
+    }
+
+    .sps-count {
+      font-size: 0.95rem;
+      color: #0284c7;
+      font-weight: bold;
+    }
+
+    /* THE MAIN CLICKABLE ITEM (TOUCH TARGET) */
+    .main-button {
+      font-size: 6.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      outline: none;
+      padding: 20px;
+      filter: drop-shadow(0 10px 10px rgba(236, 72, 153, 0.3));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* CLICK ANIMATION: Bouncy effect when tapped */
+    .main-button:active {
+      transform: scale(0.85) rotate(-5deg);
+    }
+
+    /* SHOP AREA CONTAINER: Single Vertical Column Layout */
+    .shop {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* INDIVIDUAL UPGRADE CARD */
+    .upgrade-card {
+      background-color: #fafafa;
+      border: 2px solid #fbcfe8;
+      border-radius: 16px;
+      padding: 12px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .upgrade-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #0284c7;
+    }
+
+    .upgrade-card p {
+      margin: 2px 0;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    /* UPGRADE BUY BUTTONS (ENLARGED FOR TOUCH TARGETS) */
+    .buy-btn {
+      background-color: #f472b6; /* Vibrant pink button */
+      color: white;
+      border: none;
+      padding: 12px;
+      min-height: 48px; /* Minimum touch height */
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #db2777;
+      transition: all 0.1s ease;
+      width: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .buy-btn:active {
+      box-shadow: 0 1px 0 #db2777;
+      transform: translateY(3px);
+    }
+
+    /* DISABLED BUTTON STATE: Soft grayish blue when unaffordable */
+    .buy-btn:disabled {
+      background-color: #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      background: #ffffff;
+      border: 2px solid #f472b6;
+      color: #f472b6;
+      padding: 10px 16px;
+      min-height: 44px;
+      border-radius: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 5px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .reset-btn:active, .reset-btn:hover {
+      background-color: #f472b6;
+      color: white;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #ffffff;
+      border-top: 3px solid #fbcfe8;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.05);
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 50%;
+      height: 100%;
+      cursor: pointer;
+      gap: 2px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item span {
+      font-size: 1.3rem;
+    }
+
+    .nav-item.active {
+      color: #ec4899;
+      background-color: #fff0f6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- -------------------------------------------------------------
+       HTML STRUCTURE: Cute Header, Stats Board, Clicker, & Nav Bar
+       ------------------------------------------------------------- -->
+  <h1>🌸 Cute Sweet Bakery 🧋</h1>
+
+  <!-- TAB 1: BAKE / MAIN CLICKER VIEW -->
+  <div id="bakeView" class="view-card">
+    
+    <!-- PLAYER INSTRUCTIONS -->
+    <div class="instructions">
+      <strong>📖 How to Play:</strong><br>
+      • Tap the cupcake (🧁) to earn sweets!<br>
+      • Switch to the <strong>Shop</strong> tab below to buy automated baking helpers.<br>
+      • Helpers bake sweets automatically every second even while idle!
+    </div>
+
+    <!-- THE DISPLAY AREA: Shows current score and automated rate -->
+    <div class="dashboard">
+      <div class="sweet-count" id="scoreCount">0 Sweets</div>
+      <div class="sps-count" id="spsCount">0 per second</div>
+    </div>
+
+    <!-- THE TAP TARGET: Primary clickable item -->
+    <button class="main-button" id="clickerBtn" title="Click for sweets!">🧁</button>
+  </div>
+
+  <!-- TAB 2: SHOP / UPGRADES VIEW -->
+  <div id="shopView" class="view-card hidden">
+    <h2 style="color: #0284c7; margin-bottom: 5px;">Bakery Shop 🏪</h2>
+
+    <!-- UPGRADE SHOP AREA -->
+    <div class="shop">
+      
+      <!-- UPGRADE 1: Cute Helper -->
+      <div class="upgrade-card">
+        <div>
+          <h3>Kitty Helper 🐱</h3>
+          <p>+1 Sweet/sec</p>
+          <p>Owned: <span id="helperCount">0</span></p>
+        </div>
+        <button class="buy-btn" id="buyHelper">Cost: 15</button>
+      </div>
+
+      <!-- UPGRADE 2: Boba Station -->
+      <div class="upgrade-card">
+        <div>
+          <h3>Boba Shop 🧋</h3>
+          <p>+5 Sweets/sec</p>
+          <p>Owned: <span id="bobaCount">0</span></p>
+        </div>
+        <button class="buy-btn" id="buyBoba">Cost: 100</button>
+      </div>
+
+      <!-- UPGRADE 3: Magic Oven -->
+      <div class="upgrade-card">
+        <div>
+          <h3>Magic Oven 🎀</h3>
+          <p>+20 Sweets/sec</p>
+          <p>Owned: <span id="ovenCount">0</span></p>
+        </div>
+        <button class="buy-btn" id="buyOven">Cost: 500</button>
+      </div>
+
+    </div>
+
+    <!-- RESET DATA BUTTON -->
+    <button class="reset-btn" id="resetBtn">Start Over</button>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navBake" onclick="switchTab('bake')">
+      <span>🧁</span> Bake
+    </button>
+    <button class="nav-item" id="navShop" onclick="switchTab('shop')">
+      <span>🛍️</span> Shop
+    </button>
+  </nav>
+
+  <!-- -------------------------------------------------------------
+       JAVASCRIPT: Game Logic, Upgrades, Tab Navigation, & LocalStorage
+       ------------------------------------------------------------- -->
+  <script>
+    // -------------------------------------------------------------
+    // 1. GAME STATE: Storing points and purchase counts
+    // -------------------------------------------------------------
+    let sweets = 0;
+    
+    let helpers = 0;
+    let bobas = 0;
+    let ovens = 0;
+
+    let helperCost = 15;
+    let bobaCost = 100;
+    let ovenCost = 500;
+
+    // -------------------------------------------------------------
+    // 2. DOM ELEMENTS: Selecting HTML elements to update live
+    // -------------------------------------------------------------
+    const scoreCountEl = document.getElementById('scoreCount');
+    const spsCountEl = document.getElementById('spsCount');
+    const clickerBtn = document.getElementById('clickerBtn');
+
+    const buyHelperBtn = document.getElementById('buyHelper');
+    const buyBobaBtn = document.getElementById('buyBoba');
+    const buyOvenBtn = document.getElementById('buyOven');
+
+    const helperCountEl = document.getElementById('helperCount');
+    const bobaCountEl = document.getElementById('bobaCount');
+    const ovenCountEl = document.getElementById('ovenCount');
+
+    const resetBtn = document.getElementById('resetBtn');
+
+    const bakeView = document.getElementById('bakeView');
+    const shopView = document.getElementById('shopView');
+    const navBake = document.getElementById('navBake');
+    const navShop = document.getElementById('navShop');
+
+    // -------------------------------------------------------------
+    // 3. NAVIGATION TAB SYSTEM
+    // -------------------------------------------------------------
+    function switchTab(tab) {
+      if (tab === 'bake') {
+        bakeView.classList.remove('hidden');
+        shopView.classList.add('hidden');
+        navBake.classList.add('active');
+        navShop.classList.remove('active');
+      } else if (tab === 'shop') {
+        shopView.classList.remove('hidden');
+        bakeView.classList.add('hidden');
+        navShop.classList.add('active');
+        navBake.classList.remove('active');
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 4. PERSISTENCE: Saving/Loading progress with browser localStorage
+    // -------------------------------------------------------------
+    function saveData() {
+      const gameState = {
+        sweets: sweets,
+        helpers: helpers,
+        bobas: bobas,
+        ovens: ovens,
+        helperCost: helperCost,
+        bobaCost: bobaCost,
+        ovenCost: ovenCost
+      };
+      localStorage.setItem('cuteBakerySave', JSON.stringify(gameState));
+    }
+
+    function loadData() {
+      const savedState = localStorage.getItem('cuteBakerySave');
+      if (savedState) {
+        const parsed = JSON.parse(savedState);
+        sweets = parsed.sweets || 0;
+        helpers = parsed.helpers || 0;
+        bobas = parsed.bobas || 0;
+        ovens = parsed.ovens || 0;
+        helperCost = parsed.helperCost || 15;
+        bobaCost = parsed.bobaCost || 100;
+        ovenCost = parsed.ovenCost || 500;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 5. CORE MECHANICS: Calculating total rate per second and updating UI
+    // -------------------------------------------------------------
+    function calculateSPS() {
+      return (helpers * 1) + (bobas * 5) + (ovens * 20);
+    }
+
+    function updateUI() {
+      scoreCountEl.textContent = Math.floor(sweets) + " Sweets";
+      spsCountEl.textContent = calculateSPS() + " per second";
+
+      helperCountEl.textContent = helpers;
+      bobaCountEl.textContent = bobas;
+      ovenCountEl.textContent = ovens;
+
+      buyHelperBtn.textContent = "Cost: " + helperCost;
+      buyBobaBtn.textContent = "Cost: " + bobaCost;
+      buyOvenBtn.textContent = "Cost: " + ovenCost;
+
+      // Enable or disable buttons based on current points
+      buyHelperBtn.disabled = sweets < helperCost;
+      buyBobaBtn.disabled = sweets < bobaCost;
+      buyOvenBtn.disabled = sweets < ovenCost;
+    }
+
+    // -------------------------------------------------------------
+    // 6. EVENT LISTENERS: Responding to button taps
+    // -------------------------------------------------------------
+    // Click main cupcake
+    clickerBtn.addEventListener('click', () => {
+      sweets += 1;
+      updateUI();
+      saveData();
+    });
+
+    // Buy Kitty Helper
+    buyHelperBtn.addEventListener('click', () => {
+      if (sweets >= helperCost) {
+        sweets -= helperCost;
+        helpers++;
+        helperCost = Math.floor(helperCost * 1.15); // Increases cost by 15%
+        updateUI();
+        saveData();
+      }
+    });
+
+    // Buy Boba Shop
+    buyBobaBtn.addEventListener('click', () => {
+      if (sweets >= bobaCost) {
+        sweets -= bobaCost;
+        bobas++;
+        bobaCost = Math.floor(bobaCost * 1.15);
+        updateUI();
+        saveData();
+      }
+    });
+
+    // Buy Magic Oven
+    buyOvenBtn.addEventListener('click', () => {
+      if (sweets >= ovenCost) {
+        sweets -= ovenCost;
+        ovens++;
+        ovenCost = Math.floor(ovenCost * 1.15);
+        updateUI();
+        saveData();
+      }
+    });
+
+    // Reset progress
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem('cuteBakerySave');
+      sweets = 0;
+      helpers = 0;
+      bobas = 0;
+      ovens = 0;
+      helperCost = 15;
+      bobaCost = 100;
+      ovenCost = 500;
+      updateUI();
+    });
+
+    // -------------------------------------------------------------
+    // 7. GAME LOOP: Passive income addition every second
+    // -------------------------------------------------------------
+    setInterval(() => {
+      sweets += calculateSPS();
+      updateUI();
+      saveData();
+    }, 1000);
+
+    // Initial setup when page starts
+    loadData();
+    updateUI();
+  </script>
+</body>
+</html>

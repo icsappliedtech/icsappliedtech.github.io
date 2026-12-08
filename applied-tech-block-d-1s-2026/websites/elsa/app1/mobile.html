@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Art Canvas</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS STYLING: Mobile-First Responsive Layout & Touch Target Updates
+       ------------------------------------------------------------- */
+
+    /* RESETS DEFAULT MARGINS AND BOX MODEL */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* CENTERS APP CONTENT IN A SINGLE COLUMN WITH BOTTOM PADDING FOR NAV */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 15px 80px 15px; /* Bottom padding prevents nav bar overlap */
+    }
+
+    h1 {
+      margin: 10px 0 15px 0;
+      font-size: 1.6rem;
+      text-align: center;
+    }
+
+    /* CONTROLS PANEL: Single column layout with enlarged touch targets */
+    .controls {
+      background-color: #16213e;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column; /* Reorganized into a single vertical column */
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .color-picker-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: bold;
+    }
+
+    /* ENLARGED TOUCH TARGET: Color picker input styling */
+    input[type="color"] {
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      width: 48px;  /* Minimum recommended tap target size */
+      height: 48px; /* Minimum recommended tap target size */
+      cursor: pointer;
+      background: none;
+    }
+
+    /* ENLARGED TOUCH TARGET: Action button styling */
+    button {
+      background-color: #e94560;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      min-height: 48px; /* Minimum height for standard touch interaction */
+      width: 100%;     /* Spans full width inside controls panel for easy tapping */
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active, button:hover {
+      background-color: #ff6b81;
+      transform: scale(0.98);
+    }
+
+    /* CANVAS GRID WRAPPER: Responsive sizing for mobile screens */
+    .canvas-container {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* CANVAS GRID: Uses CSS Grid to make a 16x16 square layout */
+    #canvas {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr); /* Uses fractional units for flexible scaling */
+      grid-template-rows: repeat(16, 1fr);
+      gap: 1px;
+      background-color: #0f3460;
+      padding: 5px;
+      border-radius: 8px;
+      width: 100%;
+      aspect-ratio: 1 / 1; /* Keeps the grid a perfect square on all devices */
+    }
+
+    /* INDIVIDUAL PIXEL SQUARES: Dynamic width and height matching grid fraction */
+    .pixel {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #16213e;
+      border-top: 2px solid #0f3460;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      font-weight: bold;
+      width: 50%;
+      height: 100%;
+      cursor: pointer;
+      gap: 3px;
+      border-radius: 0;
+    }
+
+    .nav-item.active {
+      color: #e94560;
+      background-color: #0f3460;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- -------------------------------------------------------------
+       HTML STRUCTURE: The user interface elements
+       ------------------------------------------------------------- -->
+  <h1>Pixel Art Canvas</h1>
+
+  <!-- CONTROL PANEL AREA -->
+  <div class="controls">
+    <div class="color-picker-wrapper">
+      <label for="colorPicker">Pick Color: </label>
+      <input type="color" id="colorPicker" value="#000000">
+    </div>
+    <button id="clearBtn">Clear Canvas</button>
+  </div>
+
+  <!-- THE CANVAS: Where JavaScript generates the grid squares -->
+  <div class="canvas-container">
+    <div id="canvas"></div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active">
+      <span>🎨</span> Canvas
+    </button>
+    <button class="nav-item">
+      <span>⚙️</span> Settings
+    </button>
+  </nav>
+
+  <!-- -------------------------------------------------------------
+       JAVASCRIPT: Handles interactivity and game logic
+       ------------------------------------------------------------- -->
+  <script>
+    // SELECTING HTML ELEMENTS
+    const canvas = document.getElementById('canvas');
+    const colorPicker = document.getElementById('colorPicker');
+    const clearBtn = document.getElementById('clearBtn');
+
+    // VARIABLE: Defines the grid dimensions (16x16)
+    const gridSize = 16;
+
+    // FUNCTION: Creates the grid of pixels dynamically
+    function createGrid() {
+      // Loop 256 times (16 x 16) to make 256 pixel squares
+      for (let i = 0; i < gridSize * gridSize; i++) {
+        // Create a new <div> element in memory
+        const pixel = document.createElement('div');
+        
+        // Add the 'pixel' CSS class to give it size and background color
+        pixel.classList.add('pixel');
+
+        // EVENT LISTENER: Listens for clicks on individual pixels
+        pixel.addEventListener('click', function() {
+          // Change clicked pixel color to currently selected picker color
+          pixel.style.backgroundColor = colorPicker.value;
+        });
+
+        // Add the newly created pixel div into the main canvas container
+        canvas.appendChild(pixel);
+      }
+    }
+
+    // EVENT LISTENER: Clears all pixels back to white
+    clearBtn.addEventListener('click', function() {
+      // Select all pixel elements on the page
+      const pixels = document.querySelectorAll('.pixel');
+      
+      // Loop through each pixel and reset its background to white
+      pixels.forEach(function(pixel) {
+        pixel.style.backgroundColor = '#ffffff';
+      });
+    });
+
+    // INITIALIZE: Run grid creation function when page loads
+    createGrid();
+  </script>
+</body>
+</html>

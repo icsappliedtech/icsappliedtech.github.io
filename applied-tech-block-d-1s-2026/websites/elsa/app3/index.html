@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sun & Rain Garden</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS STYLING: Game Layouts, Plant Displays, & Mini-Game Grid
+       ------------------------------------------------------------- */
+
+    /* MAIN BACKGROUND AND CENTERING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0fdf4; /* Light mint background */
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #166534;
+    }
+
+    /* CARD STRUCTURE FOR SCREENS */
+    .card {
+      background-color: #ffffff;
+      border: 3px solid #bbf7d0;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* SELECTION GRID (4 SEEDS) */
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .seed-btn {
+      background-color: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 2.2rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .seed-btn:hover {
+      transform: scale(1.05);
+      border-color: #22c55e;
+      background-color: #dcfce7;
+    }
+
+    .seed-btn small {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #334155;
+      margin-top: 5px;
+    }
+
+    /* INVENTORY BAGS */
+    .inventory-bar {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+    }
+
+    .inventory-badge {
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.9rem;
+    }
+
+    .water-badge {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .sun-badge {
+      background-color: #fef9c3;
+      color: #a16207;
+    }
+
+    /* PLANT DISPLAY */
+    .plant-display {
+      font-size: 6rem;
+      margin: 10px 0;
+      user-select: none;
+    }
+
+    /* PROGRESS BARS */
+    .stat-group {
+      margin: 8px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .bar-bg {
+      background-color: #e2e8f0;
+      border-radius: 10px;
+      height: 16px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .water-fill { background-color: #0ea5e9; }
+    .sun-fill { background-color: #eab308; }
+    .growth-fill { background-color: #22c55e; }
+
+    /* ACTION BUTTONS */
+    .btn {
+      background-color: #22c55e;
+      color: white;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn:hover { background-color: #16a34a; }
+    .btn-blue { background-color: #0ea5e9; }
+    .btn-blue:hover { background-color: #0284c7; }
+    .btn-yellow { background-color: #eab308; }
+    .btn-yellow:hover { background-color: #ca8a04; }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    /* MINI-GAME GRID */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .hole {
+      height: 80px;
+      background-color: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      margin-top: 15px;
+      background: none;
+      border: 1px solid #94a3b8;
+      color: #64748b;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- -------------------------------------------------------------
+       HTML STRUCTURE: Seed Picker, Garden Board, & Resource Game
+       ------------------------------------------------------------- -->
+  <h1>🌱 Sun & Rain Garden</h1>
+
+  <!-- SCREEN 1: Choose Seed -->
+  <div id="choiceScreen" class="card">
+    <h2>Select Your Seed</h2>
+    <div class="seed-grid">
+      <button class="seed-btn" onclick="selectPlant('Sunflower', '🌻')">🌱<small>Sunflower</small></button>
+      <button class="seed-btn" onclick="selectPlant('Cactus', '🌵')">🌱<small>Cactus</small></button>
+      <button class="seed-btn" onclick="selectPlant('Rose', '🌹')">🌱<small>Rose</small></button>
+      <button class="seed-btn" onclick="selectPlant('Strawberry', '🍓')">🌱<small>Strawberry</small></button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Main Garden Dashboard -->
+  <div id="gardenScreen" class="card hidden">
+    <h2 id="plantTitle">Your Plant</h2>
+    
+    <!-- Inventories -->
+    <div class="inventory-bar">
+      <div class="inventory-badge water-badge">💧 Water: <span id="waterCount">0</span></div>
+      <div class="inventory-badge sun-badge">☀️ Sunshine: <span id="sunCount">0</span></div>
+    </div>
+
+    <div class="plant-display" id="plantDisplay">🌱</div>
+    <p id="stageLabel" style="font-weight: bold; margin: 0;">Stage: Seed</p>
+
+    <!-- Hydration Bar -->
+    <div class="stat-group">
+      <span class="stat-label" id="waterLabel">Hydration: 50%</span>
+      <div class="bar-bg">
+        <div id="waterBar" class="bar-fill water-fill"></div>
+      </div>
+    </div>
+
+    <!-- Sunlight Bar -->
+    <div class="stat-group">
+      <span class="stat-label" id="sunLabel">Sunlight: 50%</span>
+      <div class="bar-bg">
+        <div id="sunBar" class="bar-fill sun-fill"></div>
+      </div>
+    </div>
+
+    <!-- Growth Progress Bar -->
+    <div class="stat-group">
+      <span class="stat-label" id="growthLabel">Growth: 0%</span>
+      <div class="bar-bg">
+        <div id="growthBar" class="bar-fill growth-fill"></div>
+      </div>
+    </div>
+
+    <!-- Care Controls -->
+    <div class="actions-grid">
+      <button class="btn btn-blue" id="playGameBtn" style="grid-column: span 2;">🌧️ Catch Weather (Play Game)</button>
+      <button class="btn btn-blue" id="waterPlantBtn">💧 Water Plant</button>
+      <button class="btn btn-yellow" id="sunPlantBtn">☀️ Give Sun</button>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Start Over</button>
+  </div>
+
+  <!-- SCREEN 3: Weather Catching Mini-Game -->
+  <div id="gameScreen" class="card hidden">
+    <h2>Catch Clouds & Sun Rays! 🌦️</h2>
+    <p>Tap rain clouds (🌧️) for water and suns (☀️) for sunshine!</p>
+    <h3>Time: <span id="timeLeft">10</span>s | 💧: <span id="caughtWater">0</span> | ☀️: <span id="caughtSun">0</span></h3>
+
+    <div class="game-grid">
+      <div class="hole" onclick="catchTarget(0)" id="hole0"></div>
+      <div class="hole" onclick="catchTarget(1)" id="hole1"></div>
+      <div class="hole" onclick="catchTarget(2)" id="hole2"></div>
+      <div class="hole" onclick="catchTarget(3)" id="hole3"></div>
+      <div class="hole" onclick="catchTarget(4)" id="hole4"></div>
+      <div class="hole" onclick="catchTarget(5)" id="hole5"></div>
+      <div class="hole" onclick="catchTarget(6)" id="hole6"></div>
+      <div class="hole" onclick="catchTarget(7)" id="hole7"></div>
+      <div class="hole" onclick="catchTarget(8)" id="hole8"></div>
+    </div>
+  </div>
+
+  <!-- -------------------------------------------------------------
+       JAVASCRIPT: Garden State, Dual Mini-Game Engine, & Saving
+       ------------------------------------------------------------- -->
+  <script>
+    // -------------------------------------------------------------
+    // 1. GAME STATE: Object tracking resources and progress
+    // -------------------------------------------------------------
+    let plant = {
+      name: '',
+      finalEmoji: '',
+      waterBucket: 3,
+      sunBucket: 3,
+      hydration: 50,
+      sunlight: 50,
+      growth: 0
+    };
+
+    let gameTimer = null;
+    let spawnTimer = null;
+    let timeLeft = 10;
+    let sessionWater = 0;
+    let sessionSun = 0;
+    let activeHole = -1;
+    let activeType = ''; // Tracks whether 'cloud' or 'sun' spawned
+
+    // -------------------------------------------------------------
+    // 2. DOM ELEMENTS
+    // -------------------------------------------------------------
+    const choiceScreen = document.getElementById('choiceScreen');
+    const gardenScreen = document.getElementById('gardenScreen');
+    const gameScreen = document.getElementById('gameScreen');
+
+    const plantTitle = document.getElementById('plantTitle');
+    const plantDisplay = document.getElementById('plantDisplay');
+    const stageLabel = document.getElementById('stageLabel');
+    const waterCount = document.getElementById('waterCount');
+    const sunCount = document.getElementById('sunCount');
+
+    const waterBar = document.getElementById('waterBar');
+    const sunBar = document.getElementById('sunBar');
+    const growthBar = document.getElementById('growthBar');
+
+    const waterLabel = document.getElementById('waterLabel');
+    const sunLabel = document.getElementById('sunLabel');
+    const growthLabel = document.getElementById('growthLabel');
+
+    // -------------------------------------------------------------
+    // 3. SELECTION & UI UPDATES
+    // -------------------------------------------------------------
+    function selectPlant(name, finalEmoji) {
+      plant.name = name;
+      plant.finalEmoji = finalEmoji;
+      plant.waterBucket = 3;
+      plant.sunBucket = 3;
+      plant.hydration = 50;
+      plant.sunlight = 50;
+      plant.growth = 0;
+
+      saveData();
+      showGardenScreen();
+    }
+
+    function showGardenScreen() {
+      choiceScreen.classList.add('hidden');
+      gameScreen.classList.add('hidden');
+      gardenScreen.classList.remove('hidden');
+
+      plantTitle.textContent = "Your " + plant.name;
+      updateUI();
+    }
+
+    function updateUI() {
+      waterCount.textContent = plant.waterBucket;
+      sunCount.textContent = plant.sunBucket;
+
+      waterBar.style.width = plant.hydration + '%';
+      sunBar.style.width = plant.sunlight + '%';
+      growthBar.style.width = plant.growth + '%';
+
+      waterLabel.textContent = "Hydration: " + Math.floor(plant.hydration) + "%";
+      sunLabel.textContent = "Sunlight: " + Math.floor(plant.sunlight) + "%";
+      growthLabel.textContent = "Growth: " + Math.floor(plant.growth) + "%";
+
+      // Stages
+      if (plant.growth < 35) {
+        plantDisplay.textContent = "🌱";
+        stageLabel.textContent = "Stage: Seed";
+      } else if (plant.growth < 100) {
+        plantDisplay.textContent = "🌿";
+        stageLabel.textContent = "Stage: Growing Sprout";
+      } else {
+        plantDisplay.textContent = plant.finalEmoji;
+        stageLabel.textContent = "Stage: Fully Grown " + plant.name + "! 🎉";
+      }
+    }
+
+    // -------------------------------------------------------------
+    // 4. PLANT CARE MECHANICS
+    // -------------------------------------------------------------
+    document.getElementById('waterPlantBtn').addEventListener('click', () => {
+      if (plant.waterBucket > 0 && plant.growth < 100) {
+        plant.waterBucket--;
+        plant.hydration = Math.min(100, plant.hydration + 20);
+        checkGrowth();
+        updateUI();
+        saveData();
+      } else if (plant.waterBucket === 0) {
+        alert("Out of water! Play the Weather game to catch rain! 🌧️");
+      }
+    });
+
+    document.getElementById('sunPlantBtn').addEventListener('click', () => {
+      if (plant.sunBucket > 0 && plant.growth < 100) {
+        plant.sunBucket--;
+        plant.sunlight = Math.min(100, plant.sunlight + 20);
+        checkGrowth();
+        updateUI();
+        saveData();
+      } else if (plant.sunBucket === 0) {
+        alert("Out of sunshine! Play the Weather game to catch rays! ☀️");
+      }
+    });
+
+    // Check if both water and sun are high enough to trigger growth
+    function checkGrowth() {
+      if (plant.hydration > 40 && plant.sunlight > 40) {
+        plant.growth = Math.min(100, plant.growth + 10);
+      }
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      localStorage.removeItem('sunGardenSave');
+      plant.name = '';
+      gardenScreen.classList.add('hidden');
+      choiceScreen.classList.remove('hidden');
+    });
+
+    // -------------------------------------------------------------
+    // 5. MINI-GAME ENGINE (WEATHER CATCHING)
+    // -------------------------------------------------------------
+    document.getElementById('playGameBtn').addEventListener('click', startMinigame);
+
+    function startMinigame() {
+      gardenScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      timeLeft = 10;
+      sessionWater = 0;
+      sessionSun = 0;
+
+      document.getElementById('timeLeft').textContent = timeLeft;
+      document.getElementById('caughtWater').textContent = sessionWater;
+      document.getElementById('caughtSun').textContent = sessionSun;
+
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timeLeft').textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endMinigame();
+        }
+      }, 1000);
+
+      spawnTarget();
+      spawnTimer = setInterval(spawnTarget, 650);
+    }
+
+    function spawnTarget() {
+      if (activeHole !== -1) {
+        document.getElementById('hole' + activeHole).textContent = '';
+      }
+
+      activeHole = Math.floor(Math.random() * 9);
+      // 50% chance for rain cloud, 50% chance for sun ray
+      if (Math.random() > 0.5) {
+        activeType = 'cloud';
+        document.getElementById('hole' + activeHole).textContent = '🌧️';
+      } else {
+        activeType = 'sun';
+        document.getElementById('hole' + activeHole).textContent = '☀️';
+      }
+    }
+
+    function catchTarget(index) {
+      if (index === activeHole) {
+        if (activeType === 'cloud') {
+          sessionWater++;
+          document.getElementById('caughtWater').textContent = sessionWater;
+        } else if (activeType === 'sun') {
+          sessionSun++;
+          document.getElementById('caughtSun').textContent = sessionSun;
+        }
+        document.getElementById('hole' + index).textContent = '✨';
+        activeHole = -1;
+      }
+    }
+
+    function endMinigame() {
+      clearInterval(gameTimer);
+      clearInterval(spawnTimer);
+
+      if (activeHole !== -1) {
+        document.getElementById('hole' + activeHole).textContent = '';
+      }
+
+      plant.waterBucket += sessionWater;
+      plant.sunBucket += sessionSun;
+      saveData();
+
+      alert("Game Over! You caught " + sessionWater + " 💧 water drops and " + sessionSun + " ☀️ sun rays!");
+      showGardenScreen();
+    }
+
+    // -------------------------------------------------------------
+    // 6. PERSISTENCE & DECAY
+    // -------------------------------------------------------------
+    function saveData() {
+      localStorage.setItem('sunGardenSave', JSON.stringify(plant));
+    }
+
+    function loadData() {
+      const saved = localStorage.getItem('sunGardenSave');
+      if (saved) {
+        plant = JSON.parse(saved);
+        if (plant.name) {
+          showGardenScreen();
+        }
+      }
+    }
+
+    // Stats slowly drop over time
+    setInterval(() => {
+      if (plant.name) {
+        plant.hydration = Math.max(0, plant.hydration - 2);
+        plant.sunlight = Math.max(0, plant.sunlight - 2);
+        updateUI();
+        saveData();
+      }
+    }, 3000);
+
+    loadData();
+  </script>
+</body>
+</html>

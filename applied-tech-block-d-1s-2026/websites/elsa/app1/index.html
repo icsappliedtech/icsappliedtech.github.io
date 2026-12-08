@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Art Canvas</title>
+  <style>
+    /* -------------------------------------------------------------
+       CSS STYLING: Sets up the visual layout and styles
+       ------------------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN AND SETS BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    /* CONTROLS PANEL: Wraps color picker and clear button */
+    .controls {
+      background-color: #16213e;
+      padding: 15px 25px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    /* CUSTOMIZABLE: Color picker input styling */
+    input[type="color"] {
+      border: none;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      background: none;
+    }
+
+    /* ACTION BUTTON STYLING */
+    button {
+      background-color: #e94560;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #ff6b81;
+    }
+
+    /* CANVAS GRID: Uses CSS Grid to make a 16x16 square layout */
+    #canvas {
+      display: grid;
+      grid-template-columns: repeat(16, 20px);
+      grid-template-rows: repeat(16, 20px);
+      gap: 1px;
+      background-color: #0f3460;
+      padding: 5px;
+      border-radius: 5px;
+    }
+
+    /* INDIVIDUAL PIXEL SQUARES */
+    .pixel {
+      width: 20px;
+      height: 20px;
+      background-color: #ffffff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- -------------------------------------------------------------
+       HTML STRUCTURE: The user interface elements
+       ------------------------------------------------------------- -->
+  <h1>Pixel Art Canvas</h1>
+
+  <!-- CONTROL PANEL AREA -->
+  <div class="controls">
+    <label for="colorPicker">Pick Color: </label>
+    <input type="color" id="colorPicker" value="#000000">
+    <button id="clearBtn">Clear Canvas</button>
+  </div>
+
+  <!-- THE CANVAS: Where JavaScript generates the grid squares -->
+  <div id="canvas"></div>
+
+  <!-- -------------------------------------------------------------
+       JAVASCRIPT: Handles interactivity and game logic
+       ------------------------------------------------------------- -->
+  <script>
+    // SELECTING HTML ELEMENTS
+    const canvas = document.getElementById('canvas');
+    const colorPicker = document.getElementById('colorPicker');
+    const clearBtn = document.getElementById('clearBtn');
+
+    // VARIABLE: Defines the grid dimensions (16x16)
+    const gridSize = 16;
+
+    // FUNCTION: Creates the grid of pixels dynamically
+    function createGrid() {
+      // Loop 256 times (16 x 16) to make 256 pixel squares
+      for (let i = 0; i < gridSize * gridSize; i++) {
+        // Create a new <div> element in memory
+        const pixel = document.createElement('div');
+        
+        // Add the 'pixel' CSS class to give it size and background color
+        pixel.classList.add('pixel');
+
+        // EVENT LISTENER: Listens for clicks on individual pixels
+        pixel.addEventListener('click', function() {
+          // Change clicked pixel color to currently selected picker color
+          pixel.style.backgroundColor = colorPicker.value;
+        });
+
+        // Add the newly created pixel div into the main canvas container
+        canvas.appendChild(pixel);
+      }
+    }
+
+    // EVENT LISTENER: Clears all pixels back to white
+    clearBtn.addEventListener('click', function() {
+      // Select all pixel elements on the page
+      const pixels = document.querySelectorAll('.pixel');
+      
+      // Loop through each pixel and reset its background to white
+      pixels.forEach(function(pixel) {
+        pixel.style.backgroundColor = '#ffffff';
+      });
+    });
+
+    // INITIALIZE: Run grid creation function when page loads
+    createGrid();
+  </script>
+</body>
+</html>
