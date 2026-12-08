@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Ambient Music Player</title>
+
+  <!-- ========================================== -->
+  <!-- 1. CSS STYLES: How the app looks          -->
+  <!-- ========================================== -->
+  <style>
+    /* STYLES THE ENTIRE PAGE BACKGROUND AND FONT */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e; /* Dark theme background */
+      color: #cdd6f4;            /* Soft off-white text color */
+      display: flex;
+      justify-content: center;   /* Centers horizontally */
+      align-items: center;       /* Centers vertically */
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* THE MAIN APP CONTAINER BOX */
+    .player-card {
+      background-color: #313244;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      width: 320px;
+      text-align: center;
+    }
+
+    /* HEADER TITLES */
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+      color: #89b4fa; /* Pastel blue header color */
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #a6adc8;
+      margin-bottom: 25px;
+    }
+
+    /* INDIVIDUAL SOUND CONTROL ROWS */
+    .sound-control {
+      background-color: #45475a;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sound-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sound-title {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    /* STYLES THE PLAY/PAUSE BUTTONS */
+    .play-btn {
+      background-color: #a6e3a1; /* Light green button */
+      color: #11111b;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .play-btn.active {
+      background-color: #f38ba8; /* Pink/Red color when playing/active */
+    }
+
+    /* VOLUME SLIDERS */
+    .volume-slider {
+      width: 100%;
+      accent-color: #89b4fa; /* Sets slider thumb color */
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 2. HTML STRUCTURE: What appears on screen -->
+  <!-- ========================================== -->
+  <div class="player-card">
+    <h1>🎧 Study Player</h1>
+    <p class="subtitle">Mix ambient sounds for deep focus</p>
+
+    <!-- SOUND 1: RAIN -->
+    <div class="sound-control">
+      <div class="sound-info">
+        <span class="sound-title">🌧️ Soft Rain</span>
+        <button class="play-btn" id="btn-rain" onclick="toggleSound('rain')">Play</button>
+      </div>
+      <input type="range" class="volume-slider" id="vol-rain" min="0" max="1" step="0.01" value="0.5" oninput="updateVolume('rain')">
+    </div>
+
+    <!-- SOUND 2: LO-FI DRONE -->
+    <div class="sound-control">
+      <div class="sound-info">
+        <span class="sound-title">🎶 Lofi Drone</span>
+        <button class="play-btn" id="btn-lofi" onclick="toggleSound('lofi')">Play</button>
+      </div>
+      <input type="range" class="volume-slider" id="vol-lofi" min="0" max="1" step="0.01" value="0.5" oninput="updateVolume('lofi')">
+    </div>
+
+    <!-- SOUND 3: WHITE NOISE -->
+    <div class="sound-control">
+      <div class="sound-info">
+        <span class="sound-title">📻 White Noise</span>
+        <button class="play-btn" id="btn-noise" onclick="toggleSound('noise')">Play</button>
+      </div>
+      <input type="range" class="volume-slider" id="vol-noise" min="0" max="1" step="0.01" value="0.5" oninput="updateVolume('noise')">
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. JAVASCRIPT LOGIC: How the app functions -->
+  <!-- ========================================== -->
+  <script>
+    // WEB AUDIO CONTEXT: The browser's built-in sound engine
+    let audioCtx;
+
+    // OBJECT: Stores active audio nodes and play states for each track
+    const sounds = {
+      rain:  { isPlaying: false, node: null, gain: null },
+      lofi:  { isPlaying: false, node: null, gain: null },
+      noise: { isPlaying: false, node: null, gain: null }
+    };
+
+    // FUNCTION: Initialize WebAudio (required after user clicks a button)
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    // FUNCTION: Toggle Play or Pause for a sound
+    function toggleSound(type) {
+      initAudioContext(); // Make sure audio engine is running
+
+      const sound = sounds[type];
+      const button = document.getElementById(`btn-${type}`);
+
+      if (sound.isPlaying) {
+        // STOP THE SOUND
+        if (sound.node) {
+          sound.node.stop();
+          sound.node.disconnect();
+        }
+        sound.isPlaying = false;
+        button.innerText = "Play";
+        button.classList.remove("active");
+      } else {
+        // START THE SOUND
+        const gainNode = audioCtx.createGain();
+        const initialVol = document.getElementById(`vol-${type}`).value;
+        gainNode.gain.setValueAtTime(initialVol, audioCtx.currentTime);
+        gainNode.connect(audioCtx.destination);
+        sound.gain = gainNode;
+
+        if (type === 'rain') {
+          sound.node = createRainSound(gainNode);
+        } else if (type === 'lofi') {
+          sound.node = createLofiSound(gainNode);
+        } else if (type === 'noise') {
+          sound.node = createWhiteNoiseSound(gainNode);
+        }
+
+        sound.isPlaying = true;
+        button.innerText = "Pause";
+        button.classList.add("active");
+      }
+    }
+
+    // FUNCTION: Update volume dynamically when slider moves
+    function updateVolume(type) {
+      const sound = sounds[type];
+      const volumeValue = document.getElementById(`vol-${type}`).value;
+      if (sound.gain) {
+        sound.gain.gain.setValueAtTime(volumeValue, audioCtx.currentTime);
+      }
+    }
+
+    // AUDIO CREATOR 1: Synthesizes filtered noise for Rain
+    function createRainSound(gainNode) {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      // Low-pass filter removes high harsh frequencies to simulate rain
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(800, audioCtx.currentTime);
+
+      noise.connect(filter);
+      filter.connect(gainNode);
+      noise.start();
+      return noise;
+    }
+
+    // AUDIO CREATOR 2: Warm ambient chord generator for Lofi
+    function createLofiSound(gainNode) {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'triangle'; // Warm waveform
+      osc.frequency.setValueAtTime(110, audioCtx.currentTime); // Low A note
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(400, audioCtx.currentTime);
+
+      osc.connect(filter);
+      filter.connect(gainNode);
+      osc.start();
+      return osc;
+    }
+
+    // AUDIO CREATOR 3: Standard White Noise
+    function createWhiteNoiseSound(gainNode) {
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      noise.connect(gainNode);
+      noise.start();
+      return noise;
+    }
+  </script>
+</body>
+</html>

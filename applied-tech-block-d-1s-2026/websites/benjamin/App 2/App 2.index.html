@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Match Game</title>
+
+  <!-- ========================================== -->
+  <!-- 1. CSS STYLES: How the game looks          -->
+  <!-- ========================================== -->
+  <style>
+    /* GLOBAL PAGE SETTINGS: Dark theme and centered layout */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e; /* Dark background */
+      color: #cdd6f4;            /* Soft off-white text */
+      display: flex;
+      flex-direction: column;
+      align-items: center;       /* Center items horizontally */
+      justify-content: center;  /* Center items vertically */
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* HEADER & STATS BAR STYLES */
+    h1 {
+      margin-bottom: 10px;
+      color: #89b4fa;            /* Pastel blue title */
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 30px;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    /* THE GRID CONTAINER: Displays cards in 4 equal columns */
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* 4 columns */
+      gap: 15px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    /* CARD STYLING & 3D FLIP SETUP */
+    .card {
+      aspect-ratio: 1;           /* Keeps cards perfectly square */
+      background-color: transparent;
+      perspective: 1000px;       /* Gives a 3D depth effect when flipping */
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s;  /* Smooth flip animation */
+      transform-style: preserve-3d;
+      border-radius: 12px;
+    }
+
+    /* CLASS ADDED BY JAVASCRIPT WHEN A CARD IS FLIPPED */
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* FRONT & BACK SIDES OF THE CARDS */
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden; /* Hides the back side when facing away */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* CARD BACK (THE HIDDEN STATE) */
+    .card-back {
+      background-color: #45475a;
+      color: #89b4fa;
+      font-weight: bold;
+    }
+
+    /* CARD FRONT (THE REVEALED EMOJI) */
+    .card-front {
+      background-color: #313244;
+      transform: rotateY(180deg);
+    }
+
+    /* MATCHED CARDS STYLE */
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card.matched .card-front {
+      background-color: #a6e3a1; /* Light green background when matched */
+    }
+
+    /* RESTART BUTTON */
+    .restart-btn {
+      margin-top: 25px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      background-color: #89b4fa;
+      color: #11111b;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .restart-btn:hover {
+      background-color: #b4befe;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 2. HTML STRUCTURE: What appears on screen -->
+  <!-- ========================================== -->
+  <h1>🧠 Memory Match</h1>
+
+  <!-- STATS BAR: Shows move count and matched pair count -->
+  <div class="stats-bar">
+    <div>Moves: <span id="move-count">0</span></div>
+    <div>Matches: <span id="match-count">0</span>/6</div>
+  </div>
+
+  <!-- THE BOARD: JavaScript populates the cards inside here -->
+  <div class="game-board" id="board"></div>
+
+  <!-- RESTART BUTTON -->
+  <button class="restart-btn" onclick="resetGame()">Restart Game</button>
+
+  <!-- ========================================== -->
+  <!-- 3. JAVASCRIPT LOGIC: How the app functions -->
+  <!-- ========================================== -->
+  <script>
+    // EMOJI DATA: 6 pairs = 12 total cards
+    const emojis = ['🐶', '🐱', '🦊', '🐸', '🐼', '🦁'];
+    
+    // GAME STATE VARIABLES
+    let cards = [];            // Array holding the shuffled deck
+    let flippedCards = [];     // Array holding up to 2 currently flipped cards
+    let moves = 0;             // Tracks total guesses
+    let matches = 0;           // Tracks correctly matched pairs
+    let lockBoard = false;     // Prevents clicking cards while waiting for animation
+
+    // INITIALIZE THE GAME ON PAGE LOAD
+    initGame();
+
+    // FUNCTION 1: Start/Reset the game state
+    function initGame() {
+      // 1. Reset counters and state variables
+      moves = 0;
+      matches = 0;
+      flippedCards = [];
+      lockBoard = false;
+      document.getElementById('move-count').innerText = moves;
+      document.getElementById('match-count').innerText = matches;
+
+      // 2. Create matching pairs and shuffle them
+      const cardDeck = [...emojis, ...emojis]; // Duplicate array to make pairs
+      cards = shuffleArray(cardDeck);
+
+      // 3. Render cards onto the screen
+      const board = document.getElementById('board');
+      board.innerHTML = ''; // Clear previous cards
+
+      cards.forEach((emoji, index) => {
+        // Create HTML card elements
+        const cardNode = document.createElement('div');
+        cardNode.classList.add('card');
+        cardNode.dataset.index = index;
+        cardNode.dataset.emoji = emoji;
+
+        // Add 3D card structure
+        cardNode.innerHTML = `
+          <div class="card-inner">
+            <div class="card-back">?</div>
+            <div class="card-front">${emoji}</div>
+          </div>
+        `;
+
+        // Add click event listener to flip card
+        cardNode.addEventListener('click', () => handleCardClick(cardNode));
+        
+        board.appendChild(cardNode);
+      });
+    }
+
+    // FUNCTION 2: Handle user clicking on a card
+    function handleCardClick(card) {
+      // Ignore click if board is locked, or if card is already flipped/matched
+      if (lockBoard) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      // Flip card visually
+      card.classList.add('flipped');
+      flippedCards.push(card);
+
+      // Check for match when 2 cards are flipped
+      if (flippedCards.length === 2) {
+        // Increment moves count
+        moves++;
+        document.getElementById('move-count').innerText = moves;
+        
+        checkMatch();
+      }
+    }
+
+    // FUNCTION 3: Check if two flipped cards have matching emojis
+    function checkMatch() {
+      const [card1, card2] = flippedCards;
+      const isMatch = card1.dataset.emoji === card2.dataset.emoji;
+
+      if (isMatch) {
+        // MATCH FOUND
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        matches++;
+        document.getElementById('match-count').innerText = matches;
+        flippedCards = [];
+
+        // Check for Win Condition (6 pairs matched)
+        if (matches === emojis.length) {
+          setTimeout(() => {
+            alert(`🎉 You won in ${moves} moves!`);
+          }, 500);
+        }
+      } else {
+        // NO MATCH: Lock board briefly, then flip back
+        lockBoard = true;
+        setTimeout(() => {
+          card1.classList.remove('flipped');
+          card2.classList.remove('flipped');
+          flippedCards = [];
+          lockBoard = false; // Unlock board for next turn
+        }, 1000);
+      }
+    }
+
+    // FUNCTION 4: Helper function to shuffle an array randomly (Fisher-Yates algorithm)
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // FUNCTION 5: Restart button trigger
+    function resetGame() {
+      initGame();
+    }
+  </script>
+</body>
+</html>

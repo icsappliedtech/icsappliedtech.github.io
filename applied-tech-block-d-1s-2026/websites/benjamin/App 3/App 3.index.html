@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Clicker Clone</title>
+
+  <!-- ========================================== -->
+  <!-- 1. CSS STYLES: How the game looks          -->
+  <!-- ========================================== -->
+  <style>
+    /* GLOBAL PAGE LAYOUT: Dark background and side-by-side layout */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e; /* Dark theme background */
+      color: #cdd6f4;            /* Light text color */
+      display: flex;
+      justify-content: center;   /* Center horizontally */
+      align-items: center;       /* Center vertically */
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* MAIN CONTAINER: Two columns (Click Area on left, Upgrades on right) */
+    .game-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      background-color: #313244;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      max-width: 700px;
+      width: 100%;
+    }
+
+    /* LEFT SECTION: Cookie and Stats */
+    .click-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 250px;
+    }
+
+    /* COOKIE DISPLAY & STATS */
+    .cookie-count {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #f9e2af; /* Pastel gold */
+      margin: 10px 0 5px 0;
+    }
+
+    .cps-count {
+      font-size: 1rem;
+      color: #a6adc8;
+      margin-bottom: 20px;
+    }
+
+    /* THE GIANT CLICKABLE COOKIE */
+    .cookie-btn {
+      font-size: 8rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+      outline: none;
+    }
+
+    /* SQUISH ANIMATION WHEN CLICKED */
+    .cookie-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* RIGHT SECTION: Upgrades Shop */
+    .shop-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      min-width: 250px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #89b4fa;
+      border-bottom: 2px solid #45475a;
+      padding-bottom: 10px;
+    }
+
+    /* INDIVIDUAL UPGRADE BUTTON CARDS */
+    .upgrade-btn {
+      background-color: #45475a;
+      color: #cdd6f4;
+      border: 2px solid #585b70;
+      padding: 12px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    /* HIGHLIGHT WHEN CAN AFFORD UPGRADE */
+    .upgrade-btn:not(:disabled):hover {
+      background-color: #585b70;
+      border-color: #89b4fa;
+    }
+
+    /* DISABLED UPGRADE STYLING (NOT ENOUGH COOKIES) */
+    .upgrade-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: transparent;
+    }
+
+    .upgrade-info div:first-child {
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .upgrade-info div:last-child {
+      font-size: 0.85rem;
+      color: #a6adc8;
+    }
+
+    .upgrade-cost {
+      font-weight: bold;
+      color: #f9e2af;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 2. HTML STRUCTURE: What appears on screen -->
+  <!-- ========================================== -->
+  <div class="game-container">
+    
+    <!-- LEFT SIDE: Main Clicker Area -->
+    <div class="click-section">
+      <div class="cookie-count"><span id="cookies">0</span> Cookies</div>
+      <div class="cps-count"><span id="cps">0</span> per second</div>
+      
+      <!-- THE CLICKABLE COOKIE BUTTON -->
+      <button class="cookie-btn" id="cookie-btn" onclick="clickCookie()">🍪</button>
+    </div>
+
+    <!-- RIGHT SIDE: Upgrade Shop -->
+    <div class="shop-section">
+      <h2>Upgrades Shop</h2>
+
+      <!-- UPGRADE 1: Extra Click Power -->
+      <button class="upgrade-btn" id="btn-clicker" onclick="buyClicker()" disabled>
+        <div class="upgrade-info">
+          <div>👆 Double Clicker</div>
+          <div>+1 Cookie per click</div>
+        </div>
+        <div class="upgrade-cost"><span id="cost-clicker">15</span> 🍪</div>
+      </button>
+
+      <!-- UPGRADE 2: Auto Cursor -->
+      <button class="upgrade-btn" id="btn-cursor" onclick="buyCursor()" disabled>
+        <div class="upgrade-info">
+          <div>🤖 Auto-Cursor</div>
+          <div>+1 Cookie/sec</div>
+        </div>
+        <div class="upgrade-cost"><span id="cost-cursor">50</span> 🍪</div>
+      </button>
+
+      <!-- UPGRADE 3: Grandma Bakery -->
+      <button class="upgrade-btn" id="btn-grandma" onclick="buyGrandma()" disabled>
+        <div class="upgrade-info">
+          <div>👵 Grandma's Bakery</div>
+          <div>+5 Cookies/sec</div>
+        </div>
+        <div class="upgrade-cost"><span id="cost-grandma">200</span> 🍪</div>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. JAVASCRIPT LOGIC: Game State & Rules   -->
+  <!-- ========================================== -->
+  <script>
+    // GAME STATE VARIABLES: Storing score, click power, and automatic income
+    let cookies = 0;
+    let clickPower = 1;
+    let cookiesPerSecond = 0;
+
+    // UPGRADE PRICING & COUNTS
+    let clickerCost = 15;
+    let cursorCost = 50;
+    let grandmaCost = 200;
+
+    // FUNCTION 1: Triggered whenever the user clicks the cookie
+    function clickCookie() {
+      cookies += clickPower;
+      updateDisplay();
+    }
+
+    // FUNCTION 2: Buy Click Power (+1 per manually clicked cookie)
+    function buyClicker() {
+      if (cookies >= clickerCost) {
+        cookies -= clickerCost;            // Deduct cost
+        clickPower += 1;                   // Increase click value
+        clickerCost = Math.floor(clickerCost * 1.5); // Increase cost for next tier
+        updateDisplay();
+      }
+    }
+
+    // FUNCTION 3: Buy Auto-Cursor (+1 cookie per second automatically)
+    function buyCursor() {
+      if (cookies >= cursorCost) {
+        cookies -= cursorCost;             // Deduct cost
+        cookiesPerSecond += 1;             // Increase CPS
+        cursorCost = Math.floor(cursorCost * 1.5); // Increase cost for next tier
+        updateDisplay();
+      }
+    }
+
+    // FUNCTION 4: Buy Grandma (+5 cookies per second automatically)
+    function buyGrandma() {
+      if (cookies >= grandmaCost) {
+        cookies -= grandmaCost;            // Deduct cost
+        cookiesPerSecond += 5;             // Increase CPS
+        grandmaCost = Math.floor(grandmaCost * 1.5); // Increase cost for next tier
+        updateDisplay();
+      }
+    }
+
+    // FUNCTION 5: Updates text on the screen and enables/disables shop buttons
+    function updateDisplay() {
+      // Update stats text
+      document.getElementById('cookies').innerText = cookies;
+      document.getElementById('cps').innerText = cookiesPerSecond;
+
+      // Update costs on screen
+      document.getElementById('cost-clicker').innerText = clickerCost;
+      document.getElementById('cost-cursor').innerText = cursorCost;
+      document.getElementById('cost-grandma').innerText = grandmaCost;
+
+      // Enable or disable buttons based on whether player can afford them
+      document.getElementById('btn-clicker').disabled = cookies < clickerCost;
+      document.getElementById('btn-cursor').disabled = cookies < cursorCost;
+      document.getElementById('btn-grandma').disabled = cookies < grandmaCost;
+    }
+
+    // AUTOMATIC GAME LOOP: Runs once every 1 second (1000ms)
+    setInterval(() => {
+      if (cookiesPerSecond > 0) {
+        cookies += cookiesPerSecond;
+        updateDisplay();
+      }
+    }, 1000);
+
+    // Run initial display setup when page loads
+    updateDisplay();
+  </script>
+</body>
+</html>
