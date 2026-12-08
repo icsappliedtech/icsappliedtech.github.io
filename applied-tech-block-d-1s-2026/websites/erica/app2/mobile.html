@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Game</title>
+
+  <style>
+    /* ==========================================================================
+       1. MAIN APP LAYOUT & BODY STYLING
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f3f8; /* Soft background color */
+      margin: 0;
+      padding: 0;
+      padding-bottom: 70px; /* Space for the mobile bottom nav bar */
+      display: flex;
+      flex-direction: column; /* Mobile-first vertical column layout */
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* CONTAINER CARD FOR THE GAME */
+    .game-card {
+      background-color: #ffffff;
+      padding: 24px 20px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Floating card shadow */
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.75rem;
+    }
+
+    /* ==========================================================================
+       2. GAME STATUS DISPLAY
+       ========================================================================== */
+    .status-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #34495e;
+      margin-bottom: 20px;
+    }
+
+    /* ==========================================================================
+       3. TIC-TAC-TOE BOARD GRID STYLING
+       ========================================================================== */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+      gap: 10px;
+      margin-bottom: 25px;
+      width: 100%;
+      max-width: 320px; /* Constrain max board size on larger devices */
+    }
+
+    /* INDIVIDUAL CELL STYLING WITH TOUCH TARGET OPTIMIZATION */
+    .cell {
+      width: 100%;
+      aspect-ratio: 1 / 1; /* Maintains square cells on all screen sizes */
+      min-height: 80px; /* Mobile touch-target safety size */
+      background-color: #ecf0f1;
+      border: none;
+      border-radius: 12px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent; /* Remove mobile blue highlight */
+    }
+
+    .cell:hover {
+      background-color: #bdc3c7;
+    }
+
+    .cell:active {
+      transform: scale(0.95); /* Slight shrink effect on tap */
+    }
+
+    /* STYLING FOR PLAYER MARKERS */
+    .cell.x {
+      color: #e74c3c; /* Red for Player X */
+    }
+
+    .cell.o {
+      color: #3498db; /* Blue for Player O */
+    }
+
+    /* ==========================================================================
+       4. CONTROL BUTTONS (TOUCH ENHANCED)
+       ========================================================================== */
+    .btn-reset {
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      width: 100%;
+      max-width: 320px;
+      min-height: 50px; /* Touch-friendly tap height */
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-reset:hover {
+      background-color: #27ae60;
+    }
+
+    .btn-reset:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       5. MOBILE BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #2c3e50; /* Changed to dark blue slate */
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 50%;
+      height: 100%;
+    }
+
+    .nav-item.active {
+      color: #2ecc71;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN CARD CONTAINER -->
+  <div class="game-card">
+    <h1>Tic-Tac-Toe</h1>
+
+    <!-- THE DISPLAY AREA: Shows whose turn it is or who won -->
+    <div class="status-text" id="status">Player X's Turn</div>
+
+    <!-- THE GAME BOARD: 9 clickable cell buttons -->
+    <div class="board" id="board">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <!-- RESET BUTTON -->
+    <button class="btn-reset" id="reset-btn">Restart Game</button>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <span class="nav-icon">🎮</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-item" onclick="restartGame()">
+      <span class="nav-icon">🔄</span>
+      <span>Reset</span>
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // ==========================================================================
+    // 1. STATE MANAGEMENT: Variables tracking game status
+    // ==========================================================================
+    let currentPlayer = 'X';
+    let gameActive = true;
+    // An array with 9 empty slots representing the 3x3 grid
+    let boardState = ['', '', '', '', '', '', '', '', ''];
+
+    // All possible winning line combinations (3 rows, 3 columns, 2 diagonals)
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontal rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Vertical columns
+      [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    // ==========================================================================
+    // 2. DOM ELEMENTS: Selecting HTML elements to interact with
+    // ==========================================================================
+    const statusDisplay = document.getElementById('status');
+    const cells = document.querySelectorAll('.cell');
+    const resetButton = document.getElementById('reset-btn');
+
+    // ==========================================================================
+    // 3. CORE GAME FUNCTIONS
+    // ==========================================================================
+
+    // FUNCTION: Handles a player clicking on a square
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const cellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+      // Ignore click if cell is already filled or game is over
+      if (boardState[cellIndex] !== '' || !gameActive) {
+        return;
+      }
+
+      // Update board state array and cell UI
+      boardState[cellIndex] = currentPlayer;
+      clickedCell.innerText = currentPlayer;
+      clickedCell.classList.add(currentPlayer.toLowerCase());
+
+      // Check if this move won or tied the game
+      checkResult();
+    }
+
+    // FUNCTION: Evaluates if there is a winner or draw
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all 8 winning combinations
+      for (let i = 0; i < winningCombinations.length; i++) {
+        const [a, b, c] = winningCombinations[i];
+        
+        // If any position in a combo is empty, skip checking it
+        if (boardState[a] === '' || boardState[b] === '' || boardState[c] === '') {
+          continue;
+        }
+
+        // If all 3 positions in a combo match, we have a winner!
+        if (boardState[a] === boardState[b] && boardState[b] === boardState[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        statusDisplay.innerText = `🎉 Player ${currentPlayer} Wins!`;
+        gameActive = false;
+        return;
+      }
+
+      // If no empty spots remain in array, it's a draw
+      const roundDraw = !boardState.includes('');
+      if (roundDraw) {
+        statusDisplay.innerText = `🤝 It's a Draw!`;
+        gameActive = false;
+        return;
+      }
+
+      // Switch turns between 'X' and 'O'
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusDisplay.innerText = `Player ${currentPlayer}'s Turn`;
+    }
+
+    // FUNCTION: Resets board to initial empty state
+    function restartGame() {
+      currentPlayer = 'X';
+      gameActive = true;
+      boardState = ['', '', '', '', '', '', '', '', ''];
+      statusDisplay.innerText = "Player X's Turn";
+
+      cells.forEach(cell => {
+        cell.innerText = '';
+        cell.classList.remove('x', 'o');
+      });
+    }
+
+    // ==========================================================================
+    // 4. EVENT LISTENERS
+    // ==========================================================================
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    resetButton.addEventListener('click', restartGame);
+  </script>
+</body>
+</html>

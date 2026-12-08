@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>High School GPA Calculator</title>
+
+  <style>
+    /* ==========================================================================
+       1. MOBILE-FIRST BASE STYLING
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8; /* Soft blue-gray background */
+      margin: 0;
+      padding: 0;
+      padding-bottom: 70px; /* Space so bottom navigation doesn't hide content */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* THE MAIN MOBILE CARD CONTAINER (Vertical Column) */
+    .app-card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 480px; /* Mobile screen width optimization */
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin: 10px 0 0 0;
+      font-size: 1.6rem;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #7f8c8d;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       2. DISPLAY AREA: GPA RESULTS BANNER
+       ========================================================================== */
+    .gpa-display-box {
+      background: linear-gradient(135deg, #4a90e2, #50e3c2);
+      color: white;
+      text-align: center;
+      padding: 20px 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.25);
+    }
+
+    .gpa-display-box h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .gpa-score {
+      font-size: 3.2rem;
+      font-weight: bold;
+      margin: 5px 0;
+    }
+
+    /* ==========================================================================
+       3. SINGLE-COLUMN MOBILE FORM & LARGE TOUCH TARGETS
+       ========================================================================== */
+    .course-form {
+      display: flex;
+      flex-direction: column; /* Stack all inputs vertically for phone screens */
+      gap: 12px;
+      width: 100%;
+    }
+
+    /* Large touch targets (minimum 44px height for mobile accessibility) */
+    .course-form input, 
+    .course-form select {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid #dcdfe6;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #fff;
+      outline: none;
+      -webkit-appearance: none; /* Uniform dropdown style on iOS */
+    }
+
+    .course-form input:focus, 
+    .course-form select:focus {
+      border-color: #4a90e2;
+    }
+
+    /* BUTTON STYLES WITH TOUCH FEEDBACK */
+    .btn {
+      height: 48px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98); /* Tactile press effect */
+    }
+
+    .btn-add {
+      background-color: #27ae60;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-clear {
+      background-color: #e74c3c;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       4. COURSE LIST STYLING (VERTICAL CARDS)
+       ========================================================================== */
+    .course-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+    }
+
+    .course-info {
+      font-size: 0.95rem;
+      color: #333333;
+      line-height: 1.4;
+    }
+
+    .btn-delete {
+      background-color: transparent;
+      color: #e74c3c;
+      border: none;
+      font-size: 1.5rem;
+      padding: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       5. MOBILE BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #aa9dc9; /* Updated color */
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #7f8c8d;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 50%;
+      height: 100%;
+    }
+
+    .nav-item.active {
+      color: #4a90e2;
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN CARD CONTAINER -->
+  <div class="app-card">
+    <h1>GPA Calculator</h1>
+    <p class="subtitle">Enter your classes, grades, and credit hours below.</p>
+
+    <!-- THE DISPLAY AREA: Where stats appear -->
+    <div class="gpa-display-box" id="summary-section">
+      <h2>Your Cumulative GPA</h2>
+      <div class="gpa-score" id="gpa-value">0.00</div>
+      <div id="total-credits-text">Total Credits: 0</div>
+    </div>
+
+    <!-- FORM INPUTS: Single column touch layout -->
+    <form class="course-form" id="gpa-form">
+      <input type="text" id="course-name" placeholder="Course Name (e.g., Math)" required>
+      
+      <select id="course-grade" required>
+        <option value="" disabled selected>Select Grade</option>
+        <option value="4.0">A (4.0)</option>
+        <option value="3.7">A- (3.7)</option>
+        <option value="3.3">B+ (3.3)</option>
+        <option value="3.0">B (3.0)</option>
+        <option value="2.7">B- (2.7)</option>
+        <option value="2.3">C+ (2.3)</option>
+        <option value="2.0">C (2.0)</option>
+        <option value="1.7">C- (1.7)</option>
+        <option value="1.3">D+ (1.3)</option>
+        <option value="0.0">F (0.0)</option>
+      </select>
+
+      <select id="course-credits" required>
+        <option value="" disabled selected>Select Credits</option>
+        <option value="0.5">0.5 Credits</option>
+        <option value="1.0">1.0 Credit</option>
+        <option value="2.0">2.0 Credits</option>
+        <option value="3.0">3.0 Credits</option>
+        <option value="4.0">4.0 Credits</option>
+      </select>
+
+      <button type="submit" class="btn btn-add">+ Add Class</button>
+    </form>
+
+    <!-- LIST AREA: Displays added courses -->
+    <ul class="course-list" id="course-list-container">
+      <!-- Course rows will be dynamically created here using JavaScript -->
+    </ul>
+
+    <!-- CLEAR ALL BUTTON -->
+    <button class="btn btn-clear" id="clear-all-btn">Clear All Courses</button>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+      <span class="nav-icon">📊</span>
+      <span>Calculator</span>
+    </button>
+    <button class="nav-item" onclick="document.getElementById('course-list-container').scrollIntoView({behavior: 'smooth'})">
+      <span class="nav-icon">📚</span>
+      <span>Classes</span>
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT LOGIC (UNTOUCHED LOGIC) -->
+  <script>
+    // ==========================================================================
+    // 1. STATE MANAGEMENT: Array storing our list of course objects
+    // ==========================================================================
+    let courses = JSON.parse(localStorage.getItem('myGpaCourses')) || [];
+
+    // ==========================================================================
+    // 2. DOM ELEMENTS: Connecting HTML elements to JavaScript variables
+    // ==========================================================================
+    const gpaForm = document.getElementById('gpa-form');
+    const courseNameInput = document.getElementById('course-name');
+    const courseGradeInput = document.getElementById('course-grade');
+    const courseCreditsInput = document.getElementById('course-credits');
+    const courseListContainer = document.getElementById('course-list-container');
+    const gpaValueDisplay = document.getElementById('gpa-value');
+    const totalCreditsDisplay = document.getElementById('total-credits-text');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+
+    // ==========================================================================
+    // 3. CORE FUNCTION: Calculate GPA and Render Course List
+    // ==========================================================================
+    function updateAppUI() {
+      // Clear the current list container before re-rendering
+      courseListContainer.innerHTML = '';
+
+      let totalGradePoints = 0;
+      let totalCredits = 0;
+
+      // Loop through each course in our array
+      courses.forEach((course, index) => {
+        totalGradePoints += course.gradeValue * course.credits;
+        totalCredits += course.credits;
+
+        // CREATE LIST ITEM (LI) FOR HTML DISPLAY
+        const li = document.createElement('li');
+        li.className = 'course-item';
+        li.innerHTML = `
+          <div class="course-info">
+            <strong>${course.name}</strong><br>
+            <small>Grade: ${course.gradeValue} | Credits: ${course.credits}</small>
+          </div>
+          <button class="btn-delete" onclick="deleteCourse(${index})">&times;</button>
+        `;
+        courseListContainer.appendChild(li);
+      });
+
+      // CALCULATE GPA: Total Grade Points divided by Total Credits
+      if (totalCredits > 0) {
+        const calculatedGPA = (totalGradePoints / totalCredits).toFixed(2);
+        gpaValueDisplay.innerText = calculatedGPA;
+      } else {
+        gpaValueDisplay.innerText = '0.00';
+      }
+
+      totalCreditsDisplay.innerText = `Total Credits: ${totalCredits}`;
+
+      // SAVE DATA: Keep localStorage updated with current array
+      localStorage.setItem('myGpaCourses', JSON.stringify(courses));
+    }
+
+    // ==========================================================================
+    // 4. EVENT LISTENERS: Actions triggered by user interactions
+    // ==========================================================================
+
+    // ADD A NEW COURSE FORM SUBMISSION
+    gpaForm.addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevents page from refreshing on form submit
+
+      const newCourse = {
+        name: courseNameInput.value.trim(),
+        gradeValue: parseFloat(courseGradeInput.value),
+        credits: parseFloat(courseCreditsInput.value)
+      };
+
+      courses.push(newCourse);
+
+      // Reset form fields
+      courseNameInput.value = '';
+      courseGradeInput.value = '';
+      courseCreditsInput.value = '';
+
+      updateAppUI();
+    });
+
+    // DELETE A SINGLE COURSE
+    function deleteCourse(indexToDelete) {
+      courses.splice(indexToDelete, 1);
+      updateAppUI();
+    }
+
+    // CLEAR ALL COURSES
+    clearAllBtn.addEventListener('click', function() {
+      if (confirm('Are you sure you want to delete all courses?')) {
+        courses = [];
+        updateAppUI();
+      }
+    });
+
+    // Initial render call when page loads
+    updateAppUI();
+  </script>
+</body>
+</html>
