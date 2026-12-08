@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Pet & Grocery Store Game</title>
+  <style>
+    /* PAGE LAYOUT: PASTEL YELLOW BACKGROUND WITH CENTERED CARD */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fffbe0; /* Pastel Yellow Background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 20px 0;
+    }
+
+    /* MAIN STORE CONTAINER CARD WITH PASTEL PINK BORDER */
+    .store-card {
+      background-color: #ffffff;
+      padding: 22px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      width: 360px;
+      text-align: center;
+      border: 4px solid #ffcad4; /* Pastel Pink Border */
+      position: relative;
+    }
+
+    /* MAIN STORE TITLE */
+    h1 {
+      color: #52b788; /* Pastel Green Text */
+      margin: 0 0 10px 0;
+      font-size: 22px;
+    }
+
+    /* AVATAR PICKER SELECTION BUTTONS */
+    .avatar-picker {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .avatar-btn {
+      background-color: #ffe5ec; /* Soft Pastel Pink */
+      border: 2px solid #b7e4c7; /* Soft Pastel Green */
+      border-radius: 10px;
+      font-size: 20px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .avatar-btn:hover {
+      transform: scale(1.1);
+      background-color: #fff3b0; /* Pastel Yellow on Hover */
+    }
+
+    /* GROCERY & PET STORE FLOOR (300px x 300px) */
+    .store-floor {
+      width: 300px;
+      height: 300px;
+      background-color: #e8f5e9; /* Pastel Green Floor */
+      background-image: radial-gradient(#b7e4c7 1px, transparent 1px);
+      background-size: 30px 30px; /* Visual Tile Grid */
+      border: 3px solid #ffcad4;
+      border-radius: 16px;
+      margin: 0 auto 12px auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* CONTROLLABLE PLAYER CHARACTER */
+    .player {
+      position: absolute;
+      font-size: 26px;
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      text-align: center;
+      transition: left 0.1s ease, top 0.1s ease; /* Smooth Movement */
+      z-index: 10;
+    }
+
+    /* INTERACTIVE STORE ITEMS AND PETS ON FLOOR */
+    .store-item {
+      position: absolute;
+      font-size: 22px;
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      text-align: center;
+    }
+
+    /* ON-SCREEN CONTROLS (D-PAD) */
+    .d-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      width: 140px;
+      margin: 0 auto 12px auto;
+    }
+
+    .d-btn {
+      background-color: #fff3b0; /* Pastel Yellow */
+      border: 2px solid #b7e4c7;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 6px;
+      cursor: pointer;
+      color: #2d6a4f;
+    }
+
+    .d-btn:active {
+      background-color: #ffcad4;
+      transform: scale(0.95);
+    }
+
+    /* STATS & INVENTORY SUMMARY AREA */
+    .status-panel {
+      background-color: #fff9db; /* Pastel Yellow Card */
+      border: 2px dashed #ffcad4;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 13px;
+      color: #2d6a4f;
+    }
+
+    .inventory-list {
+      font-size: 18px;
+      min-height: 26px;
+      margin-top: 4px;
+    }
+
+    /* PRIZE POPUP MODAL OVERLAY */
+    .prize-modal {
+      display: none; /* Hidden by default */
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      z-index: 100;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .prize-title {
+      font-size: 22px;
+      color: #52b788;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .prize-icon {
+      font-size: 60px;
+      margin: 10px 0;
+    }
+
+    .prize-btn {
+      background-color: #ffcad4;
+      border: 2px solid #52b788;
+      border-radius: 12px;
+      color: #2d6a4f;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 10px 20px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    .prize-btn:hover {
+      background-color: #fff3b0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN STORE CARD -->
+  <div class="store-card">
+    <h1>🛍️ Pastel Pet & Grocery Store</h1>
+
+    <!-- AVATAR SELECTION -->
+    <div style="font-size: 12px; color: #52b788; margin-bottom: 4px; font-weight: bold;">Choose Your Player:</div>
+    <div class="avatar-picker">
+      <button class="avatar-btn" onclick="selectAvatar('🧍')">🧍</button>
+      <button class="avatar-btn" onclick="selectAvatar('🐰')">🐰</button>
+      <button class="avatar-btn" onclick="selectAvatar('🦊')">🦊</button>
+      <button class="avatar-btn" onclick="selectAvatar('🤖')">🤖</button>
+    </div>
+
+    <!-- STORE FLOOR GAME BOARD -->
+    <div class="store-floor" id="store-floor">
+      <!-- Player rendered in center of store floor -->
+      <div class="player" id="player">🧍</div>
+      <!-- Store items generated dynamically via JavaScript -->
+    </div>
+
+    <!-- ON-SCREEN ARROW CONTROLS -->
+    <div class="d-pad">
+      <div></div>
+      <button class="d-btn" onclick="movePlayer(0, -30)">⬆️</button>
+      <div></div>
+      <button class="d-btn" onclick="movePlayer(-30, 0)">⬅️</button>
+      <button class="d-btn" onclick="movePlayer(0, 30)">⬇️</button>
+      <button class="d-btn" onclick="movePlayer(30, 0)">➡️</button>
+    </div>
+
+    <!-- INVENTORY AND COINS DISPLAY -->
+    <div class="status-panel">
+      <div><b>🪙 Coins:</b> <span id="coins-count">100</span> | <b>🏆 Trophies:</b> <span id="trophy-count">0</span></div>
+      <div class="inventory-list" id="cart-display">🛒 Basket: (Empty)</div>
+    </div>
+
+    <!-- PRIZE ANNOUNCEMENT POPUP MODAL -->
+    <div class="prize-modal" id="prize-modal">
+      <div class="prize-title">🎉 Store Cleared!</div>
+      <div class="prize-icon">🏆✨</div>
+      <div style="font-size: 14px; color: #2d6a4f;">You collected all items including the Unicorn!</div>
+      <div style="font-size: 16px; font-weight: bold; color: #d4a373; margin-top: 8px;">Prize Awarded: +100 Coins & 1 Trophy!</div>
+      <button class="prize-btn" onclick="resetStoreAndRepeat()">Play Next Round 🔄</button>
+    </div>
+  </div>
+
+  <script>
+    // INITIAL MASTER LIST OF STORE ITEMS & PETS
+    const MASTER_ITEMS = [
+      { id: 1, name: 'Berry Snack', emoji: '🍓', section: 'Food', x: 30, y: 30 },
+      { id: 2, name: 'Rainbow Cake', emoji: '🎂', section: 'Food', x: 90, y: 30 },
+      { id: 3, name: 'Plushie Toy', emoji: '🧶', section: 'Toy', x: 210, y: 30 },
+      { id: 4, name: 'Magic Wand', emoji: '🪄', section: 'Toy', x: 270, y: 30 },
+      { id: 5, name: 'Kitten', emoji: '🐱', section: 'Pet', x: 30, y: 240 },
+      { id: 6, name: 'Puppy', emoji: '🐶', section: 'Pet', x: 90, y: 240 },
+      { id: 7, name: 'Unicorn', emoji: '🦄', section: 'Pet', x: 240, y: 240 }
+    ];
+
+    // ACTIVE GAME STATE OBJECT
+    let gameState = {
+      playerX: 135,
+      playerY: 135,
+      avatar: '🧍',
+      coins: 100,
+      trophies: 0,
+      inventory: []
+    };
+
+    // CURRENT ITEMS ON FLOOR
+    let storeItems = [];
+
+    // FUNCTION: SELECT PLAYER AVATAR
+    function selectAvatar(emoji) {
+      gameState.avatar = emoji;
+      document.getElementById('player').innerText = emoji;
+      saveGameState();
+    }
+
+    // FUNCTION: MOVE PLAYER AROUND STORE FLOOR
+    function movePlayer(dx, dy) {
+      let newX = gameState.playerX + dx;
+      let newY = gameState.playerY + dy;
+
+      // Keep player inside floor boundaries (0px to 270px)
+      if (newX >= 0 && newX <= 270) gameState.playerX = newX;
+      if (newY >= 0 && newY <= 270) gameState.playerY = newY;
+
+      // Update position on screen
+      const playerEl = document.getElementById('player');
+      playerEl.style.left = gameState.playerX + 'px';
+      playerEl.style.top = gameState.playerY + 'px';
+
+      // Check if player collects any item or animal
+      checkItemCollection();
+      saveGameState();
+    }
+
+    // FUNCTION: DETECT COLLISION BETWEEN PLAYER AND STORE ITEMS
+    function checkItemCollection() {
+      storeItems.forEach((item, index) => {
+        if (Math.abs(gameState.playerX - item.x) < 20 && Math.abs(gameState.playerY - item.y) < 20) {
+          // Add item emoji to inventory
+          gameState.inventory.push(item.emoji);
+          
+          // Remove collected item from active array
+          storeItems.splice(index, 1);
+          
+          // Refresh screen elements
+          renderStoreItems();
+          updateUI();
+
+          // CHECK IF ALL ITEMS HAVE BEEN COLLECTED (PRIZE CONDITION)
+          if (storeItems.length === 0) {
+            triggerPrizeModal();
+          }
+        }
+      });
+    }
+
+    // FUNCTION: DISPLAY PRIZE MODAL AND AWARD REWARDS
+    function triggerPrizeModal() {
+      gameState.coins += 100;
+      gameState.trophies += 1;
+      updateUI();
+      document.getElementById('prize-modal').style.display = 'flex';
+    }
+
+    // FUNCTION: RESET FLOOR AND REPEAT GAME LOOP
+    function resetStoreAndRepeat() {
+      // Clone original master list back to store items
+      storeItems = JSON.parse(JSON.stringify(MASTER_ITEMS));
+      
+      // Clear basket and center player position
+      gameState.inventory = [];
+      gameState.playerX = 135;
+      gameState.playerY = 135;
+      
+      // Update element locations
+      const playerEl = document.getElementById('player');
+      playerEl.style.left = gameState.playerX + 'px';
+      playerEl.style.top = gameState.playerY + 'px';
+
+      // Hide modal popup
+      document.getElementById('prize-modal').style.display = 'none';
+
+      // Redraw items and save state
+      renderStoreItems();
+      updateUI();
+      saveGameState();
+    }
+
+    // FUNCTION: RENDER ITEMS AND PETS ON STORE FLOOR
+    function renderStoreItems() {
+      const floor = document.getElementById('store-floor');
+      
+      // Remove existing item DOM elements
+      document.querySelectorAll('.store-item').forEach(el => el.remove());
+
+      // Create new HTML elements for remaining store items
+      storeItems.forEach(item => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'store-item';
+        itemEl.innerText = item.emoji;
+        itemEl.style.left = item.x + 'px';
+        itemEl.style.top = item.y + 'px';
+        itemEl.title = `${item.name} (${item.section})`;
+        floor.appendChild(itemEl);
+      });
+    }
+
+    // FUNCTION: REFRESH DISPLAY PANEL
+    function updateUI() {
+      document.getElementById('coins-count').innerText = gameState.coins;
+      document.getElementById('trophy-count').innerText = gameState.trophies;
+      
+      if (gameState.inventory.length > 0) {
+        document.getElementById('cart-display').innerText = '🛒 Basket: ' + gameState.inventory.join(' ');
+      } else {
+        document.getElementById('cart-display').innerText = '🛒 Basket: (Empty)';
+      }
+    }
+
+    // EVENT LISTENER: KEYBOARD ARROW KEYS FOR CONTROLLING PLAYER
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowUp') movePlayer(0, -30);
+      if (event.key === 'ArrowDown') movePlayer(0, 30);
+      if (event.key === 'ArrowLeft') movePlayer(-30, 0);
+      if (event.key === 'ArrowRight') movePlayer(30, 0);
+    });
+
+    // BROWSER STORAGE: SAVE DATA
+    function saveGameState() {
+      localStorage.setItem('pastelStoreStateRepeat', JSON.stringify({
+        gameState: gameState,
+        storeItems: storeItems
+      }));
+    }
+
+    // BROWSER STORAGE: LOAD DATA ON STARTUP
+    function loadGameState() {
+      const saved = localStorage.getItem('pastelStoreStateRepeat');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        gameState = parsed.gameState || gameState;
+        storeItems = parsed.storeItems || JSON.parse(JSON.stringify(MASTER_ITEMS));
+      } else {
+        storeItems = JSON.parse(JSON.stringify(MASTER_ITEMS));
+      }
+      
+      selectAvatar(gameState.avatar);
+      movePlayer(0, 0);
+      renderStoreItems();
+      updateUI();
+    }
+
+    // INITIALIZE GAME ON PAGE LOAD
+    loadGameState();
+  </script>
+</body>
+</html>

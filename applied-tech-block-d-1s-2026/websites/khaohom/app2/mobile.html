@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Ribbon Monkey Virtual Pet with Shop</title>
+  <style>
+    /* GLOBAL RESETS & MOBILE-FIRST BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e8f5e9; /* Soft light green background */
+      color: #1b4332;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding-bottom: 70px; /* Space so bottom nav bar doesn't overlap content */
+    }
+
+    /* SINGLE MOBILE COLUMN APP CONTAINER */
+    .app-container {
+      width: 100%;
+      max-width: 480px; /* Constrains layout on desktop while remaining 100% on mobile */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* CARD CONTAINER WITH LIGHT PINK ACCENT BORDER */
+    .pet-card {
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      border: 4px solid #ffcad4; /* Soft light pink border */
+    }
+
+    /* PET NAME DISPLAY AND EDIT CONTAINER */
+    .name-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pet-name {
+      color: #2b9348;
+      font-size: 26px;
+      font-weight: bold;
+    }
+
+    /* LARGE TOUCH TARGET FOR EDIT BUTTON (MIN 48PX HIGH/WIDE) */
+    .edit-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      min-width: 48px;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    /* MONKEY AVATAR CONTAINER FOR RIBBON POSITIONING */
+    .pet-avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin: 10px 0;
+    }
+
+    .pet-avatar {
+      font-size: 96px; /* Larger icon for mobile viewports */
+      line-height: 1;
+    }
+
+    /* PINK RIBBON OVERLAY ON MONKEY'S HEAD */
+    .ribbon-overlay {
+      position: absolute;
+      top: -6px;
+      right: 4px;
+      font-size: 40px;
+      transform: rotate(15deg);
+      pointer-events: none;
+    }
+
+    /* COIN BALANCE DISPLAY */
+    .coin-badge {
+      background-color: #fff3bf;
+      border: 1px solid #fcc419;
+      color: #7952b3;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 16px;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+
+    /* STAT DISPLAY LAYOUT */
+    .stat-container {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 14px;
+      color: #1b4332;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bar-background {
+      background-color: #f1f8e9;
+      border-radius: 10px;
+      height: 18px; /* Thicker bars for touch screens */
+      overflow: hidden;
+      border: 1px solid #b7e4c7;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* STAT METER COLOR THEMING */
+    #hunger-fill { background-color: #ff9ebb; }    /* Light pink */
+    #happiness-fill { background-color: #74c69d; } /* Light green */
+    #energy-fill { background-color: #ffcad4; }    /* Soft rose pink */
+
+    /* ACTION BUTTONS GRID (ENLARGED FOR TOUCH TARGETS) */
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* TOUCH-OPTIMIZED BUTTON STYLES (MIN 48PX HEIGHT) */
+    button {
+      border: 2px solid #74c69d;
+      padding: 12px;
+      min-height: 48px; /* Mobile touch standard */
+      border-radius: 14px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      background-color: #ffe5ec; /* Pastel light pink button */
+      color: #1b4332; /* Deep green text */
+      transition: transform 0.1s ease, background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.97);
+      background-color: #ffcad4;
+    }
+
+    /* SHOP SECTION STYLING */
+    .shop-section {
+      background-color: #ffffff;
+      border: 3px dashed #74c69d;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .shop-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #2b9348;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* SHOP GRID: SINGLE COLUMN ON MOBILE FOR MAXIMUM TOUCH AREA */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .shop-item-btn {
+      background-color: #f7fff7;
+      border: 2px solid #ffcad4;
+      font-size: 14px;
+      padding: 10px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    /* MOBILE TAB VIEWS */
+    .view-section {
+      display: block;
+    }
+
+    .view-section.hidden {
+      display: none;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #ffffff;
+      border-top: 2px solid #ffcad4;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      border: none;
+      background: transparent;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      color: #1b4332;
+    }
+
+    .nav-item.active {
+      background-color: #ffe5ec;
+      color: #2b9348;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE SINGLE COLUMN WRAPPER -->
+  <div class="app-container">
+
+    <!-- TAB 1: PET DASHBOARD -->
+    <div id="pet-tab" class="view-section">
+      <div class="pet-card">
+        <!-- PET NAME WITH EDIT BUTTON -->
+        <div class="name-container">
+          <span class="pet-name" id="pet-name-display">Mojo</span>
+          <button class="edit-btn" onclick="renamePet()" title="Rename pet">✏️</button>
+        </div>
+
+        <!-- DYNAMIC MONKEY EMOJI WITH RIBBON OVERLAY -->
+        <div class="pet-avatar-wrapper">
+          <div class="pet-avatar" id="pet-avatar">🐵</div>
+          <span class="ribbon-overlay">🎀</span>
+        </div>
+
+        <!-- COINS BALANCE DISPLAY -->
+        <div>
+          <span class="coin-badge">🪙 Coins: <span id="coins-num">50</span></span>
+        </div>
+
+        <!-- STAT 1: HUNGER -->
+        <div class="stat-container">
+          <div class="stat-label">
+            <span>Hunger</span>
+            <span id="hunger-num">100%</span>
+          </div>
+          <div class="bar-background">
+            <div class="bar-fill" id="hunger-fill"></div>
+          </div>
+        </div>
+
+        <!-- STAT 2: HAPPINESS -->
+        <div class="stat-container">
+          <div class="stat-label">
+            <span>Happiness</span>
+            <span id="happiness-num">100%</span>
+          </div>
+          <div class="bar-background">
+            <div class="bar-fill" id="happiness-fill"></div>
+          </div>
+        </div>
+
+        <!-- STAT 3: ENERGY -->
+        <div class="stat-container">
+          <div class="stat-label">
+            <span>Energy</span>
+            <span id="energy-num">100%</span>
+          </div>
+          <div class="bar-background">
+            <div class="bar-fill" id="energy-fill"></div>
+          </div>
+        </div>
+
+        <!-- BASIC ACTIONS (ENLARGED TOUCH TARGETS) -->
+        <div class="button-group">
+          <button onclick="playWithPet()">🌴 Play (+5 🪙)</button>
+          <button onclick="sleepPet()">💤 Sleep (+30⚡)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SHOP SECTION -->
+    <div id="shop-tab" class="view-section hidden">
+      <div class="shop-section">
+        <div class="shop-title">🛒 Pet Shop</div>
+        <div class="shop-grid">
+          <button class="shop-item-btn" onclick="buyFood('Banana', 20, 5)">
+            <span>🍌 Banana (+20 Hunger)</span>
+            <strong>$5</strong>
+          </button>
+          <button class="shop-item-btn" onclick="buyFood('Feast', 45, 12)">
+            <span>🍇 Feast (+45 Hunger)</span>
+            <strong>$12</strong>
+          </button>
+          <button class="shop-item-btn" onclick="buyTeddy('Teddy Bear', 25, 10)">
+            <span>🧸 Bear (+25 Happy)</span>
+            <strong>$10</strong>
+          </button>
+          <button class="shop-item-btn" onclick="buyTeddy('Giant Bear', 60, 20)">
+            <span>🧸✨ Big Bear (+60 Happy)</span>
+            <strong>$20</strong>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR FOR MOBILE -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-pet" onclick="switchTab('pet')">
+      <span style="font-size: 20px;">🐵</span>
+      <span>Pet</span>
+    </button>
+    <button class="nav-item" id="nav-shop" onclick="switchTab('shop')">
+      <span style="font-size: 20px;">🛒</span>
+      <span>Shop</span>
+    </button>
+  </nav>
+
+  <script>
+    // INITIAL PET STATS AND DATA OBJECT (UNCHANGED)
+    let stats = {
+      name: 'Banana',
+      hunger: 100,
+      happiness: 100,
+      energy: 100,
+      coins: 50
+    };
+
+    // MOBILE TAB SWITCHER FUNCTION
+    function switchTab(tabName) {
+      const petTab = document.getElementById('pet-tab');
+      const shopTab = document.getElementById('shop-tab');
+      const navPet = document.getElementById('nav-pet');
+      const navShop = document.getElementById('nav-shop');
+
+      if (tabName === 'pet') {
+        petTab.classList.remove('hidden');
+        shopTab.classList.add('hidden');
+        navPet.classList.add('active');
+        navShop.classList.remove('active');
+      } else {
+        petTab.classList.add('hidden');
+        shopTab.classList.remove('hidden');
+        navShop.classList.add('active');
+        navPet.classList.remove('active');
+      }
+    }
+
+    // RENAME PET FUNCTION USING A BROWSER PROMPT
+    function renamePet() {
+      const newName = prompt("Enter a new name for your monkey:", stats.name);
+      if (newName && newName.trim() !== "") {
+        stats.name = newName.trim();
+        updateUI();
+      }
+    }
+
+    // LOAD SAVED DATA FROM BROWSER STORAGE ON LAUNCH
+    function loadStats() {
+      const savedData = localStorage.getItem('ribbonMonkeyPetData');
+      if (savedData) {
+        stats = JSON.parse(savedData);
+      }
+      updateUI();
+    }
+
+    // SAVE CURRENT STATS TO LOCALSTORAGE
+    function saveStats() {
+      localStorage.setItem('ribbonMonkeyPetData', JSON.stringify(stats));
+    }
+
+    // UPDATE PROGRESS BARS, COINS, AND MONKEY EXPRESSIONS
+    function updateUI() {
+      // Keep values clamped between 0% and 100%
+      stats.hunger = Math.max(0, Math.min(100, stats.hunger));
+      stats.happiness = Math.max(0, Math.min(100, stats.happiness));
+      stats.energy = Math.max(0, Math.min(100, stats.energy));
+
+      // Update name and coins
+      document.getElementById('pet-name-display').innerText = stats.name;
+      document.getElementById('coins-num').innerText = stats.coins;
+
+      // Update stat text labels
+      document.getElementById('hunger-num').innerText = stats.hunger + '%';
+      document.getElementById('happiness-num').innerText = stats.happiness + '%';
+      document.getElementById('energy-num').innerText = stats.energy + '%';
+
+      // Update progress bar visual widths
+      document.getElementById('hunger-fill').style.width = stats.hunger + '%';
+      document.getElementById('happiness-fill').style.width = stats.happiness + '%';
+      document.getElementById('energy-fill').style.width = stats.energy + '%';
+
+      // DYNAMIC MONKEY EXPRESSIONS BASED ON STAT LEVELS
+      const avatar = document.getElementById('pet-avatar');
+      if (stats.hunger <= 20) {
+        avatar.innerText = '🙊'; // Speak-no-evil monkey (hungry)
+      } else if (stats.happiness <= 20) {
+        avatar.innerText = '🙈'; // See-no-evil monkey (sad)
+      } else if (stats.energy <= 20) {
+        avatar.innerText = '😴'; // Sleeping face (tired)
+      } else {
+        avatar.innerText = '🐵'; // Happy monkey face
+      }
+
+      saveStats();
+    }
+
+    // BUY FOOD FROM SHOP
+    function buyFood(itemName, hungerBoost, cost) {
+      if (stats.coins >= cost) {
+        stats.coins -= cost;
+        stats.hunger = Math.min(100, stats.hunger + hungerBoost);
+        updateUI();
+      } else {
+        alert("Not enough coins! Play with your pet to earn more coins.");
+      }
+    }
+
+    // BUY TEDDY BEAR FROM SHOP
+    function buyTeddy(bearType, happinessBoost, cost) {
+      if (stats.coins >= cost) {
+        stats.coins -= cost;
+        stats.happiness = Math.min(100, stats.happiness + happinessBoost);
+        updateUI();
+      } else {
+        alert("Not enough coins! Play with your pet to earn more coins.");
+      }
+    }
+
+    // BUTTON ACTION: PLAY IN THE JUNGLE (EARNS COINS)
+    function playWithPet() {
+      if (stats.energy >= 15) {
+        stats.happiness = Math.min(100, stats.happiness + 15);
+        stats.energy = Math.max(0, stats.energy - 15);
+        stats.hunger = Math.max(0, stats.hunger - 10);
+        stats.coins += 5; // Earn 5 coins per play session!
+      } else {
+        alert('Your monkey is too tired to play!');
+      }
+      updateUI();
+    }
+
+    // BUTTON ACTION: SLEEP TO RESTORE ENERGY
+    function sleepPet() {
+      stats.energy = Math.min(100, stats.energy + 30);
+      stats.hunger = Math.max(0, stats.hunger - 10);
+      updateUI();
+    }
+
+    // AUTOMATIC DECAY TIMER: STATS DROP EVERY 3 SECONDS
+    setInterval(() => {
+      stats.hunger = Math.max(0, stats.hunger - 2);
+      stats.happiness = Math.max(0, stats.happiness - 1);
+      stats.energy = Math.max(0, stats.energy - 1);
+      updateUI();
+    }, 3000);
+
+    // START THE APP ON PAGE LOAD
+    loadStats();
+  </script>
+</body>
+</html>

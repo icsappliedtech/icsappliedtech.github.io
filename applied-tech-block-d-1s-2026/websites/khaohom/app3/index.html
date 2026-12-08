@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Light Pink & Light Green Magic 8 Ball</title>
+  <style>
+    /* PAGE BACKGROUND WITH SOFT LIGHT GREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e8f5e9; /* Light green background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER WITH SOFT LIGHT PINK BORDER */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      width: 340px;
+      border: 4px solid #ffcad4; /* Pastel pink accent border */
+    }
+
+    /* APP HEADER */
+    h1 {
+      color: #2b9348; /* Soft green text */
+      margin-top: 0;
+      font-size: 26px;
+    }
+
+    /* USER QUESTION INPUT */
+    .question-input {
+      width: 90%;
+      padding: 12px;
+      border: 2px solid #b7e4c7; /* Light sage green border */
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 20px;
+      text-align: center;
+      background-color: #f7fff7;
+    }
+
+    .question-input:focus {
+      border-color: #ff9ebb; /* Soft pink focus indicator */
+    }
+
+    /* 8 BALL GRAPHIC WITH LIGHT PINK GRADIENT */
+    .eight-ball {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle at 30% 30%, #ffe5ec, #ffcad4, #ff9ebb); /* Light pink gradient */
+      border-radius: 50%;
+      margin: 0 auto 25px auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 20px rgba(255, 158, 187, 0.35);
+      cursor: pointer;
+    }
+
+    /* INNER VIEWPORT WITH MINT GREEN ACCENTS */
+    .ball-window {
+      width: 105px;
+      height: 105px;
+      background-color: #d8f3dc; /* Soft light green viewport */
+      border-radius: 50%;
+      border: 4px solid #74c69d; /* Light green ring */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      box-sizing: border-box;
+    }
+
+    /* PREDICTION DISPLAY TEXT */
+    .prediction-text {
+      color: #1b4332; /* Deep forest green for high contrast */
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      line-height: 1.2;
+      transition: opacity 0.3s ease;
+    }
+
+    /* ACTION BUTTON */
+    .shake-button {
+      background-color: #ffcad4; /* Light pink background */
+      color: #1b4332; /* Deep green text */
+      border: 2px solid #74c69d; /* Light green border */
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .shake-button:hover {
+      background-color: #ffb7c5;
+    }
+
+    .shake-button:active {
+      transform: scale(0.96);
+    }
+
+    /* KEYFRAME SHAKE ANIMATION */
+    @keyframes shakeAnimation {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 0) rotate(-5deg); }
+      40% { transform: translate(10px, 0) rotate(5deg); }
+      60% { transform: translate(-10px, 0) rotate(-5deg); }
+      80% { transform: translate(10px, 0) rotate(5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .shake {
+      animation: shakeAnimation 0.5s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN CARD CONTAINER -->
+  <div class="app-card">
+    <h1>🔮 Magic 8 Ball</h1>
+    
+    <!-- QUESTION INPUT -->
+    <input type="text" id="user-question" class="question-input" placeholder="Ask a yes/no question..." />
+
+    <!-- INTERACTIVE 8 BALL GRAPHIC -->
+    <div class="eight-ball" id="ball" onclick="askMagicEightBall()">
+      <div class="ball-window">
+        <span class="prediction-text" id="answer-display">8</span>
+      </div>
+    </div>
+
+    <!-- BUTTON TRIGGER -->
+    <button class="shake-button" onclick="askMagicEightBall()">Ask the Ball</button>
+  </div>
+
+  <script>
+    // PREDICTION ARRAY
+    const predictions = [
+      "It is certain",
+      "Without a doubt",
+      "You may rely on it",
+      "Yes, definitely",
+      "Reply hazy, try again",
+      "Ask again later",
+      "Better not tell you now",
+      "Don't count on it",
+      "My reply is no",
+      "Outlook not so good",
+      "Very doubtful"
+    ];
+
+    // SHAKE AND PREDICTION LOGIC
+    function askMagicEightBall() {
+      const ballElement = document.getElementById("ball");
+      const answerDisplay = document.getElementById("answer-display");
+      const questionInput = document.getElementById("user-question");
+
+      if (questionInput.value.trim() === "") {
+        alert("Please type a question first!");
+        return;
+      }
+
+      answerDisplay.innerText = "...";
+      ballElement.classList.add("shake");
+
+      setTimeout(() => {
+        const randomIndex = Math.floor(Math.random() * predictions.length);
+        const selectedPrediction = predictions[randomIndex];
+
+        answerDisplay.innerText = selectedPrediction;
+        ballElement.classList.remove("shake");
+      }, 500);
+    }
+  </script>
+</body>
+</html>

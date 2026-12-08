@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Ribbon Monkey Virtual Pet with Shop</title>
+  <style>
+    /* PAGE BACKGROUND SET TO SOFT LIGHT GREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e8f5e9; /* Soft light green background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 20px 0;
+    }
+
+    /* CARD CONTAINER WITH LIGHT PINK ACCENT BORDER */
+    .pet-card {
+      background-color: #ffffff;
+      padding: 25px;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      width: 340px;
+      text-align: center;
+      border: 4px solid #ffcad4; /* Soft light pink border */
+    }
+
+    /* PET NAME DISPLAY AND EDIT CONTAINER */
+    .name-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pet-name {
+      color: #2b9348;
+      font-size: 24px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .edit-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px;
+    }
+
+    /* MONKEY AVATAR CONTAINER FOR RIBBON POSITIONING */
+    .pet-avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin: 10px 0;
+    }
+
+    .pet-avatar {
+      font-size: 80px;
+      line-height: 1;
+    }
+
+    /* PINK RIBBON OVERLAY ON MONKEY'S HEAD */
+    .ribbon-overlay {
+      position: absolute;
+      top: -8px;
+      right: 2px;
+      font-size: 36px;
+      transform: rotate(15deg);
+      pointer-events: none;
+    }
+
+    /* COIN BALANCE DISPLAY */
+    .coin-badge {
+      background-color: #fff3bf;
+      border: 1px solid #fcc419;
+      color: #7952b3;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+
+    /* STAT DISPLAY LAYOUT */
+    .stat-container {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 13px;
+      color: #1b4332;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bar-background {
+      background-color: #f1f8e9;
+      border-radius: 10px;
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid #b7e4c7;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    /* STAT METER COLOR THEMING */
+    #hunger-fill { background-color: #ff9ebb; }    /* Light pink */
+    #happiness-fill { background-color: #74c69d; } /* Light green */
+    #energy-fill { background-color: #ffcad4; }    /* Soft rose pink */
+
+    /* ACTION BUTTONS GRID */
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    button {
+      border: 2px solid #74c69d;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      background-color: #ffe5ec; /* Pastel light pink button */
+      color: #1b4332; /* Deep green text */
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #ffcad4;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    /* SHOP SECTION STYLING */
+    .shop-section {
+      background-color: #f7fff7;
+      border: 2px dashed #74c69d;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 15px;
+    }
+
+    .shop-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #2b9348;
+      margin: 0 0 10px 0;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shop-item-btn {
+      background-color: #ffffff;
+      border: 1px solid #ffcad4;
+      font-size: 11px;
+      padding: 8px 4px;
+    }
+
+    .shop-item-btn:hover {
+      background-color: #ffe5ec;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP DISPLAY CONTAINER -->
+  <div class="pet-card">
+    <!-- PET NAME WITH EDIT BUTTON -->
+    <div class="name-container">
+      <span class="pet-name" id="pet-name-display">Mojo</span>
+      <button class="edit-btn" onclick="renamePet()" title="Rename pet">✏️</button>
+    </div>
+
+    <!-- DYNAMIC MONKEY EMOJI WITH RIBBON OVERLAY -->
+    <div class="pet-avatar-wrapper">
+      <div class="pet-avatar" id="pet-avatar">🐵</div>
+      <!-- RIBBON DECORATION ATTACHED TO HEAD -->
+      <span class="ribbon-overlay">🎀</span>
+    </div>
+
+    <!-- COINS BALANCE DISPLAY -->
+    <div>
+      <span class="coin-badge">🪙 Coins: <span id="coins-num">50</span></span>
+    </div>
+
+    <!-- STAT 1: HUNGER -->
+    <div class="stat-container">
+      <div class="stat-label">
+        <span>Hunger</span>
+        <span id="hunger-num">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="hunger-fill"></div>
+      </div>
+    </div>
+
+    <!-- STAT 2: HAPPINESS -->
+    <div class="stat-container">
+      <div class="stat-label">
+        <span>Happiness</span>
+        <span id="happiness-num">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="happiness-fill"></div>
+      </div>
+    </div>
+
+    <!-- STAT 3: ENERGY -->
+    <div class="stat-container">
+      <div class="stat-label">
+        <span>Energy</span>
+        <span id="energy-num">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="energy-fill"></div>
+      </div>
+    </div>
+
+    <!-- BASIC ACTIONS (PLAY EARNS COINS) -->
+    <div class="button-group">
+      <button onclick="playWithPet()">🌴 Play (+5 🪙)</button>
+      <button onclick="sleepPet()">💤 Sleep (+30⚡)</button>
+    </div>
+
+    <!-- PET SHOP FOR FOOD & TEDDY BEARS -->
+    <div class="shop-section">
+      <div class="shop-title">🛒 Pet Shop</div>
+      <div class="shop-grid">
+        <button class="shop-item-btn" onclick="buyFood('Banana', 20, 5)">🍌 Banana<br>+20 Hunger ($5)</button>
+        <button class="shop-item-btn" onclick="buyFood('Feast', 45, 12)">🍇 Feast<br>+45 Hunger ($12)</button>
+        <button class="shop-item-btn" onclick="buyTeddy('Teddy Bear', 25, 10)">🧸 Bear<br>+25 Happy ($10)</button>
+        <button class="shop-item-btn" onclick="buyTeddy('Giant Bear', 60, 20)">🧸✨ Big Bear<br>+60 Happy ($20)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // INITIAL PET STATS AND DATA OBJECT
+    let stats = {
+      name: 'Banana',
+      hunger: 100,
+      happiness: 100,
+      energy: 100,
+      coins: 50
+    };
+
+    // RENAME PET FUNCTION USING A BROWSER PROMPT
+    function renamePet() {
+      const newName = prompt("Enter a new name for your monkey:", stats.name);
+      if (newName && newName.trim() !== "") {
+        stats.name = newName.trim();
+        updateUI();
+      }
+    }
+
+    // LOAD SAVED DATA FROM BROWSER STORAGE ON LAUNCH
+    function loadStats() {
+      const savedData = localStorage.getItem('ribbonMonkeyPetData');
+      if (savedData) {
+        stats = JSON.parse(savedData);
+      }
+      updateUI();
+    }
+
+    // SAVE CURRENT STATS TO LOCALSTORAGE
+    function saveStats() {
+      localStorage.setItem('ribbonMonkeyPetData', JSON.stringify(stats));
+    }
+
+    // UPDATE PROGRESS BARS, COINS, AND MONKEY EXPRESSIONS
+    function updateUI() {
+      // Keep values clamped between 0% and 100%
+      stats.hunger = Math.max(0, Math.min(100, stats.hunger));
+      stats.happiness = Math.max(0, Math.min(100, stats.happiness));
+      stats.energy = Math.max(0, Math.min(100, stats.energy));
+
+      // Update name and coins
+      document.getElementById('pet-name-display').innerText = stats.name;
+      document.getElementById('coins-num').innerText = stats.coins;
+
+      // Update stat text labels
+      document.getElementById('hunger-num').innerText = stats.hunger + '%';
+      document.getElementById('happiness-num').innerText = stats.happiness + '%';
+      document.getElementById('energy-num').innerText = stats.energy + '%';
+
+      // Update progress bar visual widths
+      document.getElementById('hunger-fill').style.width = stats.hunger + '%';
+      document.getElementById('happiness-fill').style.width = stats.happiness + '%';
+      document.getElementById('energy-fill').style.width = stats.energy + '%';
+
+      // DYNAMIC MONKEY EXPRESSIONS BASED ON STAT LEVELS
+      const avatar = document.getElementById('pet-avatar');
+      if (stats.hunger <= 20) {
+        avatar.innerText = '🙊'; // Speak-no-evil monkey (hungry)
+      } else if (stats.happiness <= 20) {
+        avatar.innerText = '🙈'; // See-no-evil monkey (sad)
+      } else if (stats.energy <= 20) {
+        avatar.innerText = '😴'; // Sleeping face (tired)
+      } else {
+        avatar.innerText = '🐵'; // Happy monkey face
+      }
+
+      saveStats();
+    }
+
+    // BUY FOOD FROM SHOP
+    function buyFood(itemName, hungerBoost, cost) {
+      if (stats.coins >= cost) {
+        stats.coins -= cost;
+        stats.hunger = Math.min(100, stats.hunger + hungerBoost);
+        updateUI();
+      } else {
+        alert("Not enough coins! Play with your pet to earn more coins.");
+      }
+    }
+
+    // BUY TEDDY BEAR FROM SHOP
+    function buyTeddy(bearType, happinessBoost, cost) {
+      if (stats.coins >= cost) {
+        stats.coins -= cost;
+        stats.happiness = Math.min(100, stats.happiness + happinessBoost);
+        updateUI();
+      } else {
+        alert("Not enough coins! Play with your pet to earn more coins.");
+      }
+    }
+
+    // BUTTON ACTION: PLAY IN THE JUNGLE (EARNS COINS)
+    function playWithPet() {
+      if (stats.energy >= 15) {
+        stats.happiness = Math.min(100, stats.happiness + 15);
+        stats.energy = Math.max(0, stats.energy - 15);
+        stats.hunger = Math.max(0, stats.hunger - 10);
+        stats.coins += 5; // Earn 5 coins per play session!
+      } else {
+        alert('Your monkey is too tired to play!');
+      }
+      updateUI();
+    }
+
+    // BUTTON ACTION: SLEEP TO RESTORE ENERGY
+    function sleepPet() {
+      stats.energy = Math.min(100, stats.energy + 30);
+      stats.hunger = Math.max(0, stats.hunger - 10);
+      updateUI();
+    }
+
+    // AUTOMATIC DECAY TIMER: STATS DROP EVERY 3 SECONDS
+    setInterval(() => {
+      stats.hunger = Math.max(0, stats.hunger - 2);
+      stats.happiness = Math.max(0, stats.happiness - 1);
+      stats.energy = Math.max(0, stats.energy - 1);
+      updateUI();
+    }, 3000);
+
+    // START THE APP ON PAGE LOAD
+    loadStats();
+  </script>
+</body>
+</html>
