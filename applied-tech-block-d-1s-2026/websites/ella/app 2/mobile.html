@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- MOBILE VIEWPORT SETUP: Prevents automatic zooming and ensures responsive scaling -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Silly Haiku Generator</title>
+  
+  <style>
+    /* ----------------------------------------------------
+       1. GLOBAL RESET & BASE STYLES
+       ---------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Georgia', 'Garamond', 'Times New Roman', serif;
+      background-color: #E0F2F4; /* Light pastel blue background */
+      color: #334155; /* Slate text color */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      /* Bottom padding keeps page content above the fixed navigation bar */
+      padding-bottom: 80px; 
+    }
+
+    /* ----------------------------------------------------
+       2. MOBILE-FIRST SINGLE COLUMN CONTAINER
+       ---------------------------------------------------- */
+    .app-container {
+      width: 100%;
+      max-width: 480px; /* Constrains desktop view, 100% full-width on mobile screens */
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* VIEW PANELS: Display panels controlled by SPA tab switcher */
+    .view-panel {
+      display: none; /* Hidden by default */
+      background: #ffffff;
+      padding: 24px 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      border: 3px solid #FFDBDF; /* Light pink border */
+      text-align: center;
+      width: 100%;
+    }
+
+    .view-panel.active {
+      display: block; /* Shown when active class is applied */
+    }
+
+    /* HEADER STYLES */
+    h1 {
+      margin-top: 0;
+      color: #F791A9; /* Vibrant pastel pink header */
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 0.95rem;
+      font-style: italic;
+      margin-top: 6px;
+      margin-bottom: 20px;
+    }
+
+    /* HAIKU DISPLAY BOX: Pastel yellow parchment box */
+    .haiku-box {
+      background-color: #FFE797; /* Soft yellow parchment color */
+      border-left: 6px solid #DDDD7B; /* Olive green accent border */
+      padding: 20px 16px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.8;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #2e384d;
+      text-transform: capitalize;
+    }
+
+    .line {
+      margin: 4px 0;
+    }
+
+    /* ----------------------------------------------------
+       3. ENLARGED TOUCH TARGETS & BUTTONS
+       ---------------------------------------------------- */
+    .btn {
+      font-family: 'Georgia', 'Garamond', 'Times New Roman', serif;
+      width: 100%;
+      min-height: 48px; /* Enlarged touch target for thumb tapping */
+      background-color: #BAD6DA; /* Soft powder blue button */
+      color: #1e293b;
+      border: 2px solid #9bbdc3;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      background-color: #F791A9;
+      color: white;
+      border-color: #e56a85;
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
+    /* SYLLABLE FOOTER INFO */
+    .syllable-info {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: #64748b;
+    }
+
+    /* SAVED FAVORITES LIST */
+    .favorites-list {
+      list-style: none;
+      text-align: left;
+      margin-top: 16px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .favorites-list li {
+      background-color: #FFE797;
+      border-left: 4px solid #DDDD7B;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #2e384d;
+      position: relative;
+    }
+
+    /* ----------------------------------------------------
+       4. FIXED MOBILE BOTTOM NAVIGATION BAR
+       ---------------------------------------------------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 65px;
+      background-color: #ffffff;
+      border-top: 2px solid #FFDBDF;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .nav-button {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-family: 'Georgia', serif;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .nav-button .icon {
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+
+    .nav-button.active {
+      color: #F791A9; /* Highlight active tab */
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER (Single Vertical Column Layout) -->
+  <div class="app-container">
+
+    <!-- VIEW 1: GENERATOR (MAIN VIEW) -->
+    <section id="view-generator" class="view-panel active">
+      <h1>Silly Haiku</h1>
+      <p class="subtitle">Random word combos that hit 5-7-5 syllables!</p>
+
+      <!-- POEM BOX: Where random haikus are rendered -->
+      <div class="haiku-box">
+        <p class="line" id="line1">Soggy dinosaur sleeping</p>
+        <p class="line" id="line2">Banana tickles giant potato</p>
+        <p class="line" id="line3">Flying wobbly cat</p>
+      </div>
+
+      <!-- ACTION BUTTONS: Touch-friendly targets -->
+      <button class="btn" id="generate-btn">🎲 Generate Random Haiku</button>
+      <button class="btn btn-secondary" id="save-btn">⭐ Save to Favorites</button>
+
+      <p class="syllable-info">Line 1: 5 Syllables | Line 2: 7 Syllables | Line 3: 5 Syllables</p>
+    </section>
+
+    <!-- VIEW 2: SAVED FAVORITES -->
+    <section id="view-favorites" class="view-panel">
+      <h1>Saved Haikus</h1>
+      <p class="subtitle">Your favorite 5-7-5 masterpieces</p>
+      
+      <ul id="favorites-list" class="favorites-list">
+        <!-- Saved haikus dynamically render here -->
+      </ul>
+    </section>
+
+    <!-- VIEW 3: SETTINGS -->
+    <section id="view-settings" class="view-panel">
+      <h1>Settings</h1>
+      <p class="subtitle">Manage saved data</p>
+      
+      <button class="btn" id="clear-btn" style="background-color: #ff3860; color: white; border-color: #e0284f;">
+        🗑️ Clear All Saved Favorites
+      </button>
+    </section>
+
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-button active" onclick="switchView('view-generator', this)">
+      <span class="icon">📜</span>
+      <span>Haiku</span>
+    </button>
+    <button class="nav-button" onclick="switchView('view-favorites', this)">
+      <span class="icon">⭐</span>
+      <span>Saved</span>
+    </button>
+    <button class="nav-button" onclick="switchView('view-settings', this)">
+      <span class="icon">⚙️</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    /* ----------------------------------------------------
+       1. WORD DICTIONARIES & STATE MANAGEMENT
+       ---------------------------------------------------- */
+    // WORD DICTIONARIES: Grouped strictly by exact syllable counts
+    const words1 = ["cat", "dog", "frog", "cheese", "sock", "moon", "blob", "loud", "duck", "toast", "spoon", "soup", "shoe", "bean", "brick", "weird", "crunch"];
+    const words2 = ["soggy", "flying", "wobbly", "giant", "purple", "dancing", "stinky", "crunchy", "fluffy", "funky", "spicy"];
+    const words3 = ["banana", "potato", "dinosaur", "gorilla", "spaghetti", "tornado", "umbrella", "volcano", "octopus"];
+    const words4 = ["watermelon", "alligator", "avocado", "elevator", "caterpillar", "calculator"];
+
+    // STATE: Retrieve stored favorites from browser localStorage
+    let savedHaikus = JSON.parse(localStorage.getItem('saved_haikus')) || [];
+
+    // INITIALIZATION: Render initial stored items on app open
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFavorites();
+    });
+
+    /* ----------------------------------------------------
+       2. HAIKU GENERATION LOGIC
+       ---------------------------------------------------- */
+    // HELPER FUNCTION: Grab one random item from any word array
+    function pickWord(wordList) {
+      const index = Math.floor(Math.random() * wordList.length);
+      return wordList[index];
+    }
+
+    // PATTERN BUILDER: Combines words randomly to guarantee 5 syllables
+    function make5Syllables() {
+      const patterns = [
+        () => `${pickWord(words2)} ${pickWord(words3)}`,                       // 2 + 3 = 5
+        () => `${pickWord(words3)} ${pickWord(words2)}`,                       // 3 + 2 = 5
+        () => `${pickWord(words1)} ${pickWord(words2)} ${pickWord(words2)}`,   // 1 + 2 + 2 = 5
+        () => `${pickWord(words2)} ${pickWord(words1)} ${pickWord(words2)}`,   // 2 + 1 + 2 = 5
+        () => `${pickWord(words1)} ${pickWord(words4)}`                        // 1 + 4 = 5
+      ];
+      
+      const randomPattern = patterns[Math.floor(Math.random() * patterns.length)];
+      return randomPattern();
+    }
+
+    // PATTERN BUILDER: Combines words randomly to guarantee 7 syllables
+    function make7Syllables() {
+      const patterns = [
+        () => `${pickWord(words2)} ${pickWord(words3)} ${pickWord(words2)}`,   // 2 + 3 + 2 = 7
+        () => `${pickWord(words3)} ${pickWord(words4)}`,                       // 3 + 4 = 7
+        () => `${pickWord(words2)} ${pickWord(words2)} ${pickWord(words3)}`,   // 2 + 2 + 3 = 7
+        () => `${pickWord(words1)} ${pickWord(words3)} ${pickWord(words3)}`,   // 1 + 3 + 3 = 7
+        () => `${pickWord(words2)} ${pickWord(words1)} ${pickWord(words4)}`    // 2 + 1 + 4 = 7
+      ];
+
+      const randomPattern = patterns[Math.floor(Math.random() * patterns.length)];
+      return randomPattern();
+    }
+
+    // MAIN FUNCTION: Assembles a new silly random haiku
+    function generateHaiku() {
+      const line1 = make5Syllables();
+      const line2 = make7Syllables();
+      const line3 = make5Syllables();
+
+      document.getElementById("line1").textContent = line1;
+      document.getElementById("line2").textContent = line2;
+      document.getElementById("line3").textContent = line3;
+    }
+
+    /* ----------------------------------------------------
+       3. FAVORITES & LOCALSTORAGE MANAGEMENT
+       ---------------------------------------------------- */
+    // Save current active haiku to localStorage
+    document.getElementById("save-btn").addEventListener("click", () => {
+      const line1 = document.getElementById("line1").textContent;
+      const line2 = document.getElementById("line2").textContent;
+      const line3 = document.getElementById("line3").textContent;
+
+      const fullHaiku = `${line1} / ${line2} / ${line3}`;
+
+      // Prevent duplicate entries
+      if (!savedHaikus.includes(fullHaiku)) {
+        savedHaikus.unshift(fullHaiku);
+        localStorage.setItem('saved_haikus', JSON.stringify(savedHaikus));
+        renderFavorites();
+        alert("Haiku saved to favorites!");
+      } else {
+        alert("This haiku is already saved!");
+      }
+    });
+
+    // Render list of saved haikus
+    function renderFavorites() {
+      const favoritesList = document.getElementById("favorites-list");
+      favoritesList.innerHTML = '';
+
+      if (savedHaikus.length === 0) {
+        favoritesList.innerHTML = '<li style="text-align: center; background: none; border: none; color: #64748b;">No saved haikus yet.</li>';
+        return;
+      }
+
+      savedHaikus.forEach((haiku) => {
+        const parts = haiku.split(' / ');
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div>${escapeHtml(parts[0])}</div>
+          <div>${escapeHtml(parts[1])}</div>
+          <div>${escapeHtml(parts[2])}</div>
+        `;
+        favoritesList.appendChild(li);
+      });
+    }
+
+    // Clear saved data
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      if (confirm("Clear all saved haikus?")) {
+        savedHaikus = [];
+        localStorage.removeItem('saved_haikus');
+        renderFavorites();
+        alert("Favorites cleared!");
+      }
+    });
+
+    // Utility function to escape HTML characters
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // EVENT LISTENER: Connect generate button
+    document.getElementById("generate-btn").addEventListener("click", generateHaiku);
+
+    /* ----------------------------------------------------
+       4. BOTTOM NAVIGATION SPA SWITCHER
+       ---------------------------------------------------- */
+    function switchView(viewId, targetButton) {
+      const panels = document.querySelectorAll('.view-panel');
+      panels.forEach(panel => panel.classList.remove('active'));
+
+      const navButtons = document.querySelectorAll('.nav-button');
+      navButtons.forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(viewId).classList.add('active');
+      if (targetButton) {
+        targetButton.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
