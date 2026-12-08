@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rocket Sideswipe - 2D Car Soccer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #070b19;
+            font-family: 'Rajdhani', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        .rl-font {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1.5px;
+        }
+        #game-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .btn-rl {
+            font-family: 'Orbitron', sans-serif;
+            transition: transform 0.08s ease, filter 0.1s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+        }
+        .btn-rl:active {
+            transform: translateY(3px) scale(0.97);
+        }
+        .touch-pad {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Scoreboard HUD -->
+    <div id="hud" class="w-full bg-slate-950/95 border-b-2 border-cyan-500/40 px-3 py-2 flex items-center justify-between z-20 shrink-0 shadow-lg">
+        <!-- Blue Team -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <div class="px-2.5 py-1 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-600 border border-cyan-300 shadow-[0_0_12px_rgba(6,182,212,0.5)]">
+                <span class="rl-font text-white text-sm sm:text-base font-black">BLUE</span>
+            </div>
+            <span id="score-blue" class="rl-font text-2xl sm:text-4xl text-cyan-300 font-black drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]">0</span>
+        </div>
+
+        <!-- Center Clock & Controls -->
+        <div class="flex flex-col items-center">
+            <div class="flex items-center space-x-2">
+                <div class="px-3 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-white rl-font text-lg sm:text-2xl font-bold" id="timer-display">
+                    02:00
+                </div>
+                <button id="btn-menu" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-600 transition">
+                    MENU
+                </button>
+            </div>
+            <span id="overtime-badge" class="hidden text-[10px] font-black uppercase text-amber-400 tracking-widest animate-pulse mt-0.5">
+                OVERTIME — NEXT GOAL WINS
+            </span>
+        </div>
+
+        <!-- Orange Team -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <span id="score-orange" class="rl-font text-2xl sm:text-4xl text-orange-400 font-black drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]">0</span>
+            <div class="px-2.5 py-1 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 border border-orange-300 shadow-[0_0_12px_rgba(249,115,22,0.5)]">
+                <span id="orange-label" class="rl-font text-white text-sm sm:text-base font-black">BOT</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Arena Canvas -->
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Goal / Kickoff / Overtime Banner -->
+        <div id="banner-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-10 hidden">
+            <div class="bg-slate-950/90 border-2 border-cyan-400 px-8 py-5 rounded-2xl shadow-[0_0_40px_rgba(34,211,238,0.4)] text-center transform transition-all">
+                <h2 id="banner-title" class="rl-font text-3xl sm:text-5xl text-white font-black tracking-wider">GOAL!</h2>
+                <p id="banner-subtitle" class="text-cyan-300 font-bold text-sm sm:text-lg mt-1 uppercase tracking-widest">BLUE SCORED • 98 KM/H</p>
+            </div>
+        </div>
+
+        <!-- Main Menu / End Match Modal -->
+        <div id="menu-modal" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-30">
+            <div class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-cyan-400/70 rounded-3xl max-w-lg w-full p-6 sm:p-8 text-center shadow-[0_0_50px_rgba(6,182,212,0.25)]">
+                <!-- Rocket Car Badge -->
+                <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-tr from-blue-600 to-orange-500 p-0.5 shadow-lg">
+                    <div class="w-full h-full bg-slate-900 rounded-2xl flex items-center justify-center">
+                        <svg class="w-10 h-10 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 17h14v-5l-3-4H8l-3 4v5z"/>
+                            <circle cx="7.5" cy="17.5" r="2.5" fill="#0f172a"/>
+                            <circle cx="16.5" cy="17.5" r="2.5" fill="#0f172a"/>
+                            <path d="M2 13l-2-1m2 3l-2 1" stroke="#f97316" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <h1 id="modal-title" class="rl-font text-3xl sm:text-4xl text-white font-black tracking-wider mb-1">
+                    ROCKET <span class="text-cyan-400">SIDESWIPE</span>
+                </h1>
+                <p id="modal-subtitle" class="text-slate-300 text-sm sm:text-base font-semibold mb-6">
+                    Boost into the sky, execute mid-air flips, and smash the ball into the elevated goals!
+                </p>
+
+                <div class="space-y-3">
+                    <button id="btn-1p" class="btn-rl w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-lg sm:text-xl font-black">
+                        1V1 DUEL (VS BOT)
+                    </button>
+                    <button id="btn-2p" class="btn-rl w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-500 hover:to-amber-400 text-white text-lg sm:text-xl font-black">
+                        2 PLAYERS (LOCAL SPLIT)
+                    </button>
+                </div>
+
+                <!-- Controls Guide -->
+                <div class="mt-6 pt-4 border-t border-slate-800 grid grid-cols-2 gap-3 text-left text-xs text-slate-300">
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-cyan-500/30">
+                        <div class="rl-font font-bold text-cyan-400 mb-1">BLUE CAR (P1)</div>
+                        <div>Drive/Pitch: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">W A S D</span></div>
+                        <div class="mt-1">Jump/Flip: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">SPACE</span></div>
+                        <div class="mt-1">Rocket Boost: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">SHIFT</span></div>
+                    </div>
+                    <div class="bg-slate-900/90 p-3 rounded-xl border border-orange-500/30">
+                        <div class="rl-font font-bold text-orange-400 mb-1">ORANGE CAR (P2)</div>
+                        <div>Drive/Pitch: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">ARROWS</span></div>
+                        <div class="mt-1">Jump/Flip: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">ENTER</span> or <span class="px-1 py-0.5 bg-slate-800 rounded text-white font-mono">M</span></div>
+                        <div class="mt-1">Rocket Boost: <span class="px-1.5 py-0.5 bg-slate-800 rounded text-white font-mono">/</span> or <span class="px-1 py-0.5 bg-slate-800 rounded text-white font-mono">N</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Responsive Bottom Touch Controls (Outside Canvas) -->
+    <div id="controls-bar" class="w-full bg-slate-950 border-t-2 border-slate-800 px-3 py-2 flex items-center justify-between gap-2 z-20 shrink-0">
+        <!-- Left Directional Controls -->
+        <div class="flex items-center gap-2">
+            <button id="touch-left" class="touch-pad btn-rl w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-slate-800 text-cyan-300 flex items-center justify-center text-2xl font-black">
+                ◀
+            </button>
+            <button id="touch-right" class="touch-pad btn-rl w-14 h-12 sm:w-16 sm:h-14 rounded-xl bg-slate-800 text-cyan-300 flex items-center justify-center text-2xl font-black">
+                ▶
+            </button>
+        </div>
+
+        <!-- Center Boost Meter Readout -->
+        <div class="hidden sm:flex flex-col items-center flex-1 max-w-xs px-4">
+            <div class="w-full flex justify-between text-[11px] font-bold uppercase tracking-wider mb-1">
+                <span class="text-cyan-400">Blue Boost</span>
+                <span id="boost-text-p1" class="text-white">100%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                <div id="boost-bar-p1" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-75" style="width: 100%"></div>
+            </div>
+        </div>
+
+        <!-- Right Jump & Boost Action Buttons -->
+        <div class="flex items-center gap-2">
+            <button id="touch-jump" class="touch-pad btn-rl px-4 h-12 sm:px-6 sm:h-14 rounded-xl bg-gradient-to-b from-blue-500 to-blue-700 text-white text-sm sm:text-base font-black">
+                JUMP
+            </button>
+            <button id="touch-boost" class="touch-pad btn-rl px-4 h-12 sm:px-6 sm:h-14 rounded-xl bg-gradient-to-b from-amber-500 to-orange-600 text-white text-sm sm:text-base font-black">
+                BOOST
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ROCKET LEAGUE SIDESWIPE - SINGLE FILE 2D CAR SOCCER
+         * Core Systems:
+         * - Elevated Sideswipe Goals with Curved Corner Ramps
+         * - Car Driving, Aerial Pitch Rotation, Rocket Thrust & Refilling Boost Meter
+         * - Double-Jump / Directional Dodge Flip Impulse
+         * - Elastic Sphere-vs-Oriented-Box Ball Collisions & Goal Explosions
+         * - Predictive Aerial & Ground AI Bot + 2P Local Support
+         */
+
+        // ==========================================
+        // 1. WEB AUDIO ARCADE SYNTHESIZER
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playJump(isFlip = false) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = isFlip ? 'sawtooth' : 'triangle';
+                const base = isFlip ? 260 : 170;
+                osc.frequency.setValueAtTime(base, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(base * 2.2, this.ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            },
+            playBoostTick() {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(85 + Math.random() * 35, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.002, this.ctx.currentTime + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.06);
+            },
+            playBallHit(power = 1) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const freq = Math.min(320, Math.max(95, 110 + power * 14));
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(42, this.ctx.currentTime + 0.11);
+                gain.gain.setValueAtTime(Math.min(0.28, 0.12 + power * 0.015), this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.12);
+            },
+            playGoalExplosion() {
+                if (!this.ctx) return;
+                // Sub-bass boom + triumphant synth horn
+                const boom = this.ctx.createOscillator();
+                const boomGain = this.ctx.createGain();
+                boom.type = 'sawtooth';
+                boom.frequency.setValueAtTime(110, this.ctx.currentTime);
+                boom.frequency.exponentialRampToValueAtTime(28, this.ctx.currentTime + 0.65);
+                boomGain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                boomGain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.68);
+                boom.connect(boomGain);
+                boomGain.connect(this.ctx.destination);
+                boom.start();
+                boom.stop(this.ctx.currentTime + 0.68);
+
+                const chord = [523.25, 659.25, 783.99, 1046.5];
+                chord.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const t = this.ctx.currentTime + i * 0.07;
+                    osc.frequency.setValueAtTime(f, t);
+                    gain.gain.setValueAtTime(0.14, t);
+                    gain.gain.exponentialRampToValueAtTime(0.005, t + 0.45);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.45);
+                });
+            }
+        };
+
+        // ==========================================
+        // 2. ARENA & PHYSICS CONSTANTS
+        // ==========================================
+        const WORLD_W = 1400;
+        const WORLD_H = 700;
+        const FLOOR_Y = 615;
+        const CEILING_Y = 55;
+        const WALL_LEFT = 125;
+        const WALL_RIGHT = WORLD_W - 125;
+
+        // Elevated Sideswipe Goals!
+        const GOAL_TOP = 265;
+        const GOAL_BOTTOM = 455;
+        const GOAL_DEPTH = 95;
+
+        const GRAVITY = 0.44;
+        const MATCH_DURATION = 120; // 2:00 minutes
+
+        // ==========================================
+        // 3. GAME STATE & ENTITIES
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'MENU'; // MENU, KICKOFF, PLAYING, GOAL_SCORED, GAMEOVER
+        let isTwoPlayer = false;
+        let scores = { blue: 0, orange: 0 };
+        let timeRemaining = MATCH_DURATION;
+        let isOvertime = false;
+        let lastSecondTick = 0;
+        let stateTimer = 0;
+        let screenShake = 0;
+        let boostSoundCounter = 0;
+
+        let particles = [];
+        let shockwaves = [];
+
+        // Input tracking
+        const keys = {};
+        const touchState = { left: false, right: false, jump: false, boost: false };
+
+        // Soccer Ball
+        const ball = {
+            x: WORLD_W / 2,
+            y: FLOOR_Y - 36,
+            vx: 0,
+            vy: 0,
+            radius: 34,
+            angle: 0,
+            vAngle: 0,
+            lastTouchTeam: null,
+            trail: []
+        };
+
+        // Cars
+        let cars = [];
+
+        function createCars() {
+            cars = [
+                {
+                    id: 'blue',
+                    team: 'blue',
+                    x: 340,
+                    y: FLOOR_Y - 22,
+                    vx: 0,
+                    vy: 0,
+                    width: 74,
+                    height: 34,
+                    angle: 0,
+                    vAngle: 0,
+                    facing: 1, // 1 = right, -1 = left
+                    grounded: true,
+                    hasDoubleJump: true,
+                    flipSpinTimer: 0,
+                    boost: 100,
+                    isBoosting: false,
+                    primaryColor: '#0284c7',
+                    accentColor: '#38bdf8',
+                    glowColor: 'rgba(56, 189, 248, 0.5)'
+                },
+                {
+                    id: 'orange',
+                    team: 'orange',
+                    x: WORLD_W - 340,
+                    y: FLOOR_Y - 22,
+                    vx: 0,
+                    vy: 0,
+                    width: 74,
+                    height: 34,
+                    angle: 0,
+                    vAngle: 0,
+                    facing: -1,
+                    grounded: true,
+                    hasDoubleJump: true,
+                    flipSpinTimer: 0,
+                    boost: 100,
+                    isBoosting: false,
+                    primaryColor: '#ea580c',
+                    accentColor: '#fb923c',
+                    glowColor: 'rgba(251, 146, 60, 0.5)'
+                }
+            ];
+        }
+
+        // ==========================================
+        // 4. MATCH FLOW & KICKOFF RESET
+        // ==========================================
+        function startMatch(twoPlayerMode) {
+            SoundFX.init();
+            isTwoPlayer = twoPlayerMode;
+            scores = { blue: 0, orange: 0 };
+            timeRemaining = MATCH_DURATION;
+            isOvertime = false;
+            lastSecondTick = performance.now();
+
+            updateScoreUI();
+            updateTimerUI();
+            document.getElementById('overtime-badge').classList.add('hidden');
+            document.getElementById('orange-label').textContent = isTwoPlayer ? 'ORANGE' : 'BOT';
+            document.getElementById('menu-modal').classList.add('hidden');
+
+            resetPositionsForKickoff();
+        }
+
+        function resetPositionsForKickoff() {
+            createCars();
+            ball.x = WORLD_W / 2;
+            ball.y = FLOOR_Y - ball.radius;
+            ball.vx = 0;
+            ball.vy = 0;
+            ball.angle = 0;
+            ball.vAngle = 0;
+            ball.lastTouchTeam = null;
+            ball.trail = [];
+
+            particles = [];
+            shockwaves = [];
+            gameState = 'PLAYING';
+            hideBanner();
+        }
+
+        function triggerCarJump(car, inputX, inputY) {
+            if (gameState !== 'PLAYING') return;
+            SoundFX.init();
+
+            if (car.grounded) {
+                // First Jump
+                car.vy = -12.8;
+                car.grounded = false;
+                car.hasDoubleJump = true;
+                SoundFX.playJump(false);
+                spawnParticles(car.x, car.y + 18, '#e2e8f0', 8, 4);
+            } else if (car.hasDoubleJump) {
+                // Sideswipe Directional Dodge / Flip!
+                car.hasDoubleJump = false;
+                car.flipSpinTimer = 22;
+
+                const dodgeX = inputX !== 0 ? inputX : car.facing;
+                car.vx += dodgeX * 9.5;
+                car.vy = inputY < 0 ? -11.5 : (inputY > 0 ? 7.5 : -5.5);
+                car.vAngle = dodgeX * 0.34;
+
+                SoundFX.playJump(true);
+                shockwaves.push({
+                    x: car.x,
+                    y: car.y,
+                    radius: 12,
+                    maxRadius: 75,
+                    color: car.accentColor,
+                    alpha: 0.9
+                });
+            }
+        }
+
+        function handleGoal(scoringTeam) {
+            if (gameState !== 'PLAYING') return;
+            gameState = 'GOAL_SCORED';
+            stateTimer = 145;
+            screenShake = 22;
+
+            scores[scoringTeam]++;
+            updateScoreUI();
+            SoundFX.playGoalExplosion();
+
+            // Calculate shot speed in km/h
+            const speedKmh = Math.round(Math.hypot(ball.vx, ball.vy) * 5.8);
+            const boomX = scoringTeam === 'blue' ? WALL_RIGHT + 30 : WALL_LEFT - 30;
+            const boomY = ball.y;
+            const boomColor = scoringTeam === 'blue' ? '#38bdf8' : '#fb923c';
+
+            // Massive Goal Explosion Particles & Shockwave
+            spawnParticles(boomX, boomY, boomColor, 65, 16);
+            spawnParticles(boomX, boomY, '#ffffff', 30, 12);
+            shockwaves.push({
+                x: boomX,
+                y: boomY,
+                radius: 20,
+                maxRadius: 340,
+                color: boomColor,
+                alpha: 1.0
+            });
+
+            if (isOvertime) {
+                showBanner(
+                    scoringTeam === 'blue' ? 'BLUE WINS IN OVERTIME!' : 'ORANGE WINS IN OVERTIME!',
+                    `GOLDEN GOAL • ${speedKmh} KM/H`
+                );
+                setTimeout(() => endMatch(), 2600);
+            } else {
+                showBanner(
+                    scoringTeam === 'blue' ? 'BLUE SCORES!' : 'ORANGE SCORES!',
+                    `SHOT SPEED: ${speedKmh} KM/H`
+                );
+            }
+        }
+
+        function endMatch() {
+            gameState = 'GAMEOVER';
+            hideBanner();
+            const blueWon = scores.blue > scores.orange;
+            document.getElementById('modal-title').innerHTML = blueWon
+                ? 'BLUE <span class="text-cyan-400">VICTORY!</span>'
+                : (isTwoPlayer ? 'ORANGE <span class="text-orange-400">VICTORY!</span>' : 'BOT <span class="text-orange-400">WINS!</span>');
+            document.getElementById('modal-subtitle').textContent = `Final Score: Blue ${scores.blue} — Orange ${scores.orange}`;
+            document.getElementById('menu-modal').classList.remove('hidden');
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-blue').textContent = scores.blue;
+            document.getElementById('score-orange').textContent = scores.orange;
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            const prefix = isOvertime ? '+' : '';
+            document.getElementById('timer-display').textContent =
+                `${prefix}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function showBanner(title, subtitle) {
+            document.getElementById('banner-title').textContent = title;
+            document.getElementById('banner-subtitle').textContent = subtitle;
+            document.getElementById('banner-overlay').classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            document.getElementById('banner-overlay').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. INPUT GATHERING & AI BOT CONTROLLER
+        // ==========================================
+        function getPlayerInputs(car) {
+            if (car.team === 'blue') {
+                let ix = 0;
+                let iy = 0;
+                if (keys['KeyA'] || touchState.left) ix -= 1;
+                if (keys['KeyD'] || touchState.right) ix += 1;
+                if (keys['KeyW']) iy -= 1;
+                if (keys['KeyS']) iy += 1;
+                const boost = !!(keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyE'] || touchState.boost);
+                return { ix, iy, boost };
+            } else {
+                if (isTwoPlayer) {
+                    let ix = 0;
+                    let iy = 0;
+                    if (keys['ArrowLeft']) ix -= 1;
+                    if (keys['ArrowRight']) ix += 1;
+                    if (keys['ArrowUp']) iy -= 1;
+                    if (keys['ArrowDown']) iy += 1;
+                    const boost = !!(keys['Slash'] || keys['KeyN'] || keys['ControlRight']);
+                    return { ix, iy, boost };
+                } else {
+                    return computeAIInputs(car);
+                }
+            }
+        }
+
+        function computeAIInputs(ai) {
+            // Smart Sideswipe AI: positions behind ball relative to Blue's left goal, boosts & aerials
+            const targetX = Math.min(WALL_RIGHT - 45, ball.x + 48);
+            const dx = targetX - ai.x;
+            const dy = ball.y - ai.y;
+            const distToBall = Math.hypot(ball.x - ai.x, ball.y - ai.y);
+
+            let ix = 0;
+            if (dx < -18) ix = -1;
+            else if (dx > 18) ix = 1;
+
+            let iy = 0;
+            let boost = false;
+
+            // Emergency defensive save if ball is near Orange's right goal
+            if (ball.x > WORLD_W - 360 && ball.vx > 1) {
+                ix = ball.x > ai.x ? 1 : -1;
+                boost = ai.boost > 15;
+                if (ball.y < ai.y - 45 && ai.grounded && Math.random() < 0.12) {
+                    triggerCarJump(ai, ix, -1);
+                }
+            } else {
+                // Offensive attack & aerial pursuit
+                if (Math.abs(dx) > 160 && ai.boost > 35 && ai.grounded) {
+                    boost = true;
+                }
+                // Jump if ball is above AI and close horizontally
+                if (Math.abs(ball.x - ai.x) < 130 && ball.y < ai.y - 55 && ball.y > 160) {
+                    if (ai.grounded && Math.random() < 0.09) {
+                        triggerCarJump(ai, -1, -1);
+                    } else if (!ai.grounded && ai.hasDoubleJump && distToBall < 110 && Math.random() < 0.1) {
+                        triggerCarJump(ai, -1, 0);
+                    }
+                }
+                // Aerial boost toward high ball
+                if (!ai.grounded && ball.y < ai.y && ai.boost > 20 && distToBall < 280) {
+                    iy = -1;
+                    boost = true;
+                }
+            }
+
+            return { ix, iy, boost };
+        }
+
+        // ==========================================
+        // 6. PHYSICS SIMULATION
+        // ==========================================
+        function updatePhysics() {
+            if (screenShake > 0) screenShake *= 0.85;
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.15;
+                p.life -= p.decay;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // Update shockwaves
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += (sw.maxRadius - sw.radius) * 0.16;
+                sw.alpha -= 0.035;
+                if (sw.alpha <= 0) shockwaves.splice(i, 1);
+            }
+
+            if (gameState === 'GOAL_SCORED') {
+                stateTimer--;
+                if (stateTimer <= 0) {
+                    resetPositionsForKickoff();
+                }
+                return;
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            // Match Clock Update
+            const now = performance.now();
+            if (now - lastSecondTick >= 1000) {
+                lastSecondTick = now;
+                if (!isOvertime) {
+                    timeRemaining--;
+                    if (timeRemaining <= 0) {
+                        timeRemaining = 0;
+                        if (scores.blue !== scores.orange) {
+                            updateTimerUI();
+                            endMatch();
+                            return;
+                        } else {
+                            // Enter Sudden Death Overtime!
+                            isOvertime = true;
+                            document.getElementById('overtime-badge').classList.remove('hidden');
+                            showBanner('OVERTIME!', 'NEXT GOAL WINS THE MATCH!');
+                            setTimeout(hideBanner, 1800);
+                        }
+                    }
+                } else {
+                    timeRemaining++;
+                }
+                updateTimerUI();
+            }
+
+            // Update Cars
+            cars.forEach(car => {
+                const { ix, iy, boost } = getPlayerInputs(car);
+
+                if (ix !== 0) {
+                    car.facing = ix;
+                }
+
+                // Ground vs Air Movement
+                if (car.grounded) {
+                    // Drive acceleration & traction
+                    car.vx += ix * 0.88;
+                    car.vx *= 0.91;
+                    car.angle += (0 - car.angle) * 0.25;
+                    car.vAngle = 0;
+
+                    // Refill boost quickly when wheels touch ground or walls!
+                    car.boost = Math.min(100, car.boost + 0.75);
+                } else {
+                    // Aerial air-control & pitch rotation
+                    car.vx += ix * 0.32;
+                    car.vx *= 0.985;
+
+                    if (car.flipSpinTimer > 0) {
+                        car.flipSpinTimer--;
+                        car.angle += car.vAngle;
+                    } else {
+                        // Tilt nose up/down or left/right for rocket steering
+                        const targetPitch = iy !== 0 ? (iy * 0.65 * car.facing) : (ix * 0.35);
+                        car.angle += (targetPitch - car.angle) * 0.14;
+                    }
+                }
+
+                // Rocket Boost Propulsion!
+                car.isBoosting = boost && car.boost > 1;
+                if (car.isBoosting) {
+                    car.boost = Math.max(0, car.boost - 0.85);
+
+                    // Thrust vector follows car orientation + upward lift when holding Up/Jump
+                    let thrustAngle = car.facing === 1 ? car.angle : Math.PI - car.angle;
+                    if (!car.grounded && iy < 0) {
+                        thrustAngle = -Math.PI / 2 + (ix * 0.45);
+                    } else if (!car.grounded && ix === 0 && iy === 0) {
+                        thrustAngle = -Math.PI / 2 + (car.facing * 0.35);
+                    }
+
+                    const thrustPower = 0.82;
+                    car.vx += Math.cos(thrustAngle) * thrustPower;
+                    car.vy += Math.sin(thrustAngle) * thrustPower;
+
+                    // Spawn rocket flame particles
+                    const exhaustX = car.x - Math.cos(thrustAngle) * 36;
+                    const exhaustY = car.y - Math.sin(thrustAngle) * 36;
+                    spawnParticles(exhaustX, exhaustY, car.team === 'blue' ? '#38bdf8' : '#fb923c', 2, 3.5);
+                    spawnParticles(exhaustX, exhaustY, '#fef08a', 1, 2);
+
+                    boostSoundCounter++;
+                    if (boostSoundCounter % 4 === 0) SoundFX.playBoostTick();
+                }
+
+                // Apply Gravity & Speed Caps
+                car.vy += GRAVITY;
+                const maxSpeed = 16.5;
+                const spd = Math.hypot(car.vx, car.vy);
+                if (spd > maxSpeed) {
+                    car.vx = (car.vx / spd) * maxSpeed;
+                    car.vy = (car.vy / spd) * maxSpeed;
+                }
+
+                car.x += car.vx;
+                car.y += car.vy;
+
+                // Floor Landing
+                if (car.y + car.height / 2 >= FLOOR_Y) {
+                    car.y = FLOOR_Y - car.height / 2;
+                    car.vy = 0;
+                    car.grounded = true;
+                    car.hasDoubleJump = true;
+                    car.flipSpinTimer = 0;
+                } else {
+                    car.grounded = false;
+                }
+
+                // Ceiling Bounce
+                if (car.y - car.height / 2 < CEILING_Y) {
+                    car.y = CEILING_Y + car.height / 2;
+                    car.vy = Math.abs(car.vy) * 0.4;
+                }
+
+                // Side Walls & Goal Box Entry for Cars
+                const inGoalVertically = car.y > GOAL_TOP + 15 && car.y < GOAL_BOTTOM - 15;
+                const leftBound = inGoalVertically ? WALL_LEFT - GOAL_DEPTH + 30 : WALL_LEFT + 32;
+                const rightBound = inGoalVertically ? WALL_RIGHT + GOAL_DEPTH - 30 : WALL_RIGHT - 32;
+
+                if (car.x < leftBound) {
+                    car.x = leftBound;
+                    car.vx = Math.max(0, car.vx * -0.4);
+                    // Wall-touch boost recharge!
+                    car.boost = Math.min(100, car.boost + 0.5);
+                    car.hasDoubleJump = true;
+                }
+                if (car.x > rightBound) {
+                    car.x = rightBound;
+                    car.vx = Math.min(0, car.vx * -0.4);
+                    car.boost = Math.min(100, car.boost + 0.5);
+                    car.hasDoubleJump = true;
+                }
+            });
+
+            // Update Blue Boost HUD Bar
+            const blueCar = cars[0];
+            document.getElementById('boost-bar-p1').style.width = `${Math.round(blueCar.boost)}%`;
+            document.getElementById('boost-text-p1').textContent = `${Math.round(blueCar.boost)}%`;
+
+            // Car-to-Car Bump
+            const c1 = cars[0];
+            const c2 = cars[1];
+            const cdx = c2.x - c1.x;
+            const cdy = c2.y - c1.y;
+            const cdist = Math.hypot(cdx, cdy);
+            if (cdist < 64 && cdist > 0) {
+                const overlap = (64 - cdist) * 0.5;
+                const nx = cdx / cdist;
+                const ny = cdy / cdist;
+                c1.x -= nx * overlap;
+                c1.y -= ny * overlap;
+                c2.x += nx * overlap;
+                c2.y += ny * overlap;
+                const relVx = c1.vx - c2.vx;
+                c1.vx -= relVx * 0.4;
+                c2.vx += relVx * 0.4;
+            }
+
+            // Update Soccer Ball Physics
+            ball.vy += GRAVITY * 0.84;
+            ball.vx *= 0.994;
+            ball.vy *= 0.994;
+
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+            ball.angle += ball.vAngle;
+
+            // Store ball motion trail
+            ball.trail.push({ x: ball.x, y: ball.y, team: ball.lastTouchTeam });
+            if (ball.trail.length > 14) ball.trail.shift();
+
+            // Floor Bounce
+            if (ball.y + ball.radius >= FLOOR_Y) {
+                ball.y = FLOOR_Y - ball.radius;
+                if (Math.abs(ball.vy) > 2.5) {
+                    SoundFX.playBallHit(Math.abs(ball.vy) * 0.5);
+                }
+                ball.vy = -ball.vy * 0.78;
+                ball.vx *= 0.96;
+                ball.vAngle = ball.vx * 0.025;
+            }
+
+            // Ceiling Bounce
+            if (ball.y - ball.radius <= CEILING_Y) {
+                ball.y = CEILING_Y + ball.radius;
+                ball.vy = Math.abs(ball.vy) * 0.8;
+                SoundFX.playBallHit(4);
+            }
+
+            // Curved Corner Ramps (smoothly deflect ball upward off bottom/top corners!)
+            handleCornerRamps();
+
+            // Elevated Goals & Back Walls
+            // Left Goal (Orange scores here)
+            if (ball.x - ball.radius < WALL_LEFT) {
+                if (ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM) {
+                    // Check if fully crossed the goal line!
+                    if (ball.x < WALL_LEFT - 12) {
+                        handleGoal('orange');
+                        return;
+                    }
+                } else {
+                    // Bounce off upper or lower wall outside the goal opening
+                    ball.x = WALL_LEFT + ball.radius;
+                    ball.vx = Math.abs(ball.vx) * 0.82;
+                    SoundFX.playBallHit(Math.abs(ball.vx) * 0.6);
+                }
+            }
+
+            // Right Goal (Blue scores here)
+            if (ball.x + ball.radius > WALL_RIGHT) {
+                if (ball.y > GOAL_TOP && ball.y < GOAL_BOTTOM) {
+                    if (ball.x > WALL_RIGHT + 12) {
+                        handleGoal('blue');
+                        return;
+                    }
+                } else {
+                    ball.x = WALL_RIGHT - ball.radius;
+                    ball.vx = -Math.abs(ball.vx) * 0.82;
+                    SoundFX.playBallHit(Math.abs(ball.vx) * 0.6);
+                }
+            }
+
+            // Goal Crossbar Pegs (Top and bottom corners of the elevated goal openings)
+            const posts = [
+                { x: WALL_LEFT, y: GOAL_TOP },
+                { x: WALL_LEFT, y: GOAL_BOTTOM },
+                { x: WALL_RIGHT, y: GOAL_TOP },
+                { x: WALL_RIGHT, y: GOAL_BOTTOM }
+            ];
+            posts.forEach(post => {
+                const dx = ball.x - post.x;
+                const dy = ball.y - post.y;
+                const d = Math.hypot(dx, dy);
+                if (d < ball.radius + 8 && d > 0) {
+                    const nx = dx / d;
+                    const ny = dy / d;
+                    ball.x = post.x + nx * (ball.radius + 9);
+                    ball.y = post.y + ny * (ball.radius + 9);
+                    const dot = ball.vx * nx + ball.vy * ny;
+                    ball.vx = (ball.vx - 2 * dot * nx) * 0.85;
+                    ball.vy = (ball.vy - 2 * dot * ny) * 0.85;
+                    SoundFX.playBallHit(8);
+                }
+            });
+
+            // Car-to-Ball Elastic Impact Collision
+            cars.forEach(car => {
+                const dx = ball.x - car.x;
+                const dy = ball.y - car.y;
+                const dist = Math.hypot(dx, dy);
+                const hitRadius = ball.radius + 36;
+
+                if (dist < hitRadius && dist > 0) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    // Separate ball from car
+                    ball.x = car.x + nx * (hitRadius + 1);
+                    ball.y = car.y + ny * (hitRadius + 1);
+
+                    // Compute shot impulse (extra power if flipping or boosting!)
+                    const powerMultiplier = car.flipSpinTimer > 0 ? 1.48 : (car.isBoosting ? 1.25 : 1.08);
+                    const relSpeed = Math.hypot(car.vx - ball.vx, car.vy - ball.vy);
+                    const hitForce = Math.max(7.5, relSpeed * powerMultiplier + 3.5);
+
+                    ball.vx = nx * hitForce + car.vx * 0.45;
+                    ball.vy = ny * hitForce + car.vy * 0.45 - 1.8;
+                    ball.vAngle = (ball.vx * 0.035);
+                    ball.lastTouchTeam = car.team;
+
+                    // Slight car recoil
+                    car.vx -= nx * 1.8;
+                    car.vy -= ny * 1.2;
+
+                    SoundFX.playBallHit(hitForce);
+                    spawnParticles(ball.x - nx * ball.radius, ball.y - ny * ball.radius, car.accentColor, 12, 6);
+                }
+            });
+        }
+
+        function handleCornerRamps() {
+            // 45-degree corner deflectors so the ball rolls smoothly up walls instead of getting stuck
+            const rampSize = 68;
+            // Bottom-Left Corner
+            if (ball.x - WALL_LEFT + (FLOOR_Y - ball.y) < rampSize + ball.radius) {
+                ball.vx += 1.6;
+                ball.vy -= 1.6;
+            }
+            // Bottom-Right Corner
+            if (WALL_RIGHT - ball.x + (FLOOR_Y - ball.y) < rampSize + ball.radius) {
+                ball.vx -= 1.6;
+                ball.vy -= 1.6;
+            }
+            // Top-Left Corner
+            if (ball.x - WALL_LEFT + (ball.y - CEILING_Y) < rampSize + ball.radius) {
+                ball.vx += 1.5;
+                ball.vy += 1.5;
+            }
+            // Top-Right Corner
+            if (WALL_RIGHT - ball.x + (ball.y - CEILING_Y) < rampSize + ball.radius) {
+                ball.vx -= 1.5;
+                ball.vy += 1.5;
+            }
+        }
+
+        function spawnParticles(x, y, color, count, maxSpeed = 6) {
+            for (let i = 0; i < count; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 1 + Math.random() * maxSpeed;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    size: 3 + Math.random() * 4.5,
+                    color,
+                    life: 1.0,
+                    decay: 0.025 + Math.random() * 0.025
+                });
+            }
+        }
+
+        // ==========================================
+        // 7. NEON STADIUM & ENTITY RENDERING
+        // ==========================================
+        function draw() {
+            ctx.save();
+            const scaleX = canvas.width / WORLD_W;
+            const scaleY = canvas.height / WORLD_H;
+            ctx.scale(scaleX, scaleY);
+
+            // Screen shake offset on goals
+            if (screenShake > 0.5) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            // 1. Deep Futuristic Arena Backdrop
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+            bgGrad.addColorStop(0, '#090d1f');
+            bgGrad.addColorStop(0.6, '#111936');
+            bgGrad.addColorStop(1, '#070b19');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            // Background Stadium Grid & Half-Court Hologram
+            drawArenaGrid();
+
+            // 2. Elevated Goal Chambers (Left = Blue's Net, Right = Orange's Net)
+            drawGoalChamber(WALL_LEFT - GOAL_DEPTH, GOAL_TOP, GOAL_DEPTH, GOAL_BOTTOM - GOAL_TOP, '#0284c7', '#38bdf8', true);
+            drawGoalChamber(WALL_RIGHT, GOAL_TOP, GOAL_DEPTH, GOAL_BOTTOM - GOAL_TOP, '#ea580c', '#fb923c', false);
+
+            // 3. Arena Outer Cage Walls & Corner Ramps
+            drawArenaCage();
+
+            // 4. Shockwaves & Particles
+            shockwaves.forEach(sw => {
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            // 5. Rocket Cars
+            cars.forEach(drawCar);
+
+            // 6. Ball Trail & Soccer Ball
+            drawBall();
+
+            ctx.restore();
+        }
+
+        function drawArenaGrid() {
+            // Subtle perspective grid lines
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+            ctx.lineWidth = 2;
+            for (let x = WALL_LEFT; x <= WALL_RIGHT; x += 95) {
+                ctx.beginPath();
+                ctx.moveTo(x, CEILING_Y);
+                ctx.lineTo(x, FLOOR_Y);
+                ctx.stroke();
+            }
+            for (let y = CEILING_Y; y <= FLOOR_Y; y += 80) {
+                ctx.beginPath();
+                ctx.moveTo(WALL_LEFT, y);
+                ctx.lineTo(WALL_RIGHT, y);
+                ctx.stroke();
+            }
+
+            // Center Circle & Halfway Line
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(WORLD_W / 2, CEILING_Y);
+            ctx.lineTo(WORLD_W / 2, FLOOR_Y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(WORLD_W / 2, (CEILING_Y + FLOOR_Y) / 2, 110, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        function drawGoalChamber(x, y, w, h, darkColor, neonColor, isLeft) {
+            // Goal Box Interior Glow
+            const grad = ctx.createLinearGradient(isLeft ? x : x + w, 0, isLeft ? x + w : x, 0);
+            grad.addColorStop(0, darkColor);
+            grad.addColorStop(1, 'rgba(15, 23, 42, 0.35)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, y, w, h);
+
+            // Hexagonal / Diagonal Net Pattern
+            ctx.strokeStyle = neonColor;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 2;
+            for (let offset = -h; offset < w + h; offset += 22) {
+                ctx.beginPath();
+                ctx.moveTo(x + Math.max(0, offset), y + Math.max(0, -offset));
+                ctx.lineTo(x + Math.min(w, offset + h), y + Math.min(h, h - offset));
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+
+            // Goal Frame Border
+            ctx.strokeStyle = neonColor;
+            ctx.lineWidth = 5;
+            ctx.strokeRect(x, y, w, h);
+        }
+
+        function drawArenaCage() {
+            const ramp = 68;
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+
+            // Floor Turf Strip
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, FLOOR_Y, WORLD_W, WORLD_H - FLOOR_Y);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(WALL_LEFT + ramp, FLOOR_Y);
+            ctx.lineTo(WORLD_W / 2, FLOOR_Y);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.moveTo(WORLD_W / 2, FLOOR_Y);
+            ctx.lineTo(WALL_RIGHT - ramp, FLOOR_Y);
+            ctx.stroke();
+
+            // Left Wall Segments (Above & Below Goal)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(WALL_LEFT, CEILING_Y + ramp);
+            ctx.lineTo(WALL_LEFT, GOAL_TOP);
+            ctx.moveTo(WALL_LEFT, GOAL_BOTTOM);
+            ctx.lineTo(WALL_LEFT, FLOOR_Y - ramp);
+            ctx.stroke();
+
+            // Right Wall Segments (Above & Below Goal)
+            ctx.strokeStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.moveTo(WALL_RIGHT, CEILING_Y + ramp);
+            ctx.lineTo(WALL_RIGHT, GOAL_TOP);
+            ctx.moveTo(WALL_RIGHT, GOAL_BOTTOM);
+            ctx.lineTo(WALL_RIGHT, FLOOR_Y - ramp);
+            ctx.stroke();
+
+            // Ceiling & Corner Ramps
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(WALL_LEFT + ramp, CEILING_Y);
+            ctx.lineTo(WALL_RIGHT - ramp, CEILING_Y);
+            // 4 Corner Ramps
+            ctx.moveTo(WALL_LEFT, FLOOR_Y - ramp);
+            ctx.lineTo(WALL_LEFT + ramp, FLOOR_Y);
+            ctx.moveTo(WALL_RIGHT - ramp, FLOOR_Y);
+            ctx.lineTo(WALL_RIGHT, FLOOR_Y - ramp);
+            ctx.moveTo(WALL_LEFT, CEILING_Y + ramp);
+            ctx.lineTo(WALL_LEFT + ramp, CEILING_Y);
+            ctx.moveTo(WALL_RIGHT - ramp, CEILING_Y);
+            ctx.lineTo(WALL_RIGHT, CEILING_Y + ramp);
+            ctx.stroke();
+        }
+
+        function drawCar(car) {
+            ctx.save();
+            ctx.translate(car.x, car.y);
+            ctx.rotate(car.angle);
+            if (car.facing === -1) {
+                ctx.scale(-1, 1);
+            }
+
+            // Underglow Aura
+            ctx.shadowColor = car.accentColor;
+            ctx.shadowBlur = car.isBoosting ? 22 : 10;
+
+            // Octane-style Sport Chassis
+            ctx.fillStyle = car.primaryColor;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-36, 10);
+            ctx.lineTo(-34, -6);
+            ctx.lineTo(-14, -18);
+            ctx.lineTo(14, -18);
+            ctx.lineTo(36, -4);
+            ctx.lineTo(38, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+
+            // Windshield Canopy
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.moveTo(-8, -15);
+            ctx.lineTo(12, -15);
+            ctx.lineTo(25, -5);
+            ctx.lineTo(-8, -5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Rear Spoiler Wing
+            ctx.fillStyle = car.accentColor;
+            ctx.fillRect(-40, -16, 10, 5);
+            ctx.fillRect(-35, -12, 4, 8);
+
+            // Racing Stripe
+            ctx.fillStyle = car.accentColor;
+            ctx.fillRect(-30, 0, 64, 5);
+
+            // Rocket Thruster Nozzle
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(-41, -1, 6, 9);
+
+            // Wheels (Front & Rear)
+            const wheelPositions = [-21, 21];
+            wheelPositions.forEach(wx => {
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath();
+                ctx.arc(wx, 13, 11, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = car.accentColor;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(wx, 13, 6, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            ctx.restore();
+
+            // Floating Boost Arc Gauge above Car
+            const boostRatio = car.boost / 100;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(car.x - 24, car.y - 34);
+            ctx.lineTo(car.x + 24, car.y - 34);
+            ctx.stroke();
+
+            ctx.strokeStyle = car.accentColor;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(car.x - 24, car.y - 34);
+            ctx.lineTo(car.x - 24 + 48 * boostRatio, car.y - 34);
+            ctx.stroke();
+        }
+
+        function drawBall() {
+            // Motion Trail
+            ball.trail.forEach((pt, idx) => {
+                const ratio = idx / ball.trail.length;
+                ctx.fillStyle = pt.team === 'blue'
+                    ? `rgba(56, 189, 248, ${ratio * 0.25})`
+                    : pt.team === 'orange'
+                    ? `rgba(251, 146, 60, ${ratio * 0.25})`
+                    : `rgba(255, 255, 255, ${ratio * 0.15})`;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, ball.radius * ratio * 0.85, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.save();
+            ctx.translate(ball.x, ball.y);
+            ctx.rotate(ball.angle);
+
+            // Metallic Cyber-Soccer Ball Core
+            const ballGrad = ctx.createRadialGradient(-10, -10, 4, 0, 0, ball.radius);
+            ballGrad.addColorStop(0, '#f8fafc');
+            ballGrad.addColorStop(0.75, '#94a3b8');
+            ballGrad.addColorStop(1, '#334155');
+
+            ctx.fillStyle = ballGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Glowing Team Ring based on last touch
+            ctx.strokeStyle = ball.lastTouchTeam === 'blue'
+                ? '#38bdf8'
+                : ball.lastTouchTeam === 'orange'
+                ? '#fb923c'
+                : '#e2e8f0';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Geometric Panel Lines
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const a = (i * Math.PI * 2) / 5;
+                ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+                ctx.lineTo(Math.cos(a) * ball.radius, Math.sin(a) * ball.radius);
+            }
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 8. KEYBOARD, TOUCH & RESIZE LISTENERS
+        // ==========================================
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            draw();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('keydown', (e) => {
+            if (!e.repeat) {
+                // P1 Jump (Space)
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    const blueCar = cars[0];
+                    if (blueCar) {
+                        const ix = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+                        const iy = (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0);
+                        triggerCarJump(blueCar, ix, iy);
+                    }
+                }
+                // P2 Jump (Enter or M)
+                if (e.code === 'Enter' || e.code === 'KeyM') {
+                    e.preventDefault();
+                    if (isTwoPlayer && cars[1]) {
+                        const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0);
+                        const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0);
+                        triggerCarJump(cars[1], ix, iy);
+                    }
+                }
+            }
+            keys[e.code] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        // Menu Buttons
+        document.getElementById('btn-1p').addEventListener('click', () => startMatch(false));
+        document.getElementById('btn-2p').addEventListener('click', () => startMatch(true));
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            gameState = 'MENU';
+            document.getElementById('modal-title').innerHTML = 'ROCKET <span class="text-cyan-400">SIDESWIPE</span>';
+            document.getElementById('modal-subtitle').textContent = 'Select a game mode to enter the arena!';
+            document.getElementById('menu-modal').classList.remove('hidden');
+            hideBanner();
+        });
+
+        // Touch Control Bindings (Pointer Down / Up / Leave)
+        function bindHoldButton(id, propName) {
+            const el = document.getElementById(id);
+            el.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                touchState[propName] = true;
+            });
+            const release = (e) => {
+                e.preventDefault();
+                touchState[propName] = false;
+            };
+            el.addEventListener('pointerup', release);
+            el.addEventListener('pointerleave', release);
+            el.addEventListener('pointercancel', release);
+        }
+
+        bindHoldButton('touch-left', 'left');
+        bindHoldButton('touch-right', 'right');
+        bindHoldButton('touch-boost', 'boost');
+
+        document.getElementById('touch-jump').addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (cars[0]) {
+                const ix = (touchState.right ? 1 : 0) - (touchState.left ? 1 : 0);
+                triggerCarJump(cars[0], ix, 0);
+            }
+        });
+
+        // ==========================================
+        // 9. MAIN ANIMATION LOOP
+        // ==========================================
+        function gameLoop() {
+            updatePhysics();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            createCars();
+            resizeCanvas();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>

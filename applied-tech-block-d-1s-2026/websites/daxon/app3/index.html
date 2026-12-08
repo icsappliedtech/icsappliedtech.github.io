@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Basket Random - Arcade Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a2e;
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+        .arcade-font {
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1px;
+        }
+        #game-container {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        /* Arcade Buttons */
+        .btn-arcade {
+            font-family: 'Fredoka One', cursive;
+            transition: all 0.1s ease;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 10px 15px rgba(0,0,0,0.2);
+            border: 3px solid rgba(255,255,255,0.4);
+        }
+        .btn-arcade:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .score-badge {
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.4);
+        }
+        @keyframes pulseScale {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-fast {
+            animation: pulseScale 1.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Scoreboard & Controls Header -->
+    <div id="hud" class="w-full bg-slate-900/95 border-b-4 border-slate-800 px-3 py-2 flex items-center justify-between z-20 shrink-0">
+        <!-- Blue Team Score -->
+        <div class="flex items-center space-x-2 sm:space-x-3">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-600 border-2 border-blue-300 flex items-center justify-center shadow-inner">
+                <span class="arcade-font text-white text-lg sm:text-xl">P1</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-[10px] sm:text-xs font-black uppercase text-blue-400 tracking-wider">Blue Team</span>
+                <span id="score-blue" class="arcade-font text-2xl sm:text-3xl text-white leading-none score-badge">0</span>
+            </div>
+        </div>
+
+        <!-- Center Round / Modifier Pill & Menu Button -->
+        <div class="flex flex-col items-center">
+            <div class="flex items-center space-x-2">
+                <span id="modifier-badge" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-black uppercase tracking-wide">
+                    CLASSIC COURT
+                </span>
+                <button id="btn-menu" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold border border-slate-500 transition">
+                    MENU
+                </button>
+            </div>
+            <span class="text-[10px] text-slate-400 font-bold mt-0.5">FIRST TO 5 WINS</span>
+        </div>
+
+        <!-- Red Team Score -->
+        <div class="flex items-center space-x-2 sm:space-x-3 text-right">
+            <div class="flex flex-col">
+                <span id="red-label" class="text-[10px] sm:text-xs font-black uppercase text-rose-400 tracking-wider">CPU Bot</span>
+                <span id="score-red" class="arcade-font text-2xl sm:text-3xl text-white leading-none score-badge">0</span>
+            </div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-rose-600 border-2 border-rose-300 flex items-center justify-center shadow-inner">
+                <span id="red-badge-text" class="arcade-font text-white text-lg sm:text-xl">AI</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Canvas Area -->
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Big Banner Overlay (Point Scored / Round Modifier / Winner) -->
+        <div id="banner-overlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-10 hidden">
+            <div id="banner-box" class="bg-slate-900/90 border-4 border-amber-400 px-6 py-4 rounded-3xl shadow-2xl text-center transform scale-100 transition-transform">
+                <h2 id="banner-title" class="arcade-font text-3xl sm:text-5xl text-amber-400 drop-shadow-md">POINT!</h2>
+                <p id="banner-subtitle" class="text-white font-extrabold text-sm sm:text-lg mt-1 uppercase tracking-wider">Next: Low Gravity Beach</p>
+            </div>
+        </div>
+
+        <!-- Start / Game Over Menu Modal -->
+        <div id="menu-modal" class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+            <div class="bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
+                <!-- Basketball SVG Logo -->
+                <div class="w-16 h-16 mx-auto mb-3 bg-orange-500 rounded-full border-4 border-slate-900 flex items-center justify-center shadow-lg animate-bounce">
+                    <svg class="w-10 h-10 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        <path d="M2 12h20"/>
+                    </svg>
+                </div>
+
+                <h1 id="modal-title" class="arcade-font text-4xl sm:text-5xl text-white tracking-wide mb-1">
+                    BASKET <span class="text-amber-400">RANDOM</span>
+                </h1>
+                <p id="modal-subtitle" class="text-slate-300 text-sm sm:text-base font-bold mb-6">
+                    One-button physics chaos! Every basket changes the court, ball, and physics!
+                </p>
+
+                <div class="space-y-3">
+                    <button id="btn-1p" class="btn-arcade w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white text-xl sm:text-2xl flex items-center justify-center gap-3">
+                        <span>1 PLAYER (VS CPU)</span>
+                    </button>
+                    <button id="btn-2p" class="btn-arcade w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white text-xl sm:text-2xl flex items-center justify-center gap-3">
+                        <span>2 PLAYERS (LOCAL)</span>
+                    </button>
+                </div>
+
+                <!-- Controls Legend -->
+                <div class="mt-6 pt-4 border-t border-slate-700 grid grid-cols-2 gap-3 text-left text-xs text-slate-300">
+                    <div class="bg-slate-800/80 p-2.5 rounded-xl border border-blue-500/30">
+                        <div class="font-black text-blue-400 uppercase mb-0.5">Blue Team (P1)</div>
+                        <div>Key: <span class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-mono">W</span> or <span class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-mono">SPACE</span></div>
+                        <div class="text-slate-400 mt-0.5">Mobile: Tap Left Button</div>
+                    </div>
+                    <div class="bg-slate-800/80 p-2.5 rounded-xl border border-rose-500/30">
+                        <div class="font-black text-rose-400 uppercase mb-0.5">Red Team (P2)</div>
+                        <div>Key: <span class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-mono">UP ARROW</span></div>
+                        <div class="text-slate-400 mt-0.5">Mobile: Tap Right Button</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Touch / Action Bar (Outside Canvas for easy mobile & mouse play) -->
+    <div id="controls-bar" class="w-full bg-slate-900 border-t-4 border-slate-800 p-2.5 sm:p-3 flex items-center justify-between gap-3 z-20 shrink-0">
+        <button id="btn-p1-jump" class="btn-arcade flex-1 py-3 sm:py-4 rounded-2xl bg-gradient-to-b from-blue-500 to-blue-700 text-white text-lg sm:text-xl flex items-center justify-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            <span>BLUE JUMP (W)</span>
+        </button>
+
+        <button id="btn-p2-jump" class="btn-arcade flex-1 py-3 sm:py-4 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 text-white text-lg sm:text-xl flex items-center justify-center gap-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            <span id="btn-p2-text">CPU AUTO</span>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * BASKET RANDOM - SINGLE FILE ARCADE PHYSICS GAME
+         * Features:
+         * - Custom 2D rigid-body & angular pendulum ragdoll physics
+         * - Dynamic court themes & physics modifiers every round
+         * - Synthesized Web Audio arcade sound effects (no external audio files)
+         * - Responsive virtual coordinate scaling (1200x650 logical court)
+         * - 1P Smart AI & 2P Local Multiplayer + Full Touch Controls
+         */
+
+        // ==========================================
+        // 1. WEB AUDIO SOUND SYNTHESIZER
+        // ==========================================
+        const SoundFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playJump(pitch = 220) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(pitch, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(pitch * 2.1, this.ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            },
+            playBounce(intensity = 1) {
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const freq = Math.min(280, Math.max(90, 120 * intensity));
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(45, this.ctx.currentTime + 0.09);
+                gain.gain.setValueAtTime(Math.min(0.25, 0.15 * intensity), this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, this.ctx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.09);
+            },
+            playSwish() {
+                if (!this.ctx) return;
+                // Celebratory chord arpeggio
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    const start = this.ctx.currentTime + idx * 0.06;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.12, start);
+                    gain.gain.exponentialRampToValueAtTime(0.005, start + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.25);
+                });
+            },
+            playWin() {
+                if (!this.ctx) return;
+                const notes = [440, 554.37, 659.25, 880, 659.25, 880];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = this.ctx.currentTime + idx * 0.11;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.2, start);
+                    gain.gain.exponentialRampToValueAtTime(0.005, start + 0.3);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.3);
+                });
+            }
+        };
+
+        // ==========================================
+        // 2. GAME CONFIGURATION & RANDOM MODIFIERS
+        // ==========================================
+        const WORLD_W = 1200;
+        const WORLD_H = 650;
+        const FLOOR_Y = 570;
+        const WIN_SCORE = 5;
+
+        const ROUND_MODIFIERS = [
+            {
+                name: "CLASSIC HARDWOOD",
+                skyTop: "#1e3a8a",
+                skyBottom: "#3b82f6",
+                floorColor: "#d97706",
+                floorLine: "#92400e",
+                gravity: 0.55,
+                ballRadius: 23,
+                ballColor: "#f97316",
+                ballStripe: "#1e293b",
+                ballBounciness: 0.78,
+                jumpPower: -13.5,
+                hoopScale: 1.0,
+                armLength: 62
+            },
+            {
+                name: "MOON GRAVITY",
+                skyTop: "#090d16",
+                skyBottom: "#1e1b4b",
+                floorColor: "#64748b",
+                floorLine: "#334155",
+                gravity: 0.27,
+                ballRadius: 24,
+                ballColor: "#e2e8f0",
+                ballStripe: "#475569",
+                ballBounciness: 0.88,
+                jumpPower: -10.5,
+                hoopScale: 1.05,
+                armLength: 65
+            },
+            {
+                name: "GIANT BEACH BALL",
+                skyTop: "#0284c7",
+                skyBottom: "#7dd3fc",
+                floorColor: "#fcd34d",
+                floorLine: "#f59e0b",
+                gravity: 0.42,
+                ballRadius: 38,
+                ballColor: "#ec4899",
+                ballStripe: "#fef08a",
+                ballBounciness: 0.86,
+                jumpPower: -13.0,
+                hoopScale: 1.25,
+                armLength: 64
+            },
+            {
+                name: "LONG ARMS STREETBALL",
+                skyTop: "#4c1d95",
+                skyBottom: "#db2777",
+                floorColor: "#374151",
+                floorLine: "#111827",
+                gravity: 0.58,
+                ballRadius: 22,
+                ballColor: "#ef4444",
+                ballStripe: "#ffffff",
+                ballBounciness: 0.8,
+                jumpPower: -14.2,
+                hoopScale: 1.0,
+                armLength: 88
+            },
+            {
+                name: "HEAVY STEEL BALL",
+                skyTop: "#14532d",
+                skyBottom: "#15803d",
+                floorColor: "#166534",
+                floorLine: "#052e16",
+                gravity: 0.68,
+                ballRadius: 20,
+                ballColor: "#38bdf8",
+                ballStripe: "#0f172a",
+                ballBounciness: 0.65,
+                jumpPower: -14.8,
+                hoopScale: 1.05,
+                armLength: 62
+            },
+            {
+                name: "TINY SPEED BALL",
+                skyTop: "#7c2d12",
+                skyBottom: "#ea580c",
+                floorColor: "#fbbf24",
+                floorLine: "#b45309",
+                gravity: 0.52,
+                ballRadius: 15,
+                ballColor: "#a3e635",
+                ballStripe: "#1a2e05",
+                ballBounciness: 0.9,
+                jumpPower: -13.5,
+                hoopScale: 0.92,
+                armLength: 65
+            }
+        ];
+
+        // ==========================================
+        // 3. GAME STATE & ENTITIES
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'MENU'; // MENU, PLAYING, SCORED, GAMEOVER
+        let isTwoPlayer = false;
+        let scores = { blue: 0, red: 0 };
+        let currentMod = ROUND_MODIFIERS[0];
+        let stateTimer = 0;
+        let particles = [];
+        let hoopNetAnim = { left: 0, right: 0 };
+        let aiCooldown = 0;
+
+        // Hoop definitions (Left hoop belongs to Blue; Red tries to score in Left hoop, Blue tries to score in Right hoop)
+        const hoops = {
+            left: {
+                x: 135,
+                y: 255,
+                rimWidth: 88,
+                backboardX: 85,
+                backboardTop: 155,
+                backboardBottom: 285
+            },
+            right: {
+                x: 1065,
+                y: 255,
+                rimWidth: 88,
+                backboardX: 1115,
+                backboardTop: 155,
+                backboardBottom: 285
+            }
+        };
+
+        // Ball object
+        const ball = {
+            x: WORLD_W / 2,
+            y: 180,
+            vx: 0,
+            vy: 0,
+            radius: 23,
+            angle: 0,
+            vAngle: 0,
+            heldBy: null, // reference to player object if held
+            lastTouchedTeam: null
+        };
+
+        // Players array (2 Blue players, 2 Red players)
+        let players = [];
+
+        function createPlayers() {
+            players = [
+                // Blue Team (attacks Right Hoop)
+                {
+                    id: 'b1',
+                    team: 'blue',
+                    role: 'forward',
+                    x: 420,
+                    y: FLOOR_Y - 55,
+                    vx: 0,
+                    vy: 0,
+                    angle: 0.15,
+                    vAngle: 0.03,
+                    swingDir: 1,
+                    armAngle: -0.6,
+                    grounded: true,
+                    colorPrimary: '#2563eb',
+                    colorSecondary: '#93c5fd',
+                    skinColor: '#fed7aa',
+                    number: '1'
+                },
+                {
+                    id: 'b2',
+                    team: 'blue',
+                    role: 'defender',
+                    x: 240,
+                    y: FLOOR_Y - 55,
+                    vx: 0,
+                    vy: 0,
+                    angle: -0.15,
+                    vAngle: -0.028,
+                    swingDir: -1,
+                    armAngle: -0.4,
+                    grounded: true,
+                    colorPrimary: '#1d4ed8',
+                    colorSecondary: '#60a5fa',
+                    skinColor: '#fdba74',
+                    number: '23'
+                },
+                // Red Team (attacks Left Hoop)
+                {
+                    id: 'r1',
+                    team: 'red',
+                    role: 'forward',
+                    x: 780,
+                    y: FLOOR_Y - 55,
+                    vx: 0,
+                    vy: 0,
+                    angle: -0.15,
+                    vAngle: -0.03,
+                    swingDir: -1,
+                    armAngle: -0.6,
+                    grounded: true,
+                    colorPrimary: '#e11d48',
+                    colorSecondary: '#fda4af',
+                    skinColor: '#fed7aa',
+                    number: '2'
+                },
+                {
+                    id: 'r2',
+                    team: 'red',
+                    role: 'defender',
+                    x: 960,
+                    y: FLOOR_Y - 55,
+                    vx: 0,
+                    vy: 0,
+                    angle: 0.15,
+                    vAngle: 0.028,
+                    swingDir: 1,
+                    armAngle: -0.4,
+                    grounded: true,
+                    colorPrimary: '#be123c',
+                    colorSecondary: '#fb7185',
+                    skinColor: '#fde047',
+                    number: '99'
+                }
+            ];
+        }
+
+        // ==========================================
+        // 4. ROUND & GAME FLOW CONTROL
+        // ==========================================
+        function startGame(twoPlayerMode) {
+            SoundFX.init();
+            isTwoPlayer = twoPlayerMode;
+            scores.blue = 0;
+            scores.red = 0;
+            updateScoreUI();
+
+            document.getElementById('red-label').textContent = isTwoPlayer ? 'Red Team' : 'CPU Bot';
+            document.getElementById('red-badge-text').textContent = isTwoPlayer ? 'P2' : 'AI';
+            document.getElementById('btn-p2-text').textContent = isTwoPlayer ? 'RED JUMP (↑)' : 'CPU AUTO';
+
+            document.getElementById('menu-modal').classList.add('hidden');
+            currentMod = ROUND_MODIFIERS[0];
+            setupRound(true);
+        }
+
+        function setupRound(isFirst = false) {
+            if (!isFirst) {
+                // Pick a different random modifier
+                const choices = ROUND_MODIFIERS.filter(m => m.name !== currentMod.name);
+                currentMod = choices[Math.floor(Math.random() * choices.length)];
+            }
+
+            document.getElementById('modifier-badge').textContent = currentMod.name;
+
+            // Adjust hoop rim widths based on modifier
+            hoops.left.rimWidth = 88 * currentMod.hoopScale;
+            hoops.right.rimWidth = 88 * currentMod.hoopScale;
+
+            createPlayers();
+
+            // Reset Ball in center with slight random horizontal drop
+            ball.x = WORLD_W / 2 + (Math.random() * 40 - 20);
+            ball.y = 140;
+            ball.vx = (Math.random() - 0.5) * 3;
+            ball.vy = 0;
+            ball.radius = currentMod.ballRadius;
+            ball.angle = 0;
+            ball.vAngle = 0;
+            ball.heldBy = null;
+            ball.lastTouchedTeam = null;
+
+            particles = [];
+            gameState = 'PLAYING';
+            hideBanner();
+        }
+
+        function triggerTeamJump(team) {
+            if (gameState !== 'PLAYING') return;
+            SoundFX.init();
+
+            let jumped = false;
+            players.forEach(p => {
+                if (p.team !== team) return;
+
+                // If this player is holding the ball, JUMP + THROW!
+                if (ball.heldBy === p) {
+                    throwBallFromPlayer(p);
+                }
+
+                // Jump if grounded or near floor
+                if (p.grounded) {
+                    p.vy = currentMod.jumpPower * (0.94 + Math.random() * 0.12);
+                    // Launch in the direction the body is tilting!
+                    const tiltForce = Math.sin(p.angle) * 10.5;
+                    const forwardBias = (p.team === 'blue' ? 1.8 : -1.8);
+                    p.vx = tiltForce + forwardBias;
+                    p.vAngle = (Math.random() - 0.5) * 0.14;
+                    p.grounded = false;
+                    p.armAngle = -2.3; // Raise arms up to shoot/block
+                    jumped = true;
+
+                    // Dust particles
+                    spawnParticles(p.x, FLOOR_Y, '#ffffff', 6);
+                } else {
+                    // Mid-air flail / kick!
+                    p.vAngle += (p.team === 'blue' ? 0.09 : -0.09);
+                    p.armAngle = -2.5;
+                }
+            });
+
+            if (jumped) {
+                SoundFX.playJump(team === 'blue' ? 230 : 260);
+            }
+        }
+
+        function throwBallFromPlayer(p) {
+            ball.heldBy = null;
+            const targetHoop = p.team === 'blue' ? hoops.right : hoops.left;
+            const dx = targetHoop.x - ball.x;
+            const dy = (targetHoop.y - 60) - ball.y;
+            const dist = Math.abs(dx);
+
+            // Calculate natural arc velocity towards enemy hoop with slight ragdoll randomness
+            const flightTime = Math.max(32, Math.min(58, dist / 14));
+            const randError = (Math.random() - 0.5) * 2.4;
+
+            ball.vx = (dx / flightTime) + randError;
+            ball.vy = (dy / flightTime) - (0.5 * currentMod.gravity * flightTime) - 1.5;
+            ball.vAngle = (p.team === 'blue' ? 0.15 : -0.15);
+            ball.lastTouchedTeam = p.team;
+
+            SoundFX.playJump(360);
+        }
+
+        function handleScore(scoringTeam) {
+            if (gameState !== 'PLAYING') return;
+            gameState = 'SCORED';
+            stateTimer = 115; // ~1.9 seconds celebration
+
+            scores[scoringTeam]++;
+            updateScoreUI();
+            SoundFX.playSwish();
+
+            // Net ripple & confetti
+            if (scoringTeam === 'blue') {
+                hoopNetAnim.right = 1.0;
+                spawnParticles(hoops.right.x, hoops.right.y + 20, '#3b82f6', 35);
+            } else {
+                hoopNetAnim.left = 1.0;
+                spawnParticles(hoops.left.x, hoops.left.y + 20, '#f43f5e', 35);
+            }
+
+            if (scores[scoringTeam] >= WIN_SCORE) {
+                gameState = 'GAMEOVER';
+                SoundFX.playWin();
+                showBanner(
+                    scoringTeam === 'blue' ? 'BLUE TEAM WINS!' : (isTwoPlayer ? 'RED TEAM WINS!' : 'CPU WINS!'),
+                    `FINAL SCORE: ${scores.blue} - ${scores.red}`
+                );
+                setTimeout(() => {
+                    document.getElementById('modal-title').innerHTML = scoringTeam === 'blue'
+                        ? 'BLUE <span class="text-blue-400">VICTORY!</span>'
+                        : (isTwoPlayer ? 'RED <span class="text-rose-400">VICTORY!</span>' : 'CPU <span class="text-rose-400">WINS!</span>');
+                    document.getElementById('modal-subtitle').textContent = `Final Score: Blue ${scores.blue} — Red ${scores.red}. Play again?`;
+                    document.getElementById('menu-modal').classList.remove('hidden');
+                    hideBanner();
+                }, 2200);
+            } else {
+                const nextPreview = ROUND_MODIFIERS.filter(m => m.name !== currentMod.name);
+                const upcoming = nextPreview[Math.floor(Math.random() * nextPreview.length)];
+                showBanner(
+                    scoringTeam === 'blue' ? 'BLUE SCORES! +1' : 'RED SCORES! +1',
+                    'GET READY FOR NEXT ROUND!'
+                );
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-blue').textContent = scores.blue;
+            document.getElementById('score-red').textContent = scores.red;
+        }
+
+        function showBanner(title, subtitle) {
+            const overlay = document.getElementById('banner-overlay');
+            document.getElementById('banner-title').textContent = title;
+            document.getElementById('banner-subtitle').textContent = subtitle;
+            overlay.classList.remove('hidden');
+        }
+
+        function hideBanner() {
+            document.getElementById('banner-overlay').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. PHYSICS ENGINE & AI
+        // ==========================================
+        function updatePhysics() {
+            // Decay net animations
+            hoopNetAnim.left = Math.max(0, hoopNetAnim.left - 0.03);
+            hoopNetAnim.right = Math.max(0, hoopNetAnim.right - 0.03);
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.25;
+                pt.life -= 0.025;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            if (gameState === 'SCORED') {
+                stateTimer--;
+                // Slow-mo ball fall during celebration
+                ball.vy += currentMod.gravity * 0.4;
+                ball.x += ball.vx * 0.4;
+                ball.y += ball.vy * 0.4;
+                if (stateTimer <= 0) {
+                    setupRound(false);
+                }
+                return;
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            // 1P Smart CPU AI Logic
+            if (!isTwoPlayer) {
+                updateAI();
+            }
+
+            // Update Players
+            players.forEach(p => {
+                if (p.grounded) {
+                    // Ragdoll swaying pendulum on the ground
+                    p.angle += p.swingDir * 0.036;
+                    if (p.angle > 0.52) p.swingDir = -1;
+                    if (p.angle < -0.52) p.swingDir = 1;
+
+                    // Gently drift back toward home zone so players don't stack forever
+                    const homeX = p.id === 'b1' ? 430 : p.id === 'b2' ? 230 : p.id === 'r1' ? 770 : 970;
+                    p.x += (homeX - p.x) * 0.012;
+                    p.armAngle += (-0.5 - p.armAngle) * 0.12;
+                } else {
+                    // Airborne physics
+                    p.vy += currentMod.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.angle += p.vAngle;
+                    p.vAngle *= 0.98;
+
+                    // Keep torso reasonably upright
+                    if (p.angle > 1.1) { p.angle = 1.1; p.vAngle *= -0.5; }
+                    if (p.angle < -1.1) { p.angle = -1.1; p.vAngle *= -0.5; }
+
+                    // Floor landing
+                    if (p.y >= FLOOR_Y - 55) {
+                        p.y = FLOOR_Y - 55;
+                        p.vy = 0;
+                        p.vx *= 0.3;
+                        p.grounded = true;
+                        p.swingDir = p.angle >= 0 ? -1 : 1;
+                    }
+                }
+
+                // Arena Wall Boundaries for players
+                if (p.x < 115) { p.x = 115; p.vx *= -0.5; }
+                if (p.x > WORLD_W - 115) { p.x = WORLD_W - 115; p.vx *= -0.5; }
+            });
+
+            // Player-to-Player soft collision bump
+            for (let i = 0; i < players.length; i++) {
+                for (let j = i + 1; j < players.length; j++) {
+                    const p1 = players[i];
+                    const p2 = players[j];
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 46 && dist > 0) {
+                        const push = (46 - dist) * 0.25;
+                        const nx = dx / dist;
+                        p1.x -= nx * push;
+                        p2.x += nx * push;
+                    }
+                }
+            }
+
+            // Update Ball Physics
+            if (ball.heldBy) {
+                const p = ball.heldBy;
+                const handPos = getPlayerHandPosition(p);
+                ball.x = handPos.x;
+                ball.y = handPos.y;
+                ball.vx = p.vx;
+                ball.vy = p.vy;
+                ball.angle = p.angle;
+
+                // Auto-release if player lands with ball after jumping
+                if (p.grounded && Math.random() < 0.015) {
+                    throwBallFromPlayer(p);
+                }
+            } else {
+                const prevY = ball.y;
+                ball.vy += currentMod.gravity;
+                ball.x += ball.vx;
+                ball.y += ball.vy;
+                ball.angle += ball.vAngle;
+
+                // Air drag
+                ball.vx *= 0.996;
+
+                // Floor Bounce
+                if (ball.y + ball.radius >= FLOOR_Y) {
+                    ball.y = FLOOR_Y - ball.radius;
+                    if (Math.abs(ball.vy) > 2.2) {
+                        SoundFX.playBounce(Math.abs(ball.vy) / 14);
+                        spawnParticles(ball.x, FLOOR_Y, currentMod.floorLine, 4);
+                    }
+                    ball.vy = -ball.vy * currentMod.ballBounciness;
+                    ball.vx *= 0.92;
+                    ball.vAngle = ball.vx * 0.04;
+                }
+
+                // Ceiling & Side Walls
+                if (ball.y - ball.radius < 15) {
+                    ball.y = 15 + ball.radius;
+                    ball.vy = Math.abs(ball.vy) * 0.7;
+                }
+                if (ball.x - ball.radius < 20) {
+                    ball.x = 20 + ball.radius;
+                    ball.vx = Math.abs(ball.vx) * 0.8;
+                    SoundFX.playBounce(0.6);
+                }
+                if (ball.x + ball.radius > WORLD_W - 20) {
+                    ball.x = WORLD_W - 20 - ball.radius;
+                    ball.vx = -Math.abs(ball.vx) * 0.8;
+                    SoundFX.playBounce(0.6);
+                }
+
+                // Hoop Backboard & Rim Collisions + Scoring Check
+                checkHoopCollisions(hoops.left, 'red', prevY);
+                checkHoopCollisions(hoops.right, 'blue', prevY);
+
+                // Player Hand & Head Interactions with Free Ball
+                players.forEach(p => {
+                    const hand = getPlayerHandPosition(p);
+                    const distHand = Math.hypot(ball.x - hand.x, ball.y - hand.y);
+
+                    // Grab ball if close to outstretched hand
+                    if (distHand < ball.radius + 22) {
+                        if (!p.grounded && ball.vy > -4) {
+                            // Mid-air dunk/shot swat or grab!
+                            ball.heldBy = p;
+                            ball.lastTouchedTeam = p.team;
+                            p.armAngle = -2.2;
+                        } else if (p.grounded) {
+                            ball.heldBy = p;
+                            ball.lastTouchedTeam = p.team;
+                        }
+                    }
+
+                    // Head / Body bounce deflection
+                    const headX = p.x + Math.sin(p.angle) * 42;
+                    const headY = p.y - Math.cos(p.angle) * 42;
+                    const distHead = Math.hypot(ball.x - headX, ball.y - headY);
+                    if (distHead < ball.radius + 20 && !ball.heldBy) {
+                        const nx = (ball.x - headX) / distHead;
+                        const ny = (ball.y - headY) / distHead;
+                        ball.x = headX + nx * (ball.radius + 21);
+                        ball.y = headY + ny * (ball.radius + 21);
+                        ball.vx = nx * 8 + p.vx * 0.5;
+                        ball.vy = ny * 8 - 3;
+                        ball.lastTouchedTeam = p.team;
+                        SoundFX.playBounce(0.8);
+                    }
+                });
+            }
+        }
+
+        function checkHoopCollisions(hoop, scoringTeam, prevY) {
+            // 1. Backboard collision
+            const bbHalfW = 7;
+            if (
+                ball.y + ball.radius > hoop.backboardTop &&
+                ball.y - ball.radius < hoop.backboardBottom &&
+                Math.abs(ball.x - hoop.backboardX) < ball.radius + bbHalfW
+            ) {
+                if (hoop.backboardX < WORLD_W / 2) {
+                    ball.x = hoop.backboardX + bbHalfW + ball.radius;
+                    ball.vx = Math.abs(ball.vx) * 0.72;
+                } else {
+                    ball.x = hoop.backboardX - bbHalfW - ball.radius;
+                    ball.vx = -Math.abs(ball.vx) * 0.72;
+                }
+                SoundFX.playBounce(0.75);
+            }
+
+            // 2. Rim Left & Right Pegs (Circle collision)
+            const rimLeftX = hoop.x - hoop.rimWidth / 2;
+            const rimRightX = hoop.x + hoop.rimWidth / 2;
+            const rimPoints = [
+                { x: rimLeftX, y: hoop.y },
+                { x: rimRightX, y: hoop.y }
+            ];
+
+            rimPoints.forEach(pt => {
+                const dx = ball.x - pt.x;
+                const dy = ball.y - pt.y;
+                const dist = Math.hypot(dx, dy);
+                const minDist = ball.radius + 6;
+                if (dist < minDist && dist > 0) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+                    ball.x = pt.x + nx * minDist;
+                    ball.y = pt.y + ny * minDist;
+                    const dot = ball.vx * nx + ball.vy * ny;
+                    ball.vx = (ball.vx - 2 * dot * nx) * 0.72;
+                    ball.vy = (ball.vy - 2 * dot * ny) * 0.72;
+                    SoundFX.playBounce(0.7);
+                }
+            });
+
+            // 3. Score Detection (Ball passes downward through rim opening)
+            if (
+                ball.vy > 0 &&
+                prevY <= hoop.y &&
+                ball.y >= hoop.y &&
+                ball.x > rimLeftX + 4 &&
+                ball.x < rimRightX - 4
+            ) {
+                // Slow down ball slightly as it swishes through the net
+                ball.vx *= 0.45;
+                ball.vy *= 0.65;
+                handleScore(scoringTeam);
+            }
+        }
+
+        function updateAI() {
+            if (aiCooldown > 0) {
+                aiCooldown--;
+                return;
+            }
+
+            const redPlayers = players.filter(p => p.team === 'red');
+            const redHolding = redPlayers.some(p => ball.heldBy === p);
+
+            if (redHolding) {
+                // Jump to shoot once tilted toward left hoop!
+                const holder = ball.heldBy;
+                if (holder.angle < -0.05 || Math.random() < 0.04) {
+                    triggerTeamJump('red');
+                    aiCooldown = 28;
+                }
+            } else {
+                // Jump if ball is on Red side of court or close to a Red player
+                const ballNearRed = redPlayers.some(p => Math.hypot(ball.x - p.x, ball.y - p.y) < 190);
+                const ballThreateningHoop = ball.x > 750 && ball.y < 380;
+
+                if ((ballNearRed || ballThreateningHoop) && Math.random() < 0.09) {
+                    triggerTeamJump('red');
+                    aiCooldown = 24;
+                }
+            }
+        }
+
+        function getPlayerHandPosition(p) {
+            const shoulderX = p.x + Math.sin(p.angle) * 22;
+            const shoulderY = p.y - Math.cos(p.angle) * 22;
+            const dir = p.team === 'blue' ? 1 : -1;
+            const totalArmAngle = p.angle + (p.armAngle * dir);
+            return {
+                x: shoulderX + Math.cos(totalArmAngle) * currentMod.armLength * dir,
+                y: shoulderY + Math.sin(totalArmAngle) * currentMod.armLength
+            };
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: (Math.random() - 1.1) * 8,
+                    size: 4 + Math.random() * 5,
+                    color,
+                    life: 1.0
+                });
+            }
+        }
+
+        // ==========================================
+        // 6. RENDERING ENGINE
+        // ==========================================
+        function draw() {
+            // Clear and scale logical 1200x650 world cleanly to responsive canvas
+            ctx.save();
+            const scaleX = canvas.width / WORLD_W;
+            const scaleY = canvas.height / WORLD_H;
+            ctx.scale(scaleX, scaleY);
+
+            // 1. Sky / Arena Background Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, FLOOR_Y);
+            skyGrad.addColorStop(0, currentMod.skyTop);
+            skyGrad.addColorStop(1, currentMod.skyBottom);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, WORLD_W, FLOOR_Y);
+
+            // Stadium Crowd Silhouettes & Spotlight Beams
+            drawStadiumBackdrop();
+
+            // 2. Court Floor
+            ctx.fillStyle = currentMod.floorColor;
+            ctx.fillRect(0, FLOOR_Y, WORLD_W, WORLD_H - FLOOR_Y);
+
+            // Court Surface Lines & Top Trim
+            ctx.fillStyle = currentMod.floorLine;
+            ctx.fillRect(0, FLOOR_Y, WORLD_W, 10);
+
+            // Half-court circle & three-point markings
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(WORLD_W / 2, FLOOR_Y);
+            ctx.lineTo(WORLD_W / 2, WORLD_H);
+            ctx.stroke();
+
+            // 3. Backboards & Poles (Drawn behind players/ball)
+            drawHoopBackboard(hoops.left, true);
+            drawHoopBackboard(hoops.right, false);
+
+            // 4. Players
+            players.forEach(drawPlayer);
+
+            // 5. Basketball
+            drawBall();
+
+            // 6. Front Rims & Nets (Drawn over ball for authentic swish effect)
+            drawHoopFrontRim(hoops.left, hoopNetAnim.left);
+            drawHoopFrontRim(hoops.right, hoopNetAnim.right);
+
+            // 7. Particles
+            particles.forEach(pt => {
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        function drawStadiumBackdrop() {
+            // Subtle spotlights
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.beginPath();
+            ctx.moveTo(250, 0);
+            ctx.lineTo(80, FLOOR_Y);
+            ctx.lineTo(420, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(950, 0);
+            ctx.lineTo(780, FLOOR_Y);
+            ctx.lineTo(1120, FLOOR_Y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bleachers / Crowd bumps along horizon
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.fillRect(0, FLOOR_Y - 55, WORLD_W, 55);
+            for (let x = 20; x < WORLD_W; x += 36) {
+                ctx.beginPath();
+                ctx.arc(x, FLOOR_Y - 55, 16, Math.PI, 0);
+                ctx.fill();
+            }
+        }
+
+        function drawHoopBackboard(hoop, isLeft) {
+            const poleX = isLeft ? hoop.backboardX - 28 : hoop.backboardX + 28;
+
+            // Support Stanchion Pole
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(poleX - 8, hoop.y - 30, 16, FLOOR_Y - (hoop.y - 30));
+
+            // Connector Arm
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(
+                Math.min(poleX, hoop.backboardX),
+                hoop.y - 35,
+                Math.abs(poleX - hoop.backboardX),
+                14
+            );
+
+            // Glass Backboard
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(hoop.backboardX - 7, hoop.backboardTop, 14, hoop.backboardBottom - hoop.backboardTop, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Rim Connector Bracket
+            ctx.fillStyle = '#ea580c';
+            const bracketX = isLeft ? hoop.backboardX + 7 : hoop.x + hoop.rimWidth / 2;
+            const bracketW = isLeft ? (hoop.x - hoop.rimWidth / 2) - (hoop.backboardX + 7) : (hoop.backboardX - 7) - (hoop.x + hoop.rimWidth / 2);
+            ctx.fillRect(bracketX, hoop.y - 4, bracketW, 8);
+        }
+
+        function drawHoopFrontRim(hoop, netAnim) {
+            const leftX = hoop.x - hoop.rimWidth / 2;
+            const rightX = hoop.x + hoop.rimWidth / 2;
+            const netDepth = 54 + netAnim * 18;
+            const netBottomW = hoop.rimWidth * (0.62 + netAnim * 0.15);
+
+            // Net Mesh Lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = 3;
+            const segments = 5;
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const topX = leftX + t * hoop.rimWidth;
+                const botX = (hoop.x - netBottomW / 2) + t * netBottomW;
+                ctx.beginPath();
+                ctx.moveTo(topX, hoop.y + 3);
+                ctx.lineTo(botX, hoop.y + netDepth);
+                ctx.stroke();
+            }
+            // Horizontal net cross-weaves
+            for (let row = 1; row <= 3; row++) {
+                const ry = hoop.y + (netDepth * (row / 3.5));
+                const inset = row * 4;
+                ctx.beginPath();
+                ctx.moveTo(leftX + inset, ry);
+                ctx.lineTo(rightX - inset, ry);
+                ctx.stroke();
+            }
+
+            // Bright Orange Rim Bar
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(leftX, hoop.y);
+            ctx.lineTo(rightX, hoop.y);
+            ctx.stroke();
+        }
+
+        function drawPlayer(p) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+
+            // Legs (Animated kick when airborne)
+            const legKick = p.grounded ? 0 : Math.sin(Date.now() * 0.02) * 0.35;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+
+            // Left Leg
+            ctx.save();
+            ctx.translate(-10, 20);
+            ctx.rotate(legKick);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 32);
+            ctx.stroke();
+            // Sneaker
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-6, 28, 16, 8);
+            ctx.restore();
+
+            // Right Leg
+            ctx.save();
+            ctx.translate(10, 20);
+            ctx.rotate(-legKick);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 32);
+            ctx.stroke();
+            // Sneaker
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-6, 28, 16, 8);
+            ctx.restore();
+
+            // Jersey Torso
+            ctx.fillStyle = p.colorPrimary;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-18, -22, 36, 44, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Jersey Stripe & Number
+            ctx.fillStyle = p.colorSecondary;
+            ctx.fillRect(-16, -4, 32, 8);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 14px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.number, 0, 14);
+
+            // Head
+            ctx.fillStyle = p.skinColor;
+            ctx.beginPath();
+            ctx.arc(0, -38, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Sweatband
+            ctx.fillStyle = p.colorPrimary;
+            ctx.fillRect(-16, -48, 32, 6);
+
+            // Eyes (Looking toward enemy hoop)
+            const lookDir = p.team === 'blue' ? 5 : -5;
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(lookDir, -38, 3, 0, Math.PI * 2);
+            ctx.arc(lookDir + (p.team === 'blue' ? 7 : -7), -38, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Swinging Shooting Arm
+            const dir = p.team === 'blue' ? 1 : -1;
+            ctx.save();
+            ctx.translate(0, -14);
+            ctx.rotate(p.armAngle * dir);
+            ctx.strokeStyle = p.skinColor;
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(currentMod.armLength * dir, 0);
+            ctx.stroke();
+
+            // Hand
+            ctx.fillStyle = p.skinColor;
+            ctx.beginPath();
+            ctx.arc(currentMod.armLength * dir, 0, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawBall() {
+            ctx.save();
+            ctx.translate(ball.x, ball.y);
+            ctx.rotate(ball.angle);
+
+            // Main Ball Sphere
+            ctx.fillStyle = currentMod.ballColor;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, ball.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Basketball Ribbing Stripes
+            ctx.strokeStyle = currentMod.ballStripe;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-ball.radius, 0);
+            ctx.lineTo(ball.radius, 0);
+            ctx.moveTo(0, -ball.radius);
+            ctx.lineTo(0, ball.radius);
+            ctx.stroke();
+
+            // Highlight gloss
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.beginPath();
+            ctx.arc(-ball.radius * 0.3, -ball.radius * 0.3, ball.radius * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 7. INPUT HANDLING & RESPONSIVE RESIZE
+        // ==========================================
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            draw();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Keyboard controls
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return;
+            if (e.code === 'KeyW' || e.code === 'Space') {
+                e.preventDefault();
+                triggerTeamJump('blue');
+            }
+            if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (isTwoPlayer) {
+                    triggerTeamJump('red');
+                }
+            }
+        });
+
+        // UI Button Listeners (Both Click and Touch)
+        document.getElementById('btn-1p').addEventListener('click', () => startGame(false));
+        document.getElementById('btn-2p').addEventListener('click', () => startGame(true));
+
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            gameState = 'MENU';
+            document.getElementById('modal-title').innerHTML = 'BASKET <span class="text-amber-400">RANDOM</span>';
+            document.getElementById('modal-subtitle').textContent = 'Choose a mode to start a fresh match!';
+            document.getElementById('menu-modal').classList.remove('hidden');
+            hideBanner();
+        });
+
+        const btnP1Jump = document.getElementById('btn-p1-jump');
+        const btnP2Jump = document.getElementById('btn-p2-jump');
+
+        btnP1Jump.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            triggerTeamJump('blue');
+        });
+
+        btnP2Jump.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (isTwoPlayer) {
+                triggerTeamJump('red');
+            }
+        });
+
+        // Allow tapping left/right half of canvas directly on mobile/desktop
+        canvas.addEventListener('pointerdown', (e) => {
+            if (gameState !== 'PLAYING') return;
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            if (!isTwoPlayer) {
+                triggerTeamJump('blue');
+            } else {
+                if (clickX < rect.width / 2) {
+                    triggerTeamJump('blue');
+                } else {
+                    triggerTeamJump('red');
+                }
+            }
+        });
+
+        // ==========================================
+        // 8. MAIN ANIMATION LOOP
+        // ==========================================
+        function gameLoop() {
+            updatePhysics();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            createPlayers();
+            resizeCanvas();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
