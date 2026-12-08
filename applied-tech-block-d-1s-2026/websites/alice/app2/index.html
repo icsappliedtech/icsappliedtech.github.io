@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Water Tracker</title>
+  <style>
+    /* CENTERS THE APP AND SETS THE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fa; /* Light water blue background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER FOR THE APP */
+    .container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 320px;
+    }
+
+    h1 {
+      color: #0077b6;
+      margin-bottom: 10px;
+    }
+
+    /* GLASS TAP BUTTON STYLING */
+    .glass-btn {
+      background: none;
+      border: none;
+      font-size: 80px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      outline: none;
+    }
+
+    /* SHRINKS SLIGHTLY WHEN CLICKED FOR A TACTILE FEEL */
+    .glass-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* DISPLAY STATS */
+    .stats {
+      font-size: 1.2rem;
+      color: #333333;
+      margin: 20px 0 10px 0;
+    }
+
+    /* PROGRESS BAR CONTAINER */
+    .progress-bar-container {
+      width: 100%;
+      background-color: #caf0f8;
+      border-radius: 10px;
+      height: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    /* INNER FILL OF THE PROGRESS BAR */
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #00b4d8;
+      transition: width 0.3s ease;
+    }
+
+    /* RESET BUTTON */
+    .reset-btn {
+      background-color: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .reset-btn:hover {
+      background-color: #ee5253;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP INTERFACE -->
+  <div class="container">
+    <h1>Water Tracker</h1>
+    <p>Tap the glass every time you drink 8 oz!</p>
+
+    <!-- TAP BUTTON -->
+    <button class="glass-btn" id="water-btn" aria-label="Add Water">🥛</button>
+
+    <!-- STATS AND PROGRESS BAR -->
+    <div class="stats">
+      Total: <span id="oz-count">0</span> / <span id="goal-count">64</span> oz
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- RESET ACTION -->
+    <button class="reset-btn" id="reset-btn">Reset Day</button>
+  </div>
+
+  <script>
+    // CONSTANTS & VARIABLES
+    const GLASS_SIZE = 8; // Each tap adds 8 ounces
+    const DAILY_GOAL = 64; // Goal in ounces
+    let currentOz = 0; // Stores current consumed ounces
+
+    // SELECT HTML ELEMENTS
+    const waterBtn = document.getElementById('water-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const ozCountEl = document.getElementById('oz-count');
+    const progressFillEl = document.getElementById('progress-fill');
+
+    // FUNCTION: Loads saved data from localStorage when app opens
+    function loadSavedData() {
+      const savedOz = localStorage.getItem('waterTrackerOz');
+      if (savedOz !== null) {
+        currentOz = parseInt(savedOz, 10);
+      }
+      updateUI();
+    }
+
+    // FUNCTION: Updates screen text, progress bar, and saves to localStorage
+    function updateUI() {
+      // Update text
+      ozCountEl.textContent = currentOz;
+
+      // Calculate percentage for progress bar (capped at 100%)
+      const percentage = Math.min((currentOz / DAILY_GOAL) * 100, 100);
+      progressFillEl.style.width = percentage + '%';
+
+      // Save to local storage
+      localStorage.setItem('waterTrackerOz', currentOz);
+    }
+
+    // EVENT LISTENER: Add water when glass icon is clicked
+    waterBtn.addEventListener('click', function() {
+      currentOz += GLASS_SIZE;
+      updateUI();
+    });
+
+    // EVENT LISTENER: Reset tracker back to 0
+    resetBtn.addEventListener('click', function() {
+      currentOz = 0;
+      updateUI();
+    });
+
+    // INITIALIZE APP ON LOAD
+    loadSavedData();
+  </script>
+</body>
+</html>

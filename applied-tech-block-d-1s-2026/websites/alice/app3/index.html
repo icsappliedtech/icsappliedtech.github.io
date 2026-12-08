@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel City: Progression, Shop & Streak Calendar</title>
+  <style>
+    /* CENTERS THE APP AND SETS THE DARK RETRO THEME */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1a1a2e;
+      color: #edf2f4;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* APP CONTAINER CARD */
+    .game-card {
+      background-color: #16213e;
+      width: 440px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      border: 3px solid #0f3460;
+      position: relative;
+    }
+
+    /* TOP STATUS BAR WITH CLOCK AND COINS */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #0f3460;
+      padding: 10px 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .character-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pixel-avatar {
+      font-size: 28px;
+      background-color: #e94560;
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .clock-display {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #00f5d4;
+      background-color: #000;
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    /* NAVIGATION TAB BUTTONS */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background-color: #0f3460;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .tab-btn.active {
+      background-color: #e94560;
+    }
+
+    /* SECTION CONTAINERS */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* ACTIVE QUEUE TIMER BANNER */
+    .active-queue-banner {
+      background-color: #533483;
+      border: 2px solid #00f5d4;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+      font-size: 0.85rem;
+    }
+
+    .active-queue-banner.visible {
+      display: block;
+    }
+
+    /* TASK BOX */
+    .task-box {
+      background-color: #0f3460;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #16213e;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .task-item.done { text-decoration: line-through; color: #00f5d4; }
+    .task-item.missed { color: #e94560; }
+
+    /* 4-CATEGORY CITY GRID */
+    .category-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .cat-btn {
+      background-color: #0f3460;
+      color: white;
+      border: 2px solid #533483;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .cat-btn:hover { background-color: #e94560; }
+
+    /* QUEUE VENUE PANEL */
+    .queue-panel {
+      display: none;
+      background-color: #0f3460;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .queue-panel.active { display: block; }
+
+    .queue-item {
+      background-color: #16213e;
+      padding: 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .action-btn {
+      background-color: #00f5d4;
+      color: #000;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* STREAK CALENDAR GRID */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .cal-day {
+      background-color: #0f3460;
+      padding: 8px 4px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .cal-day.completed {
+      background-color: #00f5d4;
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* SHOP ITEM GRID */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .shop-item {
+      background-color: #0f3460;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    /* BEDROOM / INVENTORY DISPLAY */
+    .room-display {
+      background-color: #0f3460;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      min-height: 80px;
+      font-size: 1.5rem;
+    }
+
+    /* SLEEP BUTTON */
+    .sleep-btn {
+      width: 100%;
+      background-color: #e94560;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+    }
+
+    .sleep-btn.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    
+    <!-- TOP STATUS BAR -->
+    <div class="top-bar">
+      <div class="character-info">
+        <span class="pixel-avatar">🧍‍♀️</span>
+        <div>
+          <div style="font-size: 0.8rem; color: #aaa;" id="day-counter">Day 1</div>
+          <div id="streak-count" style="font-size: 0.85rem; font-weight: bold;">🔥 Streak: 0 | 🪙 <span id="coin-count">0</span></div>
+        </div>
+      </div>
+      <div class="clock-display" id="clock-text">08:00 AM</div>
+    </div>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="showTab('city')">🏙️ City Hub</button>
+      <button class="tab-btn" onclick="showTab('calendar')">📅 Streak Cal</button>
+      <button class="tab-btn" id="shop-tab-btn" onclick="showTab('shop')">🔒 Shop (7d)</button>
+      <button class="tab-btn" onclick="showTab('room')">🏠 My Room</button>
+    </div>
+
+    <!-- ACTIVE QUEUE BANNER -->
+    <div id="active-queue-banner" class="active-queue-banner">
+      <div><strong>⏳ In Line:</strong> <span id="queue-venue-name">None</span></div>
+      <div>Time Remaining: <span id="queue-timer-text" style="color:#00f5d4; font-weight:bold;">0s</span></div>
+    </div>
+
+    <!-- TAB 1: CITY HUB VIEW -->
+    <div id="tab-city" class="view-section active">
+      <div class="task-box">
+        <h3 style="margin:0 0 8px 0; font-size:0.9rem; color:#e94560;">📋 Today's Daily Errands:</h3>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <div class="category-grid">
+        <button class="cat-btn" onclick="openCategory('health')">🏥 Health</button>
+        <button class="cat-btn" onclick="openCategory('food')">🍔 Dining</button>
+        <button class="cat-btn" onclick="openCategory('travel')">✈️ Travel</button>
+        <button class="cat-btn" onclick="openCategory('seasonal')">🛍️ Seasonal</button>
+      </div>
+
+      <div class="queue-panel" id="queue-panel">
+        <h4 id="panel-title" style="margin-top:0;">Available Venues</h4>
+        <div id="queue-list"></div>
+        <button class="action-btn" style="background:#6c757d; color:white; margin-top:5px;" onclick="closePanel()">Back</button>
+      </div>
+
+      <button class="sleep-btn" id="sleep-btn" onclick="sleepAndAdvanceDay()">🏠 Return Home & Sleep</button>
+    </div>
+
+    <!-- TAB 2: STREAK CALENDAR -->
+    <div id="tab-calendar" class="view-section">
+      <h3 style="margin-top:0;">Streak Progress</h3>
+      <p style="font-size:0.8rem; color:#aaa;">Complete all daily errands to light up calendar days!</p>
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </div>
+
+    <!-- TAB 3: STREAK SHOP (UNLOCKED AT 7-DAY STREAK) -->
+    <div id="tab-shop" class="view-section">
+      <h3 style="margin-top:0;">Streak Shop 🛍️</h3>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+
+    <!-- TAB 4: MY ROOM / APARTMENT -->
+    <div id="tab-room" class="view-section">
+      <h3 style="margin-top:0;">My Apartment 🏠</h3>
+      <div class="room-display" id="room-display">Empty Room...</div>
+    </div>
+
+  </div>
+
+  <script>
+    /* GAME STATE MANAGEMENT */
+    let gameDay = 1;
+    let inGameMinutes = 8 * 60; // 8:00 AM
+    let streakDays = 0;
+    let coins = 0;
+    let completedCount = 0;
+    let activeQueue = null;
+
+    // INVENTORY & PURCHASED ITEMS
+    let inventory = [];
+
+    // RANDOM TASK POOL FOR DYNAMIC DAILY VARIETY
+    const taskPool = [
+      { name: "Checkup at Vet", category: "health", baseDeadline: 12 },
+      { name: "Visit Health Clinic", category: "health", baseDeadline: 14 },
+      { name: "Grab Lunch at Ramen Bar", category: "food", baseDeadline: 15 },
+      { name: "Diner Coffee Run", category: "food", baseDeadline: 11 },
+      { name: "Process Airport Passport", category: "travel", baseDeadline: 18 },
+      { name: "Theme Park Pass", category: "travel", baseDeadline: 16 },
+      { name: "Shop Black Friday Sale", category: "seasonal", baseDeadline: 20 },
+      { name: "Visit Pop-up Market", category: "seasonal", baseDeadline: 19 }
+    ];
+
+    const shopItems = [
+      { id: 'pet', name: "Pixel Cat 🐱", cost: 30, icon: "🐱" },
+      { id: 'plant', name: "House Plant 🪴", cost: 10, icon: "🪴" },
+      { id: 'sofa', name: "Comfy Sofa 🛋️", cost: 20, icon: "🛋️" },
+      { id: 'tv', name: "Retro TV 📺", cost: 25, icon: "📺" }
+    ];
+
+    let todayTasks = [];
+
+    // INITIALIZE GAME
+    function initGame() {
+      loadSavedData();
+      generateDailyTasks();
+      setInterval(gameTick, 1000); // 1 real second = 2 in-game minutes
+      updateUI();
+    }
+
+    // LOAD DATA FROM LOCAL STORAGE
+    function loadSavedData() {
+      const savedStreak = localStorage.getItem('pixelStreak');
+      const savedCoins = localStorage.getItem('pixelCoins');
+      const savedDay = localStorage.getItem('pixelDay');
+      const savedInv = localStorage.getItem('pixelInv');
+
+      if (savedStreak) streakDays = parseInt(savedStreak, 10);
+      if (savedCoins) coins = parseInt(savedCoins, 10);
+      if (savedDay) gameDay = parseInt(savedDay, 10);
+      if (savedInv) inventory = JSON.parse(savedInv);
+    }
+
+    // DYNAMIC TASK GENERATION (INCREASES AS DAYS GO UP)
+    function generateDailyTasks() {
+      completedCount = 0;
+      inGameMinutes = 8 * 60; // Reset to 8 AM
+
+      // Determine task count: Starts at 3, goes up to 4 on Day 10+
+      let taskCount = gameDay >= 10 ? 4 : 3;
+
+      // Shuffle and pick unique tasks for the day
+      let shuffled = [...taskPool].sort(() => 0.5 - Math.random());
+      todayTasks = shuffled.slice(0, taskCount).map((task, index) => {
+        return {
+          id: index + 1,
+          name: task.name,
+          category: task.category,
+          deadlineHour: task.baseDeadline,
+          status: "pending"
+        };
+      });
+    }
+
+    // CLOCK AND QUEUE TICK ENGINE
+    function gameTick() {
+      inGameMinutes += 2; // Advance in-game time
+
+      const currentHour = Math.floor(inGameMinutes / 60);
+
+      // Check task deadlines
+      todayTasks.forEach(task => {
+        if (task.status === "pending" && currentHour >= task.deadlineHour) {
+          task.status = "missed";
+        }
+      });
+
+      // Handle active queue countdown
+      if (activeQueue) {
+        activeQueue.secondsLeft -= 1;
+        if (activeQueue.secondsLeft <= 0) {
+          completeTask(activeQueue.taskName);
+          activeQueue = null;
+        }
+      }
+
+      updateUI();
+    }
+
+    // START A QUEUE
+    function startQueue(taskName, waitSeconds) {
+      if (activeQueue) {
+        alert("You are already in a line!");
+        return;
+      }
+      activeQueue = { taskName: taskName, secondsLeft: waitSeconds };
+      closePanel();
+      updateUI();
+    }
+
+    // COMPLETE A TASK
+    function completeTask(taskName) {
+      todayTasks.forEach(task => {
+        if (task.name === taskName && task.status === "pending") {
+          task.status = "done";
+          completedCount++;
+          coins += 10; // Earn coins per task!
+          localStorage.setItem('pixelCoins', coins);
+        }
+      });
+      alert(`✅ Finished waiting for: ${taskName}! (+10 Coins)`);
+      updateUI();
+    }
+
+    // REFRESH MISSED TASK
+    function refreshTask(taskId) {
+      const currentHour = Math.floor(inGameMinutes / 60);
+      todayTasks.forEach(task => {
+        if (task.id === taskId) {
+          task.status = "pending";
+          task.deadlineHour = Math.min(currentHour + 3, 22);
+        }
+      });
+      updateUI();
+    }
+
+    // SWITCH UI TABS
+    function showTab(tabName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // UPDATE UI ELEMENTS
+    function updateUI() {
+      // 1. Clock
+      const hours = Math.floor(inGameMinutes / 60);
+      const mins = inGameMinutes % 60;
+      const displayHour = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      document.getElementById('clock-text').textContent = `${displayHour}:${mins < 10 ? '0' : ''}${mins} ${ampm}`;
+
+      // 2. Status Bar
+      document.getElementById('day-counter').textContent = `Day ${gameDay}`;
+      document.getElementById('streak-count').innerHTML = `🔥 Streak: ${streakDays} | 🪙 <span id="coin-count">${coins}</span>`;
+
+      // 3. Queue Banner
+      const banner = document.getElementById('active-queue-banner');
+      if (activeQueue) {
+        banner.classList.add('visible');
+        document.getElementById('queue-venue-name').textContent = activeQueue.taskName;
+        document.getElementById('queue-timer-text').textContent = `${activeQueue.secondsLeft}s`;
+      } else {
+        banner.classList.remove('visible');
+      }
+
+      // 4. Task List
+      const taskListEl = document.getElementById('task-list');
+      taskListEl.innerHTML = '';
+      todayTasks.forEach(task => {
+        const div = document.createElement('div');
+        let statusText = `By ${task.deadlineHour > 12 ? task.deadlineHour - 12 : task.deadlineHour}:00 PM`;
+        
+        if (task.status === 'done') {
+          div.className = 'task-item done';
+          statusText = '✅ Done!';
+        } else if (task.status === 'missed') {
+          div.className = 'task-item missed';
+          statusText = `<button class="action-btn" style="background:#e94560; color:white;" onclick="refreshTask(${task.id})">Refresh</button>`;
+        } else {
+          div.className = 'task-item';
+        }
+
+        div.innerHTML = `<span>${task.name}</span> <small>${statusText}</small>`;
+        taskListEl.appendChild(div);
+      });
+
+      // 5. Sleep Button Unlock
+      const sleepBtn = document.getElementById('sleep-btn');
+      if (completedCount >= todayTasks.length) {
+        sleepBtn.classList.add('active');
+      } else {
+        sleepBtn.classList.remove('active');
+      }
+
+      // 6. Streak Calendar Render
+      renderCalendar();
+
+      // 7. Shop & Room Unlock
+      renderShop();
+      renderRoom();
+    }
+
+    // RENDER CALENDAR GRID
+    function renderCalendar() {
+      const calGrid = document.getElementById('calendar-grid');
+      calGrid.innerHTML = '';
+      for (let d = 1; d <= 14; d++) {
+        const div = document.createElement('div');
+        div.className = 'cal-day' + (d <= streakDays ? ' completed' : '');
+        div.textContent = `Day ${d}`;
+        calGrid.appendChild(div);
+      }
+    }
+
+    // RENDER SHOP
+    function renderShop() {
+      const shopTabBtn = document.getElementById('shop-tab-btn');
+      const shopGrid = document.getElementById('shop-grid');
+
+      if (streakDays >= 7) {
+        shopTabBtn.textContent = "🛍️ Shop";
+        shopGrid.innerHTML = '';
+        shopItems.forEach(item => {
+          const isBought = inventory.includes(item.icon);
+          const div = document.createElement('div');
+          div.className = 'shop-item';
+          div.innerHTML = `
+            <div>${item.name}</div>
+            <div>🪙 ${item.cost}</div>
+            <button class="action-btn" style="margin-top:5px;" ${isBought ? 'disabled' : ''} onclick="buyItem('${item.icon}', ${item.cost})">
+              ${isBought ? 'Owned' : 'Buy'}
+            </button>
+          `;
+          shopGrid.appendChild(div);
+        });
+      } else {
+        shopTabBtn.textContent = "🔒 Shop (7d)";
+        shopGrid.innerHTML = "<p style='grid-column: span 2; color:#aaa;'>Reach a 7-Day Streak to unlock the Furniture & Pet Shop!</p>";
+      }
+    }
+
+    // BUY ITEM LOGIC
+    function buyItem(icon, cost) {
+      if (coins >= cost) {
+        coins -= cost;
+        inventory.push(icon);
+        localStorage.setItem('pixelCoins', coins);
+        localStorage.setItem('pixelInv', JSON.stringify(inventory));
+        updateUI();
+        alert("🎉 Item purchased! Check your room!");
+      } else {
+        alert("Not enough coins!");
+      }
+    }
+
+    // RENDER ROOM
+    function renderRoom() {
+      const room = document.getElementById('room-display');
+      if (inventory.length === 0) {
+        room.textContent = "Empty Apartment... (Visit shop at 7-day streak!)";
+      } else {
+        room.textContent = inventory.join(' ');
+      }
+    }
+
+    // CATEGORY VENUE MODAL LOGIC
+    function openCategory(catKey) {
+      const panel = document.getElementById('queue-panel');
+      const list = document.getElementById('queue-list');
+      document.getElementById('panel-title').textContent = catKey.toUpperCase() + " VENUES";
+      list.innerHTML = '';
+
+      // Find matching tasks for this category
+      const matchingTasks = todayTasks.filter(t => t.category === catKey && t.status === "pending");
+
+      if (matchingTasks.length === 0) {
+        list.innerHTML = "<small style='color:#aaa;'>No pending tasks in this category today!</small>";
+      } else {
+        matchingTasks.forEach(task => {
+          const div = document.createElement('div');
+          div.className = 'queue-item';
+          div.innerHTML = `
+            <span>${task.name}</span>
+            <button class="action-btn" onclick="startQueue('${task.name}', 6)">Wait (6s)</button>
+          `;
+          list.appendChild(div);
+        });
+      }
+
+      panel.classList.add('active');
+    }
+
+    function closePanel() {
+      document.getElementById('queue-panel').classList.remove('active');
+    }
+
+    // SLEEP & ADVANCE DAY
+    function sleepAndAdvanceDay() {
+      streakDays += 1;
+      gameDay += 1;
+
+      localStorage.setItem('pixelStreak', streakDays);
+      localStorage.setItem('pixelDay', gameDay);
+
+      alert(`🌙 Goodnight! Day ${gameDay - 1} complete. Your streak is now ${streakDays} days!`);
+
+      generateDailyTasks();
+      updateUI();
+    }
+
+    // INITIALIZE ON LOAD
+    initGame();
+  </script>
+</body>
+</html>

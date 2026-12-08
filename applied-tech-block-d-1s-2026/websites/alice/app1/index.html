@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Journal with Calendar & List Views</title>
+  <style>
+    /* TRANSITION EFFECT FOR SMOOTH BACKGROUND THEME CHANGES */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8; /* DEFAULT NEUTRAL BACKGROUND */
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-color 1s ease;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px 0;
+    }
+
+    /* THEMED BACKGROUND CLASS OVERRIDES */
+    body.theme-happy {
+      background-color: #fff9db; /* WARM YELLOW FOR POSITIVE MONTHS */
+    }
+
+    body.theme-sad {
+      background-color: #d0ebff; /* COOL RAINY BLUE FOR SAD MONTHS */
+    }
+
+    /* CARD CONTAINER FOR THE APP INTERFACE */
+    .app-card {
+      background-color: #ffffff;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 380px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      font-size: 1.5rem;
+    }
+
+    /* VIEW SWITCHER TAB BUTTONS */
+    .view-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .tab-btn {
+      background-color: #e9ecef;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #495057;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #4dabf7;
+      color: white;
+    }
+
+    /* VIEW CONTAINERS (TOGGLED DISPLAY) */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* EMOJI SELECTOR CONTAINER */
+    .emoji-section {
+      background-color: #f8f9fa;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+
+    .emoji-row {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 8px;
+    }
+
+    .mood-btn {
+      background: none;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 4px;
+      transition: transform 0.2s;
+    }
+
+    .mood-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* CALENDAR GRID STYLING */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .calendar-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #495057;
+    }
+
+    .nav-btn {
+      background-color: #e9ecef;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      font-weight: bold;
+      color: #adb5bd;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 15px;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      position: relative;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+
+    .day-cell:hover {
+      transform: scale(1.05);
+      border-color: #4dabf7;
+    }
+
+    .day-cell.selected {
+      border-color: #339af0;
+      background-color: #e7f5ff;
+    }
+
+    /* STYLING FOR FULLY POSITIVE HAPPY WEEKS */
+    .day-cell.happy-week-day {
+      border-color: #fcc419; /* GOLDEN CIRCLED BORDER */
+      background-color: #fff9db;
+    }
+
+    /* STAR BADGE FOR POSITIVE WEEKS */
+    .star-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      font-size: 0.75rem;
+    }
+
+    .day-number {
+      font-weight: bold;
+      color: #495057;
+    }
+
+    .day-emoji {
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+
+    /* HISTORY LIST STYLING */
+    .history-list {
+      list-style: none;
+      padding: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.95rem;
+    }
+
+    /* RESET BUTTON */
+    .clear-btn {
+      background-color: #ff8787;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* PARTICLES (SPARKLES & RAINDROPS) ANIMATION */
+    .particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatEffect 2.5s linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes floatEffect {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(200px) scale(1.3);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY CARD -->
+  <div class="app-card">
+    <h1>Mood Tracker</h1>
+
+    <!-- VIEW SWITCHER BUTTONS -->
+    <div class="view-switcher">
+      <button id="tab-list" class="tab-btn active" onclick="switchView('list')">📋 7-Day List</button>
+      <button id="tab-calendar" class="tab-btn" onclick="switchView('calendar')">📅 Calendar</button>
+    </div>
+
+    <!-- LOGGING CONTROLS FOR SELECTED DATE -->
+    <div class="emoji-section">
+      <div id="selected-date-label" style="font-size: 0.85rem; font-weight: bold; color: #495057;">
+        Logging for Today
+      </div>
+      <div class="emoji-row">
+        <button class="mood-btn" onclick="logMoodForSelected('😊', 'happy')" title="Happy">😊</button>
+        <button class="mood-btn" onclick="logMoodForSelected('🧘', 'happy')" title="Calm">🧘</button>
+        <button class="mood-btn" onclick="logMoodForSelected('😐', 'neutral')" title="Neutral">😐</button>
+        <button class="mood-btn" onclick="logMoodForSelected('😢', 'sad')" title="Sad">😢</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: 7-DAY HISTORY LIST -->
+    <div id="view-list" class="view-section active">
+      <strong>Recent Entries:</strong>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
+
+    <!-- VIEW 2: INTERACTIVE CALENDAR GRID -->
+    <div id="view-calendar" class="view-section">
+      <div class="calendar-header">
+        <button class="nav-btn" onclick="changeMonth(-1)">&lt;</button>
+        <h2 id="month-year-label">Month Year</h2>
+        <button class="nav-btn" onclick="changeMonth(1)">&gt;</button>
+      </div>
+
+      <div class="weekdays-grid">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+      </div>
+
+      <div id="calendar-grid" class="calendar-grid"></div>
+    </div>
+
+    <button class="clear-btn" onclick="clearAllLogs()">Reset All Data</button>
+  </div>
+
+  <script>
+    // DATA STORE: Key-value map storing "YYYY-MM-DD" mapped to { emoji, type }
+    let moodMap = {};
+
+    // DATE TRACKING
+    let currentDate = new Date();
+    let selectedDateKey = getFormattedKey(new Date());
+
+    // FUNCTION: Formats Date Object to "YYYY-MM-DD"
+    function getFormattedKey(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // FUNCTION: Load logs from localStorage on startup
+    function loadLogs() {
+      const savedData = localStorage.getItem('calendarMoodMap');
+      if (savedData) {
+        moodMap = JSON.parse(savedData);
+      }
+      updateAllViews();
+    }
+
+    // FUNCTION: Switch active tab view (List vs. Calendar)
+    function switchView(viewName) {
+      document.getElementById('view-list').classList.remove('active');
+      document.getElementById('view-calendar').classList.remove('active');
+      document.getElementById('tab-list').classList.remove('active');
+      document.getElementById('tab-calendar').classList.remove('active');
+
+      if (viewName === 'list') {
+        document.getElementById('view-list').classList.add('active');
+        document.getElementById('tab-list').classList.add('active');
+      } else {
+        document.getElementById('view-calendar').classList.add('active');
+        document.getElementById('tab-calendar').classList.add('active');
+      }
+    }
+
+    // FUNCTION: Log mood to currently selected date
+    function logMoodForSelected(emojiSymbol, moodCategory) {
+      moodMap[selectedDateKey] = {
+        emoji: emojiSymbol,
+        type: moodCategory
+      };
+
+      // Save to localStorage
+      localStorage.setItem('calendarMoodMap', JSON.stringify(moodMap));
+
+      // Trigger effects
+      if (moodCategory === 'happy') {
+        spawnParticles(['✨', '⭐', '🌟']);
+      } else if (moodCategory === 'sad') {
+        spawnParticles(['💧', '🌧️', '💦']);
+      }
+
+      updateAllViews();
+    }
+
+    // FUNCTION: Refresh both List and Calendar Views
+    function updateAllViews() {
+      renderList();
+      renderCalendar();
+    }
+
+    // FUNCTION: Render 7-day history list
+    function renderList() {
+      const listElement = document.getElementById('history-list');
+      listElement.innerHTML = '';
+
+      // Get keys sorted newest to oldest
+      const sortedKeys = Object.keys(moodMap).sort().reverse().slice(0, 7);
+
+      sortedKeys.forEach(dateKey => {
+        const item = document.createElement('li');
+        item.className = 'history-item';
+        item.innerHTML = `<span>${moodMap[dateKey].emoji} Logged</span> <span>${dateKey}</span>`;
+        listElement.appendChild(item);
+      });
+    }
+
+    // FUNCTION: Render full calendar grid with circled happy week recognition
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      const label = document.getElementById('month-year-label');
+      grid.innerHTML = '';
+
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      label.textContent = `${monthNames[month]} ${year}`;
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      // Render Empty Padding Cells
+      for (let i = 0; i < firstDayIndex; i++) {
+        const emptyCell = document.createElement('div');
+        grid.appendChild(emptyCell);
+      }
+
+      let happyCount = 0;
+      let sadCount = 0;
+
+      // Render Day Cells
+      for (let day = 1; day <= totalDays; day++) {
+        const dayCell = document.createElement('div');
+        dayCell.className = 'day-cell';
+
+        const thisDateObj = new Date(year, month, day);
+        const dateKey = getFormattedKey(thisDateObj);
+
+        // Highlight if selected
+        if (dateKey === selectedDateKey) {
+          dayCell.classList.add('selected');
+        }
+
+        let emojiDisplay = '';
+        if (moodMap[dateKey]) {
+          emojiDisplay = moodMap[dateKey].emoji;
+          if (moodMap[dateKey].type === 'happy') happyCount++;
+          if (moodMap[dateKey].type === 'sad') sadCount++;
+        }
+
+        // CHECK IF ENTIRE WEEK (SUN-SAT) IS FULLY HAPPY
+        const startOfWeek = new Date(year, month, day - thisDateObj.getDay());
+        let isHappyWeek = true;
+
+        for (let w = 0; w < 7; w++) {
+          const weekDayObj = new Date(startOfWeek);
+          weekDayObj.setDate(startOfWeek.getDate() + w);
+          const weekKey = getFormattedKey(weekDayObj);
+
+          if (!moodMap[weekKey] || moodMap[weekKey].type !== 'happy') {
+            isHappyWeek = false;
+            break;
+          }
+        }
+
+        // Apply Gold Circle Border & Star Badge if all 7 days of week are happy
+        let starBadge = '';
+        if (isHappyWeek) {
+          dayCell.classList.add('happy-week-day');
+          if (thisDateObj.getDay() === 6) { // Add star icon on Saturday
+            starBadge = '<span class="star-badge">⭐</span>';
+          }
+        }
+
+        dayCell.innerHTML = `
+          ${starBadge}
+          <span class="day-number">${day}</span>
+          <span class="day-emoji">${emojiDisplay}</span>
+        `;
+
+        // Click to select date
+        dayCell.onclick = () => {
+          selectedDateKey = dateKey;
+          document.getElementById('selected-date-label').textContent = `Logging for: ${selectedDateKey}`;
+          renderCalendar();
+        };
+
+        grid.appendChild(dayCell);
+      }
+
+      document.getElementById('selected-date-label').textContent = `Logging for: ${selectedDateKey}`;
+
+      // THEME UPDATE
+      document.body.className = '';
+      if (happyCount > sadCount) {
+        document.body.classList.add('theme-happy');
+      } else if (sadCount > happyCount) {
+        document.body.classList.add('theme-sad');
+      }
+    }
+
+    // FUNCTION: Navigate Months
+    function changeMonth(direction) {
+      currentDate.setMonth(currentDate.getMonth() + direction);
+      renderCalendar();
+    }
+
+    // FUNCTION: Particle Animations
+    function spawnParticles(emojiList) {
+      for (let i = 0; i < 15; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+        
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.top = Math.random() * 30 + 'vh';
+        particle.style.fontSize = (Math.random() * 15 + 18) + 'px';
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 2500);
+      }
+    }
+
+    // FUNCTION: Clear Data
+    function clearAllLogs() {
+      moodMap = {};
+      localStorage.removeItem('calendarMoodMap');
+      updateAllViews();
+    }
+
+    // INITIALIZE APP
+    loadLogs();
+  </script>
+</body>
+</html>
