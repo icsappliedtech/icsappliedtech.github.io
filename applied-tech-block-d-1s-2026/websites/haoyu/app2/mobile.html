@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Daily Mood Journal</title>
+  <style>
+    /* CSS STYLING */
+
+    /* RESETS DEFAULT MARGINS AND SETS BOX-SIZING FOR MOBILE */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 0;
+      /* Bottom padding keeps content from being hidden behind the bottom nav bar */
+      padding-bottom: 90px;
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER */
+    .journal-card {
+      background-color: #ffffff;
+      padding: 20px 16px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* HEADER TEXT */
+    h1 {
+      text-align: center;
+      color: #1e997a;
+      margin-top: 10px;
+      margin-bottom: 8px;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #64778b;
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    /* EMOJI SELECTION GRID (SCROLLABLE ROW FOR MOBILE TAP AREA) */
+    .emoji-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 20px;
+      overflow-x: auto; /* Handles small mobile screens gracefully */
+      padding-bottom: 4px;
+    }
+
+    .emoji-btn {
+      background: #f2fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 1.8rem;
+      padding: 12px 6px; /* Larger vertical tap area */
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex: 1;
+      min-width: 55px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      /* Prevents accidental double-tap zoom on mobile */
+      touch-action: manipulation;
+    }
+
+    .emoji-btn span {
+      font-size: 0.75rem;
+      color: #475569;
+    }
+
+    .emoji-btn:hover {
+      background-color: #f1f5f9;
+    }
+
+    /* STYLING FOR WHEN AN EMOJI IS SELECTED */
+    .emoji-btn.selected {
+      border-color: #10b981;
+      background-color: #eff6ff;
+      transform: scale(1.05);
+    }
+
+    /* NOTE INPUT TEXTAREA */
+    textarea {
+      width: 100%;
+      height: 90px;
+      padding: 14px; /* Larger touch-friendly input area */
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+
+    /* DIVIDER */
+    hr {
+      border: 0;
+      height: 1px;
+      background: #e2e8f0;
+      margin: 20px 0;
+    }
+
+    /* HISTORY LOG SECTION */
+    .history-title {
+      font-size: 1.1rem;
+      color: #1e293b;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* INDIVIDUAL JOURNAL ENTRY ITEM */
+    .entry-item {
+      display: flex;
+      align-items: center;
+      padding: 14px;
+      background-color: #f8fafc;
+      border-radius: 10px;
+      border-left: 5px solid #3b82f6;
+    }
+
+    .entry-emoji {
+      font-size: 2rem;
+      margin-right: 14px;
+    }
+
+    .entry-details {
+      flex: 1;
+    }
+
+    .entry-date {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .entry-note {
+      font-size: 0.95rem;
+      color: #334155;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px; /* Larger tap target */
+    }
+
+    .btn-clear:hover {
+      text-decoration: underline;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #ffffff;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    /* LOG MOOD BUTTON (ENLARGED TOUCH TARGET) */
+    .btn-log {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px; /* Extra padding for easy thumb tapping */
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-log:hover {
+      background-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN CONTAINER CARD -->
+  <div class="journal-card">
+    <h1>Daily Mood Journal</h1>
+    <p class="subtitle">Select your mood and log how you're feeling!</p>
+
+    <!-- EMOJI SELECTION AREA -->
+    <div class="emoji-grid">
+      <button class="emoji-btn" onclick="selectMood('😁', 'Great', this)">
+        😁<span>Great</span>
+      </button>
+      <button class="emoji-btn" onclick="selectMood('🙂', 'Good', this)">
+        🙂<span>Good</span>
+      </button>
+      <button class="emoji-btn" onclick="selectMood('😐', 'Okay', this)">
+        😐<span>Okay</span>
+      </button>
+      <button class="emoji-btn" onclick="selectMood('😕', 'Sad', this)">
+        😕<span>Sad</span>
+      </button>
+      <button class="emoji-btn" onclick="selectMood('🫩', 'Stressed', this)">
+        🫩<span>Stressed</span>
+      </button>
+    </div>
+
+    <!-- NOTE INPUT TEXTAREA -->
+    <textarea id="mood-note" placeholder="Write a short note (optional)..."></textarea>
+
+    <hr>
+
+    <!-- LOGGED HISTORY LIST -->
+    <div class="history-title">
+      <span>Mood History</span>
+      <button class="btn-clear" onclick="clearHistory()">Clear All</button>
+    </div>
+
+    <div id="history-list" class="history-list">
+      <!-- Dynamic entry cards will be inserted here -->
+    </div>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="mobile-nav">
+    <button class="btn-log" onclick="addMoodEntry()">Log Mood</button>
+  </div>
+
+  <script>
+    // JAVASCRIPT LOGIC (100% Intact)
+
+    // VARIABLES: Track the selected mood and history array
+    let selectedEmoji = '';
+    let selectedLabel = '';
+    let moodHistory = JSON.parse(localStorage.getItem('savedMoods')) || [];
+
+    // FUNCTION: Handles selecting an emoji option
+    function selectMood(emoji, label, element) {
+      selectedEmoji = emoji;
+      selectedLabel = label;
+
+      // Remove the 'selected' CSS class from all emoji buttons
+      const buttons = document.querySelectorAll('.emoji-btn');
+      buttons.forEach(btn => btn.classList.remove('selected'));
+
+      // Add the 'selected' CSS class to the clicked button
+      element.classList.add('selected');
+    }
+
+    // FUNCTION: Creates a new mood entry object and saves it
+    function addMoodEntry() {
+      if (!selectedEmoji) {
+        alert('Please tap an emoji first to select your mood!');
+        return;
+      }
+
+      const noteInput = document.getElementById('mood-note');
+      const now = new Date();
+      
+      // Format current time (e.g., "Sep 9, 2:00 PM")
+      const formattedDate = now.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric' 
+      }) + ', ' + now.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
+        minute: '2-digit' 
+      });
+
+      // Create entry data object
+      const newEntry = {
+        emoji: selectedEmoji,
+        label: selectedLabel,
+        note: noteInput.value.trim() || 'No note added',
+        date: formattedDate
+      };
+
+      // Add entry to the beginning of the history array
+      moodHistory.unshift(newEntry);
+
+      // Reset form controls
+      noteInput.value = '';
+      selectedEmoji = '';
+      selectedLabel = '';
+      document.querySelectorAll('.emoji-btn').forEach(btn => btn.classList.remove('selected'));
+
+      // Save to localStorage and update display
+      saveData();
+      renderHistory();
+    }
+
+    // FUNCTION: Displays all saved mood logs on the screen
+    function renderHistory() {
+      const historyListElement = document.getElementById('history-list');
+      historyListElement.innerHTML = '';
+
+      if (moodHistory.length === 0) {
+        historyListElement.innerHTML = '<div class="empty-msg">No mood entries logged yet!</div>';
+        return;
+      }
+
+      // Loop through history array and create HTML elements for each entry
+      moodHistory.forEach(entry => {
+        const entryDiv = document.createElement('div');
+        entryDiv.className = 'entry-item';
+
+        entryDiv.innerHTML = `
+          <div class="entry-emoji">${entry.emoji}</div>
+          <div class="entry-details">
+            <div class="entry-date">${entry.date} - <strong>${entry.label}</strong></div>
+            <div class="entry-note">${entry.note}</div>
+          </div>
+        `;
+
+        historyListElement.appendChild(entryDiv);
+      });
+    }
+
+    // FUNCTION: Saves history array into browser localStorage
+    function saveData() {
+      localStorage.setItem('savedMoods', JSON.stringify(moodHistory));
+    }
+
+    // FUNCTION: Clears all saved entries
+    function clearHistory() {
+      if (confirm('Are you sure you want to clear your mood history?')) {
+        moodHistory = [];
+        saveData();
+        renderHistory();
+      }
+    }
+
+    // INITIAL RENDER ON PAGE LOAD
+    renderHistory();
+  </script>
+</body>
+</html>

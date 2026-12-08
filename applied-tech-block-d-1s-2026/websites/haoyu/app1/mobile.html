@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile-First GPA Calculator</title>
+  <style>
+    /* CSS STYLING */
+
+    /* RESETS DEFAULT MARGINS AND SETS BASE STYLES FOR MOBILE */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 0;
+      /* Adds bottom padding so the mobile navigation bar doesn't cover content */
+      padding-bottom: 90px;
+    }
+
+    /* SINGLE VERTICAL COLUMN APP CONTAINER FOR MOBILE */
+    .calculator-card {
+      background-color: #ffffff;
+      padding: 20px 16px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* HEADER TEXT */
+    h1 {
+      text-align: center;
+      color: #1e293b;
+      margin-top: 10px;
+      font-size: 1.5rem;
+    }
+
+    /* DISPLAY AREA FOR GPA RESULTS */
+    .gpa-display {
+      text-align: center;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .gpa-display h2 {
+      margin: 5px 0 0 0;
+      font-size: 2.5rem;
+    }
+
+    /* MOBILE VERTICAL STACK FOR COURSE INPUTS */
+    .course-row {
+      display: flex;
+      flex-direction: column; /* Stacks inputs vertically on mobile */
+      gap: 10px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    /* ROW FOR GRADE & CREDITS DROPDOWNS SIDE-BY-SIDE ON MOBILE */
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* INPUTS ENLARGED FOR EASY TOUCH TARGETS */
+    input, select {
+      padding: 14px; /* Larger tap area for fingers */
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .course-name {
+      width: 100%;
+    }
+
+    .course-grade, .course-credits {
+      flex: 1;
+    }
+
+    /* ENLARGED TOUCH BUTTONS */
+    button {
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      /* Prevents accidental double-tap zoom on mobile */
+      touch-action: manipulation; 
+    }
+
+    .btn-remove {
+      background-color: #ef4444;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-remove:hover {
+      background-color: #dc2626;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #ffffff;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .btn-add {
+      background-color: #22c55e;
+      color: white;
+      width: 100%;
+      max-width: 480px;
+      font-size: 1.1rem;
+    }
+
+    .btn-add:hover {
+      background-color: #16a34a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN APP CONTAINER -->
+  <div class="calculator-card">
+    <h1>GPA Calculator</h1>
+
+    <!-- DISPLAY AREA: Shows the calculated GPA score -->
+    <div class="gpa-display">
+      <span>Your Cumulative GPA:</span>
+      <h2 id="gpa-score">0.00</h2>
+    </div>
+
+    <!-- LIST CONTAINER: Course rows will be dynamically added here -->
+    <div id="course-list"></div>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="mobile-nav">
+    <button class="btn-add" onclick="addCourseRow()">+ Add Course</button>
+  </div>
+
+  <script>
+    // JAVASCRIPT LOGIC (100% Intact)
+
+    // MAPS LETTER GRADES TO NUMERICAL GRADE POINTS (4.0 Scale)
+    const gradePointsMap = {
+      "A": 4.0, "A-": 3.7,
+      "B+": 3.3, "B": 3.0, "B-": 2.7,
+      "C+": 2.3, "C": 1.7, "C-": 1.7,
+      "D+": 1.3, "D": 1.0, "F": 0.0
+    };
+
+    // VARIABLE: Array to store course data objects
+    let courses = JSON.parse(localStorage.getItem('savedCourses')) || [
+      { name: 'Math', grade: 'A', credits: 3 },
+      { name: 'English', grade: 'B+', credits: 3 }
+    ];
+
+    // FUNCTION: Creates a single course row HTML elements (Mobile Layout Updated)
+    function createRowElement(course, index) {
+      const row = document.createElement('div');
+      row.className = 'course-row';
+
+      row.innerHTML = `
+        <input type="text" class="course-name" placeholder="Course Name" value="${course.name}" oninput="updateCourse(${index}, 'name', this.value)">
+        <div class="input-group">
+          <select class="course-grade" onchange="updateCourse(${index}, 'grade', this.value)">
+            ${Object.keys(gradePointsMap).map(grade => 
+              `<option value="${grade}" ${course.grade === grade ? 'selected' : ''}>${grade}</option>`
+            ).join('')}
+          </select>
+          <input type="number" class="course-credits" placeholder="Credits" min="1" max="6" value="${course.credits}" onchange="updateCourse(${index}, 'credits', this.value)">
+        </div>
+        <button class="btn-remove" onclick="removeCourse(${index})">Remove Course</button>
+      `;
+
+      return row;
+    }
+
+    // FUNCTION: Renders all courses to the screen and recalculates GPA
+    function render() {
+      const courseListElement = document.getElementById('course-list');
+      courseListElement.innerHTML = '';
+
+      courses.forEach((course, index) => {
+        courseListElement.appendChild(createRowElement(course, index));
+      });
+
+      calculateGPA();
+      saveData();
+    }
+
+    // FUNCTION: Adds a new blank course
+    function addCourseRow() {
+      courses.push({ name: '', grade: 'A', credits: 3 });
+      render();
+    }
+
+    // FUNCTION: Removes a course by its index position
+    function removeCourse(index) {
+      courses.splice(index, 1);
+      render();
+    }
+
+    // FUNCTION: Updates specific property (name, grade, credits) of a course
+    function updateCourse(index, field, value) {
+      if (field === 'credits') {
+        courses[index][field] = parseFloat(value) || 0;
+      } else {
+        courses[index][field] = value;
+      }
+      calculateGPA();
+      saveData();
+    }
+
+    // FUNCTION: Calculates GPA = Total Grade Points / Total Credits
+    function calculateGPA() {
+      let totalPoints = 0;
+      let totalCredits = 0;
+
+      courses.forEach(course => {
+        const points = gradePointsMap[course.grade];
+        const credits = parseFloat(course.credits) || 0;
+
+        totalPoints += points * credits;
+        totalCredits += credits;
+      });
+
+      const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : "0.00";
+      document.getElementById('gpa-score').innerText = gpa;
+    }
+
+    // FUNCTION: Saves the current course list into browser localStorage
+    function saveData() {
+      localStorage.setItem('savedCourses', JSON.stringify(courses));
+    }
+
+    // INITIAL RENDER ON PAGE LOAD
+    render();
+  </script>
+</body>
+</html>

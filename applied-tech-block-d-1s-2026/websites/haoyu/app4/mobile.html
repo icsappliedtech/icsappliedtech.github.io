@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reaction Timer - Mobile</title>
+  <style>
+    /* CSS STYLING - MOBILE-FIRST APPROACH */
+
+    /* RESETS DEFAULT MARGINS & SETS MOBILE CONTAINER BOUNDS */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: #0f172a;
+      color: #ffffff;
+      user-select: none; /* Prevents accidental text selection on mobile taps */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* MOBILE WRAPPER CONTAINER: SINGLE VERTICAL COLUMN */
+    .app-card {
+      width: 100%;
+      max-width: 480px; /* Fits desktop/tablets while keeping mobile sizing */
+      padding: 20px 20px 100px 20px; /* Bottom padding keeps content above bottom nav */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* HEADER TITLE STYLING */
+    h1 {
+      margin-top: 10px;
+      margin-bottom: 6px;
+      color: #38bdf8;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .instructions {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* ENLARGED TOUCH TARGET: REACTION BOX */
+    .target-box {
+      width: 100%;
+      height: 260px; /* Enlarged touch area for mobile thumbs */
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      background-color: #3b82f6; /* STARTING BLUE STATE */
+      color: white;
+      margin-bottom: 20px;
+      text-align: center;
+      padding: 15px;
+    }
+
+    .target-box:active {
+      transform: scale(0.97); /* HAPTIC-LIKE TAP FEEDBACK */
+    }
+
+    /* REACTION BOX COLOR STATES */
+    .target-box.waiting {
+      background-color: #ef4444; /* RED: WAIT FOR GREEN */
+    }
+
+    .target-box.ready {
+      background-color: #22c55e; /* GREEN: CLICK NOW! */
+    }
+
+    /* STATS DISPLAY AREA */
+    .stats-container {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background-color: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #f8fafc;
+      margin-top: 4px;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background-color: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      max-width: 480px;
+      margin: 0 auto; /* Centers nav bar on larger screen displays */
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      background: none;
+      border: none;
+      font-size: 0.75rem;
+      cursor: pointer;
+      min-width: 64px; /* Optimal minimum touch width */
+      height: 100%;
+    }
+
+    .nav-item.active {
+      color: #38bdf8;
+    }
+
+    .nav-icon {
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE LAYOUT WRAPPER -->
+  <div class="app-card">
+    <h1>⚡ Reaction Timer</h1>
+    <p class="instructions">Test your reflexes! Tap the box when it turns GREEN.</p>
+
+    <!-- ENLARGED TOUCH BOX TARGET -->
+    <div id="target-box" class="target-box" onclick="handleBoxClick()">
+      Tap to Start
+    </div>
+
+    <!-- SCORE STATS PANEL -->
+    <div class="stats-container">
+      <div class="stat-box">
+        <span class="stat-label">Last Score</span>
+        <span id="last-score" class="stat-value">-- ms</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Best Score</span>
+        <span id="best-score" class="stat-value">-- ms</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active">
+      <span class="nav-icon">⚡</span>
+      <span>Game</span>
+    </button>
+    <button class="nav-item" onclick="resetBestScore()">
+      <span class="nav-icon">🔄</span>
+      <span>Reset</span>
+    </button>
+  </nav>
+
+  <script>
+    // JAVASCRIPT LOGIC (ORIGINAL GAME MECHANICS INTACT)
+
+    // STATE VARIABLES
+    let state = 'idle'; // CAN BE: 'idle', 'waiting', or 'ready'
+    let startTime = 0;
+    let timerTimeout = null;
+
+    // LOAD BEST SCORE FROM LOCALSTORAGE OR SET TO NULL
+    let bestScore = localStorage.getItem('bestReactionTime') || null;
+
+    // INITIAL DISPLAY UPDATE
+    if (bestScore) {
+      document.getElementById('best-score').innerText = bestScore + ' ms';
+    }
+
+    // FUNCTION: HANDLES ALL TAPS ON THE MAIN TARGET BOX
+    function handleBoxClick() {
+      const box = document.getElementById('target-box');
+
+      if (state === 'idle') {
+        // STATE 1: START THE TEST (TURN RED & WAIT)
+        state = 'waiting';
+        box.className = 'target-box waiting';
+        box.innerText = 'Wait for Green...';
+
+        // RANDOM DELAY BETWEEN 2 AND 5 SECONDS
+        const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+
+        timerTimeout = setTimeout(() => {
+          // STATE 2: SCREEN TURNS GREEN!
+          state = 'ready';
+          box.className = 'target-box ready';
+          box.innerText = 'TAP NOW!';
+          startTime = Date.now(); // RECORD EXACT START TIME
+        }, randomDelay);
+
+      } else if (state === 'waiting') {
+        // STATE 3: CLICKED TOO EARLY (FALSE START)
+        clearTimeout(timerTimeout); // CANCEL PENDING TIMER
+        state = 'idle';
+        box.className = 'target-box';
+        box.innerText = 'Too early! Tap to try again.';
+
+      } else if (state === 'ready') {
+        // STATE 4: SUCCESSFUL TAP ON GREEN
+        const endTime = Date.now();
+        const reactionTime = endTime - startTime; // CALCULATE TIME DIFFERENCE
+
+        state = 'idle';
+        box.className = 'target-box';
+        box.innerText = `Result: ${reactionTime} ms! Tap to restart.`;
+
+        // UPDATE LAST SCORE DISPLAY
+        document.getElementById('last-score').innerText = reactionTime + ' ms';
+
+        // CHECK AND UPDATE BEST SCORE
+        if (!bestScore || reactionTime < parseInt(bestScore)) {
+          bestScore = reactionTime;
+          localStorage.setItem('bestReactionTime', bestScore); // SAVE TO BROWSER
+          document.getElementById('best-score').innerText = bestScore + ' ms';
+        }
+      }
+    }
+
+    // NEW UTILITY FUNCTION: RESET BEST SCORE VIA BOTTOM NAV
+    function resetBestScore() {
+      if (confirm('Do you want to reset your high score?')) {
+        localStorage.removeItem('bestReactionTime');
+        bestScore = null;
+        document.getElementById('best-score').innerText = '-- ms';
+      }
+    }
+  </script>
+</body>
+</html>

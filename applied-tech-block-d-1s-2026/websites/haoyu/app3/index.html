@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Tracker & Log</title>
+  <style>
+    /* CSS STYLING */
+
+    /* CENTERS THE APP ON THE SCREEN & SETS BACKGROUND COLOR */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .app-card {
+      background-color: #1e293b;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* TITLE HEADER STYLING */
+    h1 {
+      text-align: center;
+      color: #f43f5e;
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+
+    /* INPUT FORM SECTION STYLING */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    input, select, textarea {
+      padding: 12px;
+      background-color: #334155;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #f43f5e;
+    }
+
+    textarea {
+      resize: none;
+      height: 70px;
+    }
+
+    /* ADD MOVIE BUTTON */
+    .btn-add {
+      background-color: #f43f5e;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-add:hover {
+      background-color: #e11d48;
+    }
+
+    /* DIVIDER LINE */
+    hr {
+      border: 0;
+      height: 1px;
+      background: #334155;
+      margin: 20px 0;
+    }
+
+    /* MOVIE LIST DISPLAY CONTAINER */
+    .movie-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    /* INDIVIDUAL MOVIE CARD */
+    .movie-card {
+      background-color: #334155;
+      padding: 14px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-left: 4px solid #f43f5e;
+    }
+
+    .movie-info h3 {
+      margin: 0 0 6px 0;
+      font-size: 1.1rem;
+      color: #ffffff;
+    }
+
+    .movie-meta {
+      font-size: 0.85rem;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .movie-notes {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    /* DELETE BUTTON */
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .btn-delete:hover {
+      color: #f43f5e;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-card">
+    <h1>🎬 Movie Log</h1>
+
+    <!-- FORM INPUTS FOR LOGGING A NEW MOVIE -->
+    <div class="form-group">
+      <input type="text" id="movie-title" placeholder="Movie Title...">
+      <select id="movie-rating">
+        <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5 Stars)</option>
+        <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (4 Stars)</option>
+        <option value="⭐⭐⭐">⭐⭐⭐ (3 Stars)</option>
+        <option value="⭐⭐">⭐⭐ (2 Stars)</option>
+        <option value="⭐">⭐ (1 Star)</option>
+      </select>
+      <textarea id="movie-notes" placeholder="Write a brief review or quick thoughts..."></textarea>
+      <button class="btn-add" onclick="addMovie()">Log Movie</button>
+    </div>
+
+    <hr>
+
+    <!-- LIST CONTAINER WHERE LOGGED MOVIES WILL APPEAR -->
+    <div id="movie-list" class="movie-list"></div>
+  </div>
+
+  <script>
+    // JAVASCRIPT LOGIC
+
+    // VARIABLE: Load existing movie data from localStorage or default to an empty array
+    let movies = JSON.parse(localStorage.getItem('savedMovies')) || [];
+
+    // FUNCTION: Reads input values, creates a new movie object, and adds it to the list
+    function addMovie() {
+      const titleInput = document.getElementById('movie-title');
+      const ratingInput = document.getElementById('movie-rating');
+      const notesInput = document.getElementById('movie-notes');
+
+      // Validation check: Make sure title isn't empty
+      if (titleInput.value.trim() === '') {
+        alert('Please enter a movie title!');
+        return;
+      }
+
+      // Create a movie data object
+      const newMovie = {
+        id: Date.now(), // Unique ID using timestamp
+        title: titleInput.value.trim(),
+        rating: ratingInput.value,
+        notes: notesInput.value.trim() || 'No review added.'
+      };
+
+      // Add the new movie object to the top of the list
+      movies.unshift(newMovie);
+
+      // Clear input fields for next entry
+      titleInput.value = '';
+      notesInput.value = '';
+
+      // Update local storage and screen view
+      saveData();
+      renderMovies();
+    }
+
+    // FUNCTION: Displays all logged movies on the screen
+    function renderMovies() {
+      const movieContainer = document.getElementById('movie-list');
+      movieContainer.innerHTML = '';
+
+      // Display empty message if no movies are logged
+      if (movies.length === 0) {
+        movieContainer.innerHTML = '<p class="empty-message">No movies logged yet. Add one above!</p>';
+        return;
+      }
+
+      // Loop through array and create HTML elements for each movie
+      movies.forEach(movie => {
+        const movieCard = document.createElement('div');
+        movieCard.className = 'movie-card';
+
+        movieCard.innerHTML = `
+          <div class="movie-info">
+            <h3>${movie.title}</h3>
+            <div class="movie-meta">${movie.rating}</div>
+            <p class="movie-notes">${movie.notes}</p>
+          </div>
+          <button class="btn-delete" onclick="deleteMovie(${movie.id})" title="Delete entry">✕</button>
+        `;
+
+        movieContainer.appendChild(movieCard);
+      });
+    }
+
+    // FUNCTION: Deletes a movie entry by its unique ID
+    function deleteMovie(id) {
+      movies = movies.filter(movie => movie.id !== id);
+      saveData();
+      renderMovies();
+    }
+
+    // FUNCTION: Saves array into browser localStorage
+    function saveData() {
+      localStorage.setItem('savedMovies', JSON.stringify(movies));
+    }
+
+    // INITIAL RENDER ON PAGE LOAD
+    renderMovies();
+  </script>
+</body>
+</html>
