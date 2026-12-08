@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet Game</title>
+
+  <!-- ==================== CSS STYLES ==================== -->
+  <style>
+    /* CENTERS THE ENTIRE APP ON THE SCREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER: Main game UI layout */
+    .pet-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    /* PET DISPLAY AREA: Large emoji avatar and mood text */
+    .pet-avatar {
+      font-size: 80px;
+      margin: 10px 0;
+      transition: transform 0.2s ease;
+    }
+
+    .pet-status {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    /* STATS CONTAINERS: Outer progress bars */
+    .stat-box {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #555;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-bg {
+      background-color: #e0e0e0;
+      border-radius: 10px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    /* DYNAMIC INNER BARS: Width and color update with JavaScript */
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    #hunger-fill { background-color: #ff7675; }
+    #happiness-fill { background-color: #fdcb6e; }
+    #energy-fill { background-color: #74b9ff; }
+
+    /* ACTION BUTTONS: Controls for interacting with the pet */
+    .button-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 5px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-feed { background-color: #e17055; }
+    .btn-play { background-color: #fdcb6e; color: #333; }
+    .btn-sleep { background-color: #0984e3; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HTML STRUCTURE ==================== -->
+  <div class="pet-card">
+    <h2>My Virtual Pet</h2>
+    
+    <!-- PET DISPLAY: Changes emoji based on mood -->
+    <div id="pet-avatar" class="pet-avatar">🐶</div>
+    <div id="pet-status" class="pet-status">Happy & Healthy</div>
+
+    <!-- STAT 1: Hunger -->
+    <div class="stat-box">
+      <div class="stat-label">
+        <span>Hunger</span>
+        <span id="hunger-val">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="hunger-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- STAT 2: Happiness -->
+    <div class="stat-box">
+      <div class="stat-label">
+        <span>Happiness</span>
+        <span id="happiness-val">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="happiness-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- STAT 3: Energy -->
+    <div class="stat-box">
+      <div class="stat-label">
+        <span>Energy</span>
+        <span id="energy-val">100%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="energy-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="button-group">
+      <button class="btn btn-feed" onclick="feedPet()">🍎 Feed</button>
+      <button class="btn btn-play" onclick="playPet()">⚽ Play</button>
+      <button class="btn btn-sleep" onclick="sleepPet()">💤 Sleep</button>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // GLOBAL VARIABLES: Retrieve saved stats or set default to 100
+    let hunger = parseInt(localStorage.getItem('pet_hunger')) || 100;
+    let happiness = parseInt(localStorage.getItem('pet_happiness')) || 100;
+    let energy = parseInt(localStorage.getItem('pet_energy')) || 100;
+
+    // HELPER FUNCTION: Prevents stats from going below 0 or above 100
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    // UPDATE UI FUNCTION: Synchronizes code values with screen elements
+    function updateUI() {
+      // Clamp values safely
+      hunger = clamp(hunger);
+      happiness = clamp(happiness);
+      energy = clamp(energy);
+
+      // Save updated values to browser memory (localStorage)
+      localStorage.setItem('pet_hunger', hunger);
+      localStorage.setItem('pet_happiness', happiness);
+      localStorage.setItem('pet_energy', energy);
+
+      // Update progress bar widths
+      document.getElementById('hunger-fill').style.width = hunger + '%';
+      document.getElementById('happiness-fill').style.width = happiness + '%';
+      document.getElementById('energy-fill').style.width = energy + '%';
+
+      // Update percentage text
+      document.getElementById('hunger-val').innerText = hunger + '%';
+      document.getElementById('happiness-val').innerText = happiness + '%';
+      document.getElementById('energy-val').innerText = energy + '%';
+
+      // Update Pet Avatar and Status based on conditions
+      const avatar = document.getElementById('pet-avatar');
+      const status = document.getElementById('pet-status');
+
+      if (hunger <= 20 || happiness <= 20 || energy <= 20) {
+        avatar.innerText = '😭';
+        status.innerText = 'Needs Care!';
+      } else if (hunger <= 50 || happiness <= 50 || energy <= 50) {
+        avatar.innerText = '😐';
+        status.innerText = 'Getting Tired / Hungry';
+      } else {
+        avatar.innerText = '🐶';
+        status.innerText = 'Happy & Healthy!';
+      }
+    }
+
+    // ACTION FUNCTIONS: Triggered on button clicks
+    function feedPet() {
+      hunger += 20;
+      energy -= 5;
+      updateUI();
+    }
+
+    function playPet() {
+      if (energy >= 10) {
+        happiness += 20;
+        hunger -= 15;
+        energy -= 15;
+      } else {
+        alert("Your pet is too tired to play!");
+      }
+      updateUI();
+    }
+
+    function sleepPet() {
+      energy += 30;
+      hunger -= 10;
+      updateUI();
+    }
+
+    // GAME LOOP: Decreases stats automatically every 3 seconds
+    setInterval(() => {
+      hunger -= 2;
+      happiness -= 2;
+      energy -= 1;
+      updateUI();
+    }, 3000);
+
+    // INITIAL RENDER: Load UI on start
+    updateUI();
+  </script>
+</body>
+</html>
