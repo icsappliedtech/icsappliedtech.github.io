@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tic-Tac-Toe Mobile</title>
+  <style>
+    /* ==========================================================
+       MOBILE-FIRST CSS STYLES - Modern Dark Theme
+       ========================================================== */
+
+    /* 1. RESET & TOUCH OPTIMIZATION: Prevents accidental zooming and removes tap highlights */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 2. BODY LAYOUT: Centered vertical column with bottom padding for navigation bar */
+    body {
+      background-color: #1e1e2e;
+      color: #cdd6f4;
+      min-height: 100vh;
+      padding-bottom: 84px; /* Reserved space so fixed bottom bar doesn't block content */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 3. MOBILE CONTAINER: Constrained to standard phone widths */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 4. HEADER */
+    header {
+      text-align: center;
+    }
+
+    h1 {
+      color: #89b4fa;
+      font-size: 1.8rem;
+    }
+
+    /* 5. TAB VIEWS: Controls which screen view is visible */
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    /* 6. STATUS DISPLAY */
+    .status-message {
+      font-size: 1.25rem;
+      font-weight: bold;
+      text-align: center;
+      min-height: 1.5em;
+      color: #f9e2af;
+    }
+
+    /* 7. GAME GRID: 3x3 layout with touch-friendly square cells */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .cell {
+      aspect-ratio: 1; /* Keeps cells square on all screen sizes */
+      background-color: #313244;
+      border: none;
+      border-radius: 12px;
+      font-size: 2.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .cell:active {
+      transform: scale(0.95); /* Tactile press feedback */
+    }
+
+    .cell.x-player {
+      color: #f38ba8;
+    }
+
+    .cell.o-player {
+      color: #89b4fa;
+    }
+
+    /* 8. SCOREBOARD CARD */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background-color: #313244;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .score-box {
+      font-size: 0.95rem;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .score-number {
+      font-size: 1.8rem;
+      color: #a6e3a1;
+      margin-top: 6px;
+    }
+
+    /* 9. ENLARGED TOUCH TARGET BUTTONS (52px Minimum Height Standard) */
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn {
+      height: 52px; /* Touch-friendly mobile target height */
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      background-color: #89b4fa;
+      color: #11111b;
+    }
+
+    .btn-clear-score {
+      background-color: #f38ba8;
+      color: #11111b;
+    }
+
+    /* 10. FIXED MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background-color: #181825;
+      border-top: 2px solid #313244;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: #a6adc8;
+      opacity: 0.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .nav-btn.active {
+      color: #89b4fa;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+       HTML STRUCTURE (Single Column Mobile Layout)
+       ========================================================== -->
+  <div class="app-container">
+    <header>
+      <h1>Tic-Tac-Toe</h1>
+    </header>
+
+    <!-- TAB 1: GAME BOARD -->
+    <section id="tab-game" class="tab-content active">
+      <div id="status" class="status-message">Player X's Turn</div>
+
+      <div class="grid" id="grid">
+        <button class="cell" data-index="0"></button>
+        <button class="cell" data-index="1"></button>
+        <button class="cell" data-index="2"></button>
+        <button class="cell" data-index="3"></button>
+        <button class="cell" data-index="4"></button>
+        <button class="cell" data-index="5"></button>
+        <button class="cell" data-index="6"></button>
+        <button class="cell" data-index="7"></button>
+        <button class="cell" data-index="8"></button>
+      </div>
+
+      <button class="btn btn-reset" id="reset-btn">New Round</button>
+    </section>
+
+    <!-- TAB 2: SCOREBOARD -->
+    <section id="tab-scores" class="tab-content">
+      <div class="scoreboard">
+        <div class="score-box">
+          Player X
+          <div id="score-x" class="score-number">0</div>
+        </div>
+        <div class="score-box">
+          Draws
+          <div id="score-draws" class="score-number">0</div>
+        </div>
+        <div class="score-box">
+          Player O
+          <div id="score-o" class="score-number">0</div>
+        </div>
+      </div>
+
+      <button class="btn btn-clear-score" id="clear-score-btn">Reset All Scores</button>
+    </section>
+  </div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-game">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-8 14H7v-4h4v4zm0-6H7V7h4v4zm6 6h-4v-4h4v4zm0-6h-4V7h4v4z"/></svg>
+      Play
+    </button>
+    <button class="nav-btn" data-tab="tab-scores">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      Scores
+    </button>
+  </nav>
+
+  <!-- ==========================================================
+       JAVASCRIPT LOGIC
+       ========================================================== -->
+  <script>
+    // --- ORIGINAL GAME STATE VARIABLES ---
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let isGameActive = true;
+    let scores = { x: 0, o: 0, draws: 0 };
+
+    const WINNING_COMBINATIONS = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+      [0, 4, 8], [2, 4, 6]              // Diagonals
+    ];
+
+    // --- DOM ELEMENTS ---
+    const statusDisplay = document.getElementById("status");
+    const cells = document.querySelectorAll(".cell");
+    const resetBtn = document.getElementById("reset-btn");
+    const clearScoreBtn = document.getElementById("clear-score-btn");
+    const scoreXDisplay = document.getElementById("score-x");
+    const scoreODisplay = document.getElementById("score-o");
+    const scoreDrawsDisplay = document.getElementById("score-draws");
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const tabContents = document.querySelectorAll(".tab-content");
+
+    // --- MOBILE TAB SWITCHING LOGIC ---
+    navButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const targetTab = button.dataset.tab;
+
+        // Toggle active button style
+        navButtons.forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        // Toggle active screen view
+        tabContents.forEach(tab => {
+          if (tab.id === targetTab) {
+            tab.classList.add("active");
+          } else {
+            tab.classList.remove("active");
+          }
+        });
+      });
+    });
+
+    // --- ORIGINAL LOCAL STORAGE FUNCTIONS ---
+    function loadScores() {
+      const savedScores = localStorage.getItem("tictactoe_scores");
+      if (savedScores) {
+        scores = JSON.parse(savedScores);
+      }
+      updateScoreDisplay();
+    }
+
+    function saveScores() {
+      localStorage.setItem("tictactoe_scores", JSON.stringify(scores));
+    }
+
+    function updateScoreDisplay() {
+      scoreXDisplay.textContent = scores.x;
+      scoreODisplay.textContent = scores.o;
+      scoreDrawsDisplay.textContent = scores.draws;
+    }
+
+    // --- ORIGINAL GAME PLAY LOGIC ---
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const cellIndex = parseInt(clickedCell.getAttribute("data-index"));
+
+      if (board[cellIndex] !== "" || !isGameActive) {
+        return;
+      }
+
+      board[cellIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+      clickedCell.classList.add(currentPlayer === "X" ? "x-player" : "o-player");
+
+      checkResult();
+    }
+
+    function checkResult() {
+      let roundWon = false;
+
+      for (let i = 0; i < WINNING_COMBINATIONS.length; i++) {
+        const [a, b, c] = WINNING_COMBINATIONS[i];
+        
+        if (board[a] === "" || board[b] === "" || board[c] === "") {
+          continue;
+        }
+
+        if (board[a] === board[b] && board[b] === board[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        isGameActive = false;
+        
+        if (currentPlayer === "X") {
+          scores.x++;
+        } else {
+          scores.o++;
+        }
+        saveScores();
+        updateScoreDisplay();
+        return;
+      }
+
+      const isDraw = !board.includes("");
+      if (isDraw) {
+        statusDisplay.textContent = "Game Ended in a Draw! 🤝";
+        isGameActive = false;
+        scores.draws++;
+        saveScores();
+        updateScoreDisplay();
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusDisplay.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    function resetRound() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      isGameActive = true;
+      currentPlayer = "X";
+      statusDisplay.textContent = "Player X's Turn";
+
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("x-player", "o-player");
+      });
+    }
+
+    function resetAllScores() {
+      scores = { x: 0, o: 0, draws: 0 };
+      saveScores();
+      updateScoreDisplay();
+      resetRound();
+    }
+
+    // --- ORIGINAL EVENT LISTENERS ---
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+    resetBtn.addEventListener("click", resetRound);
+    clearScoreBtn.addEventListener("click", resetAllScores);
+
+    loadScores();
+  </script>
+</body>
+</html>

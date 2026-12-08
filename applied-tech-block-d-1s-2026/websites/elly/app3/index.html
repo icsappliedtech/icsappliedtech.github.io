@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Z List Organizer</title>
+  <style>
+    /* ==========================================================
+       CSS STYLES
+       ========================================================== */
+
+    /* RESET & BASE STYLES: Removes default spacing for clean layout */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY: Centers the app on the screen with a modern dark slate theme */
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER: Card wrapper holding all app elements */
+    .app-container {
+      background-color: #1e293b;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 450px;
+      width: 100%;
+    }
+
+    /* HEADER: Main title */
+    h1 {
+      color: #38bdf8;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 1.8rem;
+    }
+
+    /* SUBTITLE: Brief description */
+    .subtitle {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    /* INPUT FORM: Flexbox container for input and add button */
+    .input-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background-color: #334155;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+
+    /* BUTTON STYLES */
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-add {
+      background-color: #38bdf8;
+      color: #0f172a;
+    }
+
+    .btn-clear {
+      width: 100%;
+      background-color: #ef4444;
+      color: #ffffff;
+      margin-top: 15px;
+    }
+
+    /* LIST STATS COUNTER */
+    .item-counter {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* ITEM LIST CONTAINER */
+    .item-list {
+      list-style-type: none;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    /* LIST SCROLLBAR STYLING */
+    .item-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .item-list::-webkit-scrollbar-thumb {
+      background-color: #475569;
+      border-radius: 10px;
+    }
+
+    /* INDIVIDUAL LIST ITEM */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #334155;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-left: 4px solid #38bdf8;
+      word-break: break-word;
+    }
+
+    .item-text {
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #f43f5e;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-delete:hover {
+      background-color: rgba(244, 63, 94, 0.15);
+    }
+
+    /* EMPTY STATE MESSAGE */
+    .empty-message {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      padding: 20px 0;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+       HTML STRUCTURE
+       ========================================================== -->
+  <div class="app-container">
+    <h1>A-Z List Organizer</h1>
+    <p class="subtitle">Add items and watch them sort automatically!</p>
+
+    <!-- FORM INPUT: Where user types a new entry -->
+    <form class="input-form" id="item-form">
+      <input type="text" id="item-input" placeholder="Enter an item (e.g. Apples)..." required autocomplete="off">
+      <button type="submit" class="btn btn-add">Add</button>
+    </form>
+
+    <!-- ITEM COUNTER -->
+    <div class="item-counter" id="counter-display">Total Items: 0</div>
+
+    <!-- DYNAMIC LIST: Populated by JavaScript -->
+    <ul class="item-list" id="item-list">
+      <!-- Added items render here in alphabetical order -->
+    </ul>
+
+    <!-- CLEAR ALL BUTTON -->
+    <button class="btn btn-clear" id="clear-btn">Clear All Items</button>
+  </div>
+
+  <!-- ==========================================================
+       JAVASCRIPT LOGIC
+       ========================================================== -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    // Array variable: Holds all user items as strings
+    let items = [];
+
+    // --- DOM ELEMENTS: Connecting JS to HTML ---
+    const itemForm = document.getElementById('item-form');
+    const itemInput = document.getElementById('item-input');
+    const itemListContainer = document.getElementById('item-list');
+    const counterDisplay = document.getElementById('counter-display');
+    const clearBtn = document.getElementById('clear-btn');
+
+    // --- LOCAL STORAGE FUNCTIONS ---
+    // Save items array to browser memory as a string
+    function saveItems() {
+      localStorage.setItem('az_organizer_items', JSON.stringify(items));
+    }
+
+    // Load saved items from browser memory on app launch
+    function loadItems() {
+      const saved = localStorage.getItem('az_organizer_items');
+      if (saved) {
+        items = JSON.parse(saved); // Convert string back into JS array
+      }
+      sortAndRender();
+    }
+
+    // --- ALPHABETICAL SORTING LOGIC ---
+    // Sorts array A-Z regardless of uppercase/lowercase, then updates screen
+    function sortAndRender() {
+      // .sort() with .localeCompare handles case-insensitive alphabetical order (e.g., 'apple' and 'Banana')
+      items.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
+      // Render updated list to the DOM
+      renderList();
+    }
+
+    // --- UI RENDER FUNCTION ---
+    // Clears visible list and rebuilds it using sorted array
+    function renderList() {
+      itemListContainer.innerHTML = '';
+
+      // Update item counter display
+      counterDisplay.textContent = `Total Items: ${items.length}`;
+
+      // Show message if list is empty
+      if (items.length === 0) {
+        itemListContainer.innerHTML = '<div class="empty-message">Your list is empty. Add something above!</div>';
+        return;
+      }
+
+      // Loop through sorted items array and build HTML for each entry
+      items.forEach((itemText, index) => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+
+        li.innerHTML = `
+          <span class="item-text">${itemText}</span>
+          <button class="btn-delete" title="Delete item" onclick="deleteItem(${index})">✕</button>
+        `;
+
+        itemListContainer.appendChild(li);
+      });
+    }
+
+    // --- EVENT HANDLERS ---
+    // Triggered when submitting form
+    function addItem(event) {
+      event.preventDefault(); // Prevents page reload on submit
+
+      const trimmedText = itemInput.value.trim();
+
+      if (trimmedText !== '') {
+        items.push(trimmedText); // Add item to array
+        saveItems();             // Save to localStorage
+        sortAndRender();         // Sort and redraw UI
+        itemInput.value = '';    // Clear input box
+        itemInput.focus();       // Refocus input box for quick typing
+      }
+    }
+
+    // Deletes an item by its position index in array
+    function deleteItem(index) {
+      items.splice(index, 1); // Remove 1 element at position index
+      saveItems();
+      sortAndRender();
+    }
+
+    // Clears all items from list and memory
+    function clearAll() {
+      if (items.length === 0) return;
+      items = [];
+      saveItems();
+      sortAndRender();
+    }
+
+    // --- EVENT LISTENERS ---
+    itemForm.addEventListener('submit', addItem);
+    clearBtn.addEventListener('click', clearAll);
+
+    // Initial load when page opens
+    loadItems();
+  </script>
+</body>
+</html>

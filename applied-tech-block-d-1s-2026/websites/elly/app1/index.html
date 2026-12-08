@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic-Tac-Toe Game</title>
+  <style>
+    /* ==========================================================
+       CSS STYLES
+       ========================================================== */
+
+    /* RESET & BASE STYLES: Removes default spacing for clean layout */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY: Centers the app on the screen with a modern dark theme */
+    body {
+      background-color: #1e1e2e;
+      color: #cdd6f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER: Card styling holding all game elements */
+    .app-container {
+      background-color: #181825;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    /* HEADER: Game title */
+    h1 {
+      color: #89b4fa;
+      margin-bottom: 15px;
+      font-size: 2rem;
+    }
+
+    /* SCOREBOARD: Flexbox layout displaying X, O, and Draw scores */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background-color: #313244;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .score-box {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .score-number {
+      font-size: 1.4rem;
+      color: #a6e3a1;
+      margin-top: 4px;
+    }
+
+    /* STATUS DISPLAY: Shows whose turn it is or who won */
+    .status-message {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      min-height: 1.5em; /* Holds space so screen doesn't jump */
+      color: #f9e2af;
+    }
+
+    /* GAME BOARD: 3x3 CSS Grid layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* GAME CELL: The clickable squares on the board */
+    .cell {
+      aspect-ratio: 1; /* Keeps cells square regardless of screen width */
+      background-color: #313244;
+      border: none;
+      border-radius: 10px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    /* CELL HOVER: Visual feedback when hovering over an empty cell */
+    .cell:hover {
+      background-color: #45475a;
+    }
+
+    /* COLOR ACCENTS FOR PLAYERS */
+    .cell.x-player {
+      color: #f38ba8; /* Pink/Red for Player X */
+    }
+
+    .cell.o-player {
+      color: #89b4fa; /* Blue for Player O */
+    }
+
+    /* BUTTONS CONTAINER */
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .btn-reset {
+      background-color: #89b4fa;
+      color: #11111b;
+    }
+
+    .btn-clear-score {
+      background-color: #f38ba8;
+      color: #11111b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+       HTML STRUCTURE
+       ========================================================== -->
+  <div class="app-container">
+    <h1>Tic-Tac-Toe</h1>
+
+    <!-- SCOREBOARD DISPLAY -->
+    <div class="scoreboard">
+      <div class="score-box">
+        Player X
+        <div id="score-x" class="score-number">0</div>
+      </div>
+      <div class="score-box">
+        Draws
+        <div id="score-draws" class="score-number">0</div>
+      </div>
+      <div class="score-box">
+        Player O
+        <div id="score-o" class="score-number">0</div>
+      </div>
+    </div>
+
+    <!-- TURN / WINNER STATUS TEXT -->
+    <div id="status" class="status-message">Player X's Turn</div>
+
+    <!-- 3x3 GAME GRID: Each button carries a 'data-index' from 0 to 8 -->
+    <div class="grid" id="grid">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <!-- CONTROL BUTTONS -->
+    <div class="button-group">
+      <button class="btn btn-reset" id="reset-btn">New Round</button>
+      <button class="btn btn-clear-score" id="clear-score-btn">Reset Score</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       JAVASCRIPT LOGIC
+       ========================================================== -->
+  <script>
+    // --- GAME STATE VARIABLES ---
+    // Array representing the 9 board spots (index 0 to 8)
+    let board = ["", "", "", "", "", "", "", "", ""];
+    
+    // Track current active player ('X' or 'O')
+    let currentPlayer = "X";
+    
+    // Stops clicks if a round has ended
+    let isGameActive = true;
+
+    // Score object tracking round wins
+    let scores = { x: 0, o: 0, draws: 0 };
+
+    // All 8 possible winning combinations (rows, columns, diagonals)
+    const WINNING_COMBINATIONS = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+      [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    // --- DOM ELEMENTS: Connecting JS to HTML Elements ---
+    const statusDisplay = document.getElementById("status");
+    const cells = document.querySelectorAll(".cell");
+    const resetBtn = document.getElementById("reset-btn");
+    const clearScoreBtn = document.getElementById("clear-score-btn");
+    const scoreXDisplay = document.getElementById("score-x");
+    const scoreODisplay = document.getElementById("score-o");
+    const scoreDrawsDisplay = document.getElementById("score-draws");
+
+    // --- LOCAL STORAGE FUNCTIONS: Saving score between page reloads ---
+    function loadScores() {
+      const savedScores = localStorage.getItem("tictactoe_scores");
+      if (savedScores) {
+        scores = JSON.parse(savedScores); // Convert JSON string back to JS object
+      }
+      updateScoreDisplay();
+    }
+
+    function saveScores() {
+      // Convert JS object into string to save in browser memory
+      localStorage.setItem("tictactoe_scores", JSON.stringify(scores));
+    }
+
+    function updateScoreDisplay() {
+      scoreXDisplay.textContent = scores.x;
+      scoreODisplay.textContent = scores.o;
+      scoreDrawsDisplay.textContent = scores.draws;
+    }
+
+    // --- GAME PLAY LOGIC ---
+    // Triggered whenever a board cell is clicked
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const cellIndex = parseInt(clickedCell.getAttribute("data-index"));
+
+      // Ignore click if cell is already taken OR game is finished
+      if (board[cellIndex] !== "" || !isGameActive) {
+        return;
+      }
+
+      // Update array and UI with player mark
+      board[cellIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+      clickedCell.classList.add(currentPlayer === "X" ? "x-player" : "o-player");
+
+      // Check if this move wins or draws
+      checkResult();
+    }
+
+    // Evaluates the board status after every move
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all 8 winning line combinations
+      for (let i = 0; i < WINNING_COMBINATIONS.length; i++) {
+        const [a, b, c] = WINNING_COMBINATIONS[i];
+        
+        // Skip check if any cell in combination is empty
+        if (board[a] === "" || board[b] === "" || board[c] === "") {
+          continue;
+        }
+
+        // Winner found if all 3 cells match!
+        if (board[a] === board[b] && board[b] === board[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      // Handle Win
+      if (roundWon) {
+        statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        isGameActive = false;
+        
+        if (currentPlayer === "X") {
+          scores.x++;
+        } else {
+          scores.o++;
+        }
+        saveScores();
+        updateScoreDisplay();
+        return;
+      }
+
+      // Handle Draw (if no blank cells remain)
+      const isDraw = !board.includes("");
+      if (isDraw) {
+        statusDisplay.textContent = "Game Ended in a Draw! 🤝";
+        isGameActive = false;
+        scores.draws++;
+        saveScores();
+        updateScoreDisplay();
+        return;
+      }
+
+      // Switch Turns if game is still active
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+      statusDisplay.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    // Resets grid for next round
+    function resetRound() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      isGameActive = true;
+      currentPlayer = "X";
+      statusDisplay.textContent = "Player X's Turn";
+
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("x-player", "o-player");
+      });
+    }
+
+    // Resets scores and clears local memory
+    function resetAllScores() {
+      scores = { x: 0, o: 0, draws: 0 };
+      saveScores();
+      updateScoreDisplay();
+      resetRound();
+    }
+
+    // --- EVENT LISTENERS ---
+    // Listen for clicks on each of the 9 cells
+    cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+
+    // Listen for clicks on control buttons
+    resetBtn.addEventListener("click", resetRound);
+    clearScoreBtn.addEventListener("click", resetAllScores);
+
+    // Initial load: fetch saved scores on load
+    loadScores();
+  </script>
+</body>
+</html>

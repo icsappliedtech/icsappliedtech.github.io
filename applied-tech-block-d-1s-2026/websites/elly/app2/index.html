@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel GPA Calculator</title>
+  <style>
+    /* ==========================================================
+       CSS STYLES - Theme: Pastel Orange & Yellow
+       ========================================================== */
+
+    /* RESET & BASE STYLES: Clears standard browser margins */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* BODY: Warm background gradient transitioning between pastel yellow and orange */
+    body {
+      background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 50%, #fde68a 100%);
+      color: #451a03; /* Deep warm brown for high text contrast */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* MAIN CONTAINER: Soft white card with warm pastel shadows */
+    .app-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(251, 146, 60, 0.25);
+      border: 2px solid #fde68a;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    /* HEADER: Main title */
+    h1 {
+      color: #ea580c; /* Bright pastel orange */
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+    }
+
+    /* DISPLAY CARD: Banner showing the live calculated GPA */
+    .gpa-card {
+      background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
+      color: #451a03;
+      padding: 22px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 15px rgba(251, 146, 60, 0.3);
+    }
+
+    .gpa-card h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .gpa-score {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+
+    .gpa-meta {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* FORM & INPUT CONTROLS */
+    .course-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* INPUT FIELDS: Styled with high contrast so typing is easy to see */
+    input, select {
+      background-color: #fff7ed;
+      border: 2px solid #fed7aa;
+      color: #451a03;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    input::placeholder {
+      color: #9a3412;
+      opacity: 0.6;
+    }
+
+    /* Focus highlight ring when user clicks inside an input */
+    input:focus, select:focus {
+      border-color: #fb923c;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.25);
+    }
+
+    .input-name {
+      width: 100%;
+    }
+
+    .input-grade, .input-credits {
+      flex: 1;
+    }
+
+    /* BUTTON STYLES */
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-add {
+      background-color: #fb923c;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(251, 146, 60, 0.3);
+    }
+
+    .btn-add:hover {
+      background-color: #f97316;
+    }
+
+    .btn-clear {
+      background-color: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    .btn-clear:hover {
+      background-color: #fee2e2;
+    }
+
+    /* DYNAMIC COURSE LIST */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .course-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #fff7ed;
+      border: 1px solid #ffedd5;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+
+    .course-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #451a03;
+    }
+
+    .course-details {
+      font-size: 0.8rem;
+      color: #9a3412;
+    }
+
+    .btn-delete {
+      background-color: #fca5a5;
+      color: #7f1d1d;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn-delete:hover {
+      background-color: #f87171;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+       HTML STRUCTURE
+       ========================================================== -->
+  <div class="app-container">
+    <h1>GPA Calculator</h1>
+
+    <!-- SCORE DISPLAY CARD -->
+    <div class="gpa-card">
+      <h2>Cumulative GPA</h2>
+      <div class="gpa-score" id="gpa-display">0.00</div>
+      <div class="gpa-meta" id="meta-display">0 Courses | 0 Total Credits</div>
+    </div>
+
+    <!-- COURSE ENTRY FORM -->
+    <form class="course-form" id="course-form">
+      <input type="text" id="course-name" class="input-name" placeholder="Course Name (e.g. Art History)" required autocomplete="off">
+      
+      <div class="form-group">
+        <select id="course-grade" class="input-grade" required>
+          <option value="" disabled selected>Grade</option>
+          <option value="4.0">A (4.0)</option>
+          <option value="3.0">B (3.0)</option>
+          <option value="2.0">C (2.0)</option>
+          <option value="1.0">D (1.0)</option>
+          <option value="0.0">F (0.0)</option>
+        </select>
+
+        <input type="number" id="course-credits" class="input-credits" placeholder="Credits" min="0.5" max="10" step="0.5" required>
+      </div>
+
+      <button type="submit" class="btn btn-add">+ Add Course</button>
+    </form>
+
+    <!-- CONTAINER FOR DYNAMICALLY ADDED COURSES -->
+    <div class="course-list" id="course-list">
+      <!-- JavaScript inserts added course cards here -->
+    </div>
+
+    <!-- RESET BUTTON -->
+    <button class="btn btn-clear" id="clear-btn">Reset All Courses</button>
+  </div>
+
+  <!-- ==========================================================
+       JAVASCRIPT LOGIC
+       ========================================================== -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    // Array: Stores all added course objects in memory
+    let courses = [];
+
+    // --- DOM ELEMENTS ---
+    const form = document.getElementById('course-form');
+    const nameInput = document.getElementById('course-name');
+    const gradeSelect = document.getElementById('course-grade');
+    const creditsInput = document.getElementById('course-credits');
+    const courseListContainer = document.getElementById('course-list');
+    const gpaDisplay = document.getElementById('gpa-display');
+    const metaDisplay = document.getElementById('meta-display');
+    const clearBtn = document.getElementById('clear-btn');
+
+    // --- LOCAL STORAGE FUNCTIONS ---
+    // Saves current course array into browser storage
+    function saveCourses() {
+      localStorage.setItem('pastel_gpa_courses', JSON.stringify(courses));
+    }
+
+    // Loads saved courses when opening the page
+    function loadCourses() {
+      const saved = localStorage.getItem('pastel_gpa_courses');
+      if (saved) {
+        courses = JSON.parse(saved);
+      }
+      render();
+    }
+
+    // --- GPA MATH CALCULATION ---
+    // Formula: Sum of (Grade Points * Credits) / Total Credits
+    function calculateGPA() {
+      if (courses.length === 0) {
+        gpaDisplay.textContent = '0.00';
+        metaDisplay.textContent = '0 Courses | 0 Total Credits';
+        return;
+      }
+
+      let totalPoints = 0;
+      let totalCredits = 0;
+
+      courses.forEach(course => {
+        totalPoints += course.grade * course.credits;
+        totalCredits += course.credits;
+      });
+
+      const gpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+
+      gpaDisplay.textContent = gpa;
+      metaDisplay.textContent = `${courses.length} Course${courses.length > 1 ? 's' : ''} | ${totalCredits} Total Credits`;
+    }
+
+    // --- RENDER FUNCTION ---
+    // Rebuilds the UI course list dynamically
+    function render() {
+      courseListContainer.innerHTML = '';
+
+      courses.forEach((course, index) => {
+        const item = document.createElement('div');
+        item.className = 'course-item';
+        item.innerHTML = `
+          <div class="course-info">
+            <div class="course-title">${course.name}</div>
+            <div class="course-details">Grade: ${course.grade} | Credits: ${course.credits}</div>
+          </div>
+          <button class="btn-delete" onclick="deleteCourse(${index})">Delete</button>
+        `;
+        courseListContainer.appendChild(item);
+      });
+
+      calculateGPA();
+    }
+
+    // --- EVENT HANDLERS ---
+    // Triggers when user clicks "+ Add Course"
+    function addCourse(event) {
+      event.preventDefault(); // Prevents page reload
+
+      const newCourse = {
+        name: nameInput.value.trim(),
+        grade: parseFloat(gradeSelect.value),
+        credits: parseFloat(creditsInput.value)
+      };
+
+      courses.push(newCourse);
+      saveCourses();
+      render();
+      form.reset(); // Clears input boxes after adding
+    }
+
+    // Deletes an individual course by array index
+    function deleteCourse(index) {
+      courses.splice(index, 1);
+      saveCourses();
+      render();
+    }
+
+    // Resets the entire list
+    function clearAll() {
+      courses = [];
+      saveCourses();
+      render();
+    }
+
+    // --- EVENT LISTENERS ---
+    form.addEventListener('submit', addCourse);
+    clearBtn.addEventListener('click', clearAll);
+
+    // Run initial load setup on page launch
+    loadCourses();
+  </script>
+</body>
+</html>
