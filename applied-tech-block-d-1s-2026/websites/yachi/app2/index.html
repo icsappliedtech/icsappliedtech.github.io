@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic-Tac-Toe</title>
+    
+    <!-- CSS STYLES: Controls how the application looks -->
+    <style>
+        /* CENTERS THE APP ON THE SCREEN */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* CONTAINER CARD FOR THE GAME */
+        .game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #333333;
+        }
+
+        /* GAME STATUS MESSAGE */
+        .status {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #555555;
+        }
+
+        /* THE 3x3 GRID LAYOUT */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* INDIVIDUAL GRID SQUARES */
+        .cell {
+            width: 90px;
+            height: 90px;
+            background-color: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        /* HOVER EFFECT FOR EMPTY CELLS */
+        .cell:hover {
+            background-color: #dee2e6;
+        }
+
+        /* RESET BUTTON STYLING */
+        .restart-btn {
+            background-color: #4c6ef5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            background-color: #3b5bdb;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- THE DISPLAY AREA: Structure of the game UI -->
+    <div class="game-container">
+        <h1>Tic-Tac-Toe</h1>
+        <div class="status" id="status">Player X's Turn</div>
+        
+        <!-- 3x3 Game Board Grid -->
+        <div class="board" id="board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+
+        <button class="restart-btn" id="restartBtn">Restart Game</button>
+    </div>
+
+    <!-- JAVASCRIPT: Handles the game logic and interactions -->
+    <script>
+        // GAME STATE VARIABLES: Tracks current game state
+        let currentPlayer = 'X';
+        let boardState = ['', '', '', '', '', '', '', '', ''];
+        let isGameActive = true;
+
+        // WINNING COMBINATIONS: Arrays of index triplets that form a win
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+            [0, 4, 8], [2, 4, 6]             // Diagonals
+        ];
+
+        // SELECT HTML ELEMENTS
+        const statusDisplay = document.getElementById('status');
+        const cells = document.querySelectorAll('.cell');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // EVENT LISTENERS: Listen for user actions
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        restartBtn.addEventListener('click', restartGame);
+
+        // FUNCTION: Handles clicking an individual grid square
+        function handleCellClick(event) {
+            const clickedCell = event.target;
+            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            // Ignore click if cell is already filled or game is over
+            if (boardState[clickedIndex] !== '' || !isGameActive) {
+                return;
+            }
+
+            // Update cell in memory and UI
+            boardState[clickedIndex] = currentPlayer;
+            clickedCell.textContent = currentPlayer;
+
+            // Check if this move won or tied the game
+            checkResult();
+        }
+
+        // FUNCTION: Checks for a winner or a draw
+        function checkResult() {
+            let roundWon = false;
+
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+                isGameActive = false;
+                return;
+            }
+
+            // Check for draw (no empty strings left in boardState)
+            if (!boardState.includes('')) {
+                statusDisplay.textContent = 'Game Ended in a Draw! 🤝';
+                isGameActive = false;
+                return;
+            }
+
+            // Switch players if game continues
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusDisplay.textContent = `Player ${currentPlayer}'s Turn`;
+        }
+
+        // FUNCTION: Resets all variables and UI to default
+        function restartGame() {
+            currentPlayer = 'X';
+            boardState = ['', '', '', '', '', '', '', '', ''];
+            isGameActive = true;
+            statusDisplay.textContent = "Player X's Turn";
+            
+            cells.forEach(cell => {
+                cell.textContent = '';
+            });
+        }
+    </script>
+</body>
+</html>

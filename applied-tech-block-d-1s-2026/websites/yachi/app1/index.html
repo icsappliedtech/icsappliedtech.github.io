@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighted GPA Calculator</title>
+
+    <!-- CSS STYLES: Controls the baby pink theme, fonts, and layout -->
+    <style>
+        /* CENTERS THE APP AND SETS THE BABY PINK BACKGROUND */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fde2e4; /* Soft Baby Pink */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* MAIN CARD CONTAINER */
+        .calculator-card {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(255, 182, 193, 0.4);
+            width: 100%;
+            max-width: 520px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d67ab1; /* Deep Pastel Pink */
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        /* SCORE BANNER DISPLAY AREA */
+        .result-box {
+            background-color: #fff0f3; /* Very Light Pink */
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ffccd5;
+        }
+
+        .result-box span {
+            color: #7209b7;
+            font-weight: 600;
+        }
+
+        .result-box h2 {
+            margin: 5px 0 0 0;
+            font-size: 2.5rem;
+            color: #ff4d6d; /* Vibrant Pink Accent */
+        }
+
+        /* DYNAMIC COURSE ROW STYLING */
+        .course-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"], select, input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ffccd5;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            background-color: #fffafb;
+            outline: none;
+        }
+
+        input[type="text"]:focus, select:focus, input[type="number"]:focus {
+            border-color: #ff4d6d;
+        }
+
+        /* FLEX RATIOS FOR INPUT COLUMNS */
+        .course-name {
+            flex: 2;
+        }
+
+        .course-grade {
+            flex: 1.2;
+        }
+
+        .course-type {
+            flex: 1.3;
+        }
+
+        .course-credits {
+            flex: 0.9;
+            width: 50px;
+        }
+
+        /* ACTION BUTTON STYLES */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .add-btn {
+            background-color: #ff85a1;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background-color: #f72585;
+        }
+
+        .calc-btn {
+            background-color: #b5179e;
+            color: white;
+        }
+
+        .calc-btn:hover {
+            background-color: #7209b7;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- THE DISPLAY AREA: Structure of the GPA Calculator UI -->
+    <div class="calculator-card">
+        <h1>GPA Calculator</h1>
+
+        <!-- Score Banner -->
+        <div class="result-box">
+            <span>Your Weighted GPA</span>
+            <h2 id="gpaDisplay">0.00</h2>
+        </div>
+
+        <!-- Dynamic Rows Container -->
+        <div id="courseList">
+            <!-- Initial Course Row -->
+            <div class="course-row">
+                <input type="text" class="course-name" placeholder="Course Name">
+                <select class="course-grade">
+                    <option value="4.0">A (4.0)</option>
+                    <option value="3.0">B (3.0)</option>
+                    <option value="2.0">C (2.0)</option>
+                    <option value="1.0">D (1.0)</option>
+                    <option value="0.0">F (0.0)</option>
+                </select>
+                <!-- NEW: Class Type Dropdown for AP/Honors weighting -->
+                <select class="course-type">
+                    <option value="0.0">Regular</option>
+                    <option value="0.5">Honors (+0.5)</option>
+                    <option value="1.0">AP (+1.0)</option>
+                </select>
+                <input type="number" class="course-credits" placeholder="Credits" min="1" value="3">
+            </div>
+        </div>
+
+        <!-- Control Buttons -->
+        <div class="btn-group">
+            <button class="add-btn" id="addCourseBtn">+ Add Course</button>
+            <button class="calc-btn" id="calculateBtn">Calculate GPA</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: Dynamic row addition and weighted GPA calculation -->
+    <script>
+        // SELECTING HTML ELEMENTS
+        const courseList = document.getElementById('courseList');
+        const addCourseBtn = document.getElementById('addCourseBtn');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const gpaDisplay = document.getElementById('gpaDisplay');
+
+        // EVENT LISTENERS: Listen for user actions
+        addCourseBtn.addEventListener('click', addCourseRow);
+        calculateBtn.addEventListener('click', calculateGPA);
+
+        // FUNCTION: Dynamically adds a new course entry row with weighting options
+        function addCourseRow() {
+            const row = document.createElement('div');
+            row.classList.add('course-row');
+
+            // Insert updated HTML structure for the new course row
+            row.innerHTML = `
+                <input type="text" class="course-name" placeholder="Course Name">
+                <select class="course-grade">
+                    <option value="4.0">A (4.0)</option>
+                    <option value="3.0">B (3.0)</option>
+                    <option value="2.0">C (2.0)</option>
+                    <option value="1.0">D (1.0)</option>
+                    <option value="0.0">F (0.0)</option>
+                </select>
+                <select class="course-type">
+                    <option value="0.0">Regular</option>
+                    <option value="0.5">Honors (+0.5)</option>
+                    <option value="1.0">AP (+1.0)</option>
+                </select>
+                <input type="number" class="course-credits" placeholder="Credits" min="1" value="3">
+            `;
+
+            courseList.appendChild(row);
+        }
+
+        // FUNCTION: Reads all rows, adds AP/Honors weight, and calculates weighted GPA
+        function calculateGPA() {
+            const grades = document.querySelectorAll('.course-grade');
+            const types = document.querySelectorAll('.course-type');
+            const credits = document.querySelectorAll('.course-credits');
+
+            let totalPoints = 0;
+            let totalCredits = 0;
+
+            // Loop through each course row
+            for (let i = 0; i < grades.length; i++) {
+                const baseGrade = parseFloat(grades[i].value);
+                const weightBoost = parseFloat(types[i].value);
+                const creditValue = parseFloat(credits[i].value) || 0;
+
+                // Calculate weighted grade points for this specific class
+                // (Only boost grades if the class was passed, i.e., base grade > 0)
+                let weightedGrade = baseGrade;
+                if (baseGrade > 0) {
+                    weightedGrade += weightBoost;
+                }
+
+                totalPoints += weightedGrade * creditValue;
+                totalCredits += creditValue;
+            }
+
+            // Calculate final Weighted GPA (Total Points / Total Credits)
+            if (totalCredits > 0) {
+                const finalGPA = totalPoints / totalCredits;
+                gpaDisplay.textContent = finalGPA.toFixed(2);
+            } else {
+                gpaDisplay.textContent = '0.00';
+            }
+        }
+    </script>
+</body>
+</html>
