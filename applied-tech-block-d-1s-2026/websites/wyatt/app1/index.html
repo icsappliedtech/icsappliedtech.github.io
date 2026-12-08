@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock, Paper, Scissors</title>
+
+  <style>
+    /* ----------------------------------------------------
+       CSS STYLES
+       ---------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN & SETS BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER CARD FOR THE GAME */
+    .game-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 350px;
+      text-align: center;
+    }
+
+    /* TITLE AND SUBTITLE */
+    h1 {
+      color: #333333;
+      margin-bottom: 5px;
+    }
+
+    p {
+      color: #666666;
+      font-size: 0.95rem;
+    }
+
+    /* SCOREBOARD SECTION */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background-color: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 20px 0;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .score-label {
+      font-size: 0.85rem;
+      color: #718096;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    .score-value {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #2b6cb0;
+    }
+
+    /* BATTLE DISPLAY AREA */
+    .battle-area {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 20px 0;
+      min-height: 80px;
+    }
+
+    .choice-display {
+      font-size: 3rem;
+    }
+
+    .vs-text {
+      font-weight: bold;
+      color: #a0aec0;
+    }
+
+    /* RESULT TEXT BANNER */
+    .result-text {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #2d3748;
+      min-height: 30px;
+      margin-bottom: 20px;
+    }
+
+    /* BUTTONS FOR PLAYER SELECTION */
+    .choices-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .choice-btn {
+      font-size: 2rem;
+      padding: 15px;
+      border: 2px solid #cbd5e0;
+      border-radius: 12px;
+      background-color: #ffffff;
+      cursor: pointer;
+      flex: 1;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: #3182ce;
+      background-color: #ebf8ff;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.92); /* Shrink effect on click */
+    }
+
+    /* RESET BUTTON STYLING */
+    .btn-reset {
+      background-color: #e2e8f0;
+      color: #4a5568;
+      font-weight: bold;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: #cbd5e0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: Layout and Visual Elements
+       ---------------------------------------------------- -->
+  <div class="game-card">
+    <h1> Rock, Paper, Scissors</h1>
+    <p>Choose your move to play against the computer!</p>
+
+    <!-- Scoreboard showing Player and Computer points -->
+    <div class="scoreboard">
+      <div class="score-box">
+        <span class="score-label">Player</span>
+        <span class="score-value" id="playerScore">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">Computer</span>
+        <span class="score-value" id="computerScore">0</span>
+      </div>
+    </div>
+
+    <!-- Battle Display showing active choices -->
+    <div class="battle-area">
+      <div class="choice-display" id="playerChoiceDisplay">❓</div>
+      <div class="vs-text">VS</div>
+      <div class="choice-display" id="computerChoiceDisplay">❓</div>
+    </div>
+
+    <!-- Dynamic Game Outcome Message -->
+    <div class="result-text" id="resultText">Make your choice!</div>
+
+    <!-- Player Action Buttons -->
+    <div class="choices-group">
+      <button class="choice-btn" id="rockBtn">🪨</button>
+      <button class="choice-btn" id="paperBtn">📄</button>
+      <button class="choice-btn" id="scissorsBtn">✂️</button>
+    </div>
+
+    <!-- Reset Score Button -->
+    <button class="btn-reset" id="resetBtn">Reset Scores</button>
+  </div>
+
+  <!-- ----------------------------------------------------
+       JAVASCRIPT LOGIC
+       ---------------------------------------------------- -->
+  <script>
+    // CONSTANTS: List of available game choices and their matching emojis
+    const choices = ['rock', 'paper', 'scissors'];
+    const emojis = {
+      rock: '🪨',
+      paper: '📄',
+      scissors: '✂️'
+    };
+
+    // VARIABLES: Score tracking loaded from LocalStorage if available
+    let playerScore = localStorage.getItem('rpsPlayerScore') 
+      ? parseInt(localStorage.getItem('rpsPlayerScore')) 
+      : 0;
+      
+    let computerScore = localStorage.getItem('rpsComputerScore') 
+      ? parseInt(localStorage.getItem('rpsComputerScore')) 
+      : 0;
+
+    // DOM ELEMENTS: Linking Javascript to HTML elements
+    const playerScoreEl = document.getElementById('playerScore');
+    const computerScoreEl = document.getElementById('computerScore');
+    const playerChoiceDisplay = document.getElementById('playerChoiceDisplay');
+    const computerChoiceDisplay = document.getElementById('computerChoiceDisplay');
+    const resultText = document.getElementById('resultText');
+    const rockBtn = document.getElementById('rockBtn');
+    const paperBtn = document.getElementById('paperBtn');
+    const scissorsBtn = document.getElementById('scissorsBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // FUNCTION: Updates the visible scores and saves to browser LocalStorage
+    function updateScores() {
+      playerScoreEl.textContent = playerScore;
+      computerScoreEl.textContent = computerScore;
+      localStorage.setItem('rpsPlayerScore', playerScore);
+      localStorage.setItem('rpsComputerScore', computerScore);
+    }
+
+    // FUNCTION: Generates a random computer choice ('rock', 'paper', or 'scissors')
+    function getComputerChoice() {
+      const randomIndex = Math.floor(Math.random() * choices.length);
+      return choices[randomIndex];
+    }
+
+    // FUNCTION: Contains main game logic to determine win, loss, or tie
+    function playRound(playerChoice) {
+      const computerChoice = getComputerChoice();
+
+      // Display the chosen emojis in the battle area
+      playerChoiceDisplay.textContent = emojis[playerChoice];
+      computerChoiceDisplay.textContent = emojis[computerChoice];
+
+      // Game Logic Evaluation
+      if (playerChoice === computerChoice) {
+        resultText.textContent = "It's a Tie! 🤝";
+        resultText.style.color = "#2d3748";
+      } else if (
+        (playerChoice === 'rock' && computerChoice === 'scissors') ||
+        (playerChoice === 'paper' && computerChoice === 'rock') ||
+        (playerChoice === 'scissors' && computerChoice === 'paper')
+      ) {
+        resultText.textContent = "You Win! 🎉";
+        resultText.style.color = "#38a169"; // Green text for win
+        playerScore++;
+      } else {
+        resultText.textContent = "Computer Wins! 🤖";
+        resultText.style.color = "#e53e3e"; // Red text for loss
+        computerScore++;
+      }
+
+      // Save and update updated scores
+      updateScores();
+    }
+
+    // EVENT LISTENERS: Set up button click triggers
+    rockBtn.addEventListener('click', function() {
+      playRound('rock');
+    });
+
+    paperBtn.addEventListener('click', function() {
+      playRound('paper');
+    });
+
+    scissorsBtn.addEventListener('click', function() {
+      playRound('scissors');
+    });
+
+    // Reset button clears scores and resets UI
+    resetBtn.addEventListener('click', function() {
+      playerScore = 0;
+      computerScore = 0;
+      updateScores();
+      playerChoiceDisplay.textContent = '❓';
+      computerChoiceDisplay.textContent = '❓';
+      resultText.textContent = 'Scores Reset! Pick a move.';
+      resultText.style.color = '#2d3748';
+    });
+
+    // INITIALIZATION: Load saved scores on initial page startup
+    updateScores();
+  </script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator</title>
+
+  <style>
+    /* ----------------------------------------------------
+       CSS STYLES
+       ---------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN & SETS BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* CARD CONTAINER FOR THE APP UI */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      color: #2d3748;
+      margin-bottom: 5px;
+    }
+
+    p {
+      color: #718096;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* CANVAS PREVIEW AREA */
+    .canvas-container {
+      margin-bottom: 20px;
+      background-color: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* FORM INPUT CONTROLS */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      display: none; /* Hide standard ugly file input */
+    }
+
+    .custom-file-upload {
+      background-color: #edf2f7;
+      color: #4a5568;
+      border: 2px dashed #cbd5e0;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s ease;
+    }
+
+    .custom-file-upload:hover {
+      background-color: #e2e8f0;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: #3182ce;
+    }
+
+    /* BUTTON STYLING */
+    .btn-download {
+      background-color: #3182ce;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-download:hover {
+      background-color: #2b6cb0;
+    }
+
+    .btn-download:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: App Layout and Controls
+       ---------------------------------------------------- -->
+  <div class="app-card">
+    <h1>🖼️ Meme Generator</h1>
+    <p>Upload an image and add custom captions!</p>
+
+    <!-- Canvas element where image and text are rendered -->
+    <div class="canvas-container">
+      <canvas id="memeCanvas" width="500" height="500"></canvas>
+    </div>
+
+    <!-- User Controls -->
+    <div class="input-group">
+      <label for="imageLoader" class="custom-file-upload">
+        📁 Choose an Image
+      </label>
+      <input type="file" id="imageLoader" accept="image/*">
+
+      <input type="text" id="topTextInput" placeholder="Top Text" value="WHEN CODE WORKS">
+      <input type="text" id="bottomTextInput" placeholder="Bottom Text" value="ON THE FIRST TRY">
+    </div>
+
+    <!-- Download Trigger -->
+    <button class="btn-download" id="downloadBtn">💾 Download Meme</button>
+  </div>
+
+  <!-- ----------------------------------------------------
+       JAVASCRIPT LOGIC
+       ---------------------------------------------------- -->
+  <script>
+    // DOM ELEMENTS: Linking JS variables to HTML elements
+    const canvas = document.getElementById('memeCanvas');
+    const ctx = canvas.getContext('2d');
+    const imageLoader = document.getElementById('imageLoader');
+    const topTextInput = document.getElementById('topTextInput');
+    const bottomTextInput = document.getElementById('bottomTextInput');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // VARIABLE: Stores the user's uploaded image object
+    let loadedImage = null;
+
+    // FUNCTION: Redraws the canvas with image and current text inputs
+    function updateMeme() {
+      // Clear canvas before drawing fresh frame
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (loadedImage) {
+        // Draw the uploaded image onto the canvas
+        ctx.drawImage(loadedImage, 0, 0, canvas.width, canvas.height);
+      } else {
+        // Default canvas background placeholder if no image uploaded
+        ctx.fillStyle = '#cbd5e0';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.fillStyle = '#718096';
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Upload an image to start!', canvas.width / 2, canvas.height / 2);
+      }
+
+      // Configure Meme Text Style (Impact font style)
+      const fontSize = Math.floor(canvas.width * 0.08);
+      ctx.font = `900 ${fontSize}px Impact, sans-serif`;
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = Math.floor(fontSize / 8);
+      ctx.textAlign = 'center';
+
+      // Draw Top Text
+      const topText = topTextInput.value.toUpperCase();
+      ctx.textBaseline = 'top';
+      ctx.strokeText(topText, canvas.width / 2, 20);
+      ctx.fillText(topText, canvas.width / 2, 20);
+
+      // Draw Bottom Text
+      const bottomText = bottomTextInput.value.toUpperCase();
+      ctx.textBaseline = 'bottom';
+      ctx.strokeText(bottomText, canvas.width / 2, canvas.height - 20);
+      ctx.fillText(bottomText, canvas.width / 2, canvas.height - 20);
+    }
+
+    // EVENT LISTENER: File input listener for loading external image
+    imageLoader.addEventListener('change', function(e) {
+      const reader = new FileReader();
+      
+      reader.onload = function(event) {
+        loadedImage = new Image();
+        loadedImage.onload = function() {
+          updateMeme();
+        };
+        loadedImage.src = event.target.result;
+      };
+
+      if (e.target.files[0]) {
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // EVENT LISTENERS: Update canvas in real-time on typing
+    topTextInput.addEventListener('input', updateMeme);
+    bottomTextInput.addEventListener('input', updateMeme);
+
+    // EVENT LISTENER: Download created canvas as PNG image file
+    downloadBtn.addEventListener('click', function() {
+      const link = document.createElement('a');
+      link.download = 'my-custom-meme.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // INITIALIZATION: Render default state on page load
+    updateMeme();
+  </script>
+</body>
+</html>

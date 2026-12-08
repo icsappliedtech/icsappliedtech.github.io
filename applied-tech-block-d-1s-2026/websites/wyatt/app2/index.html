@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Water Tracker</title>
+
+  <style>
+    /* ----------------------------------------------------
+       CSS STYLES
+       ---------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN & SETS BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e0f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* CARD CONTAINER FOR THE APP UI */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 320px;
+      text-align: center;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      color: #0077b6;
+      margin-bottom: 5px;
+    }
+
+    p {
+      color: #555555;
+      font-size: 0.95rem;
+    }
+
+    /* BIG COUNTER TEXT */
+    .counter-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #023e8a;
+      margin: 20px 0;
+    }
+
+    /* PROGRESS BAR CONTAINER */
+    .progress-container {
+      background-color: #caf0f8;
+      border-radius: 10px;
+      height: 20px;
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 25px;
+    }
+
+    /* FILLABLE PROGRESS BAR INSIDE CONTAINER */
+    .progress-bar {
+      background-color: #00b4d8;
+      height: 100%;
+      width: 0%; /* Starts empty, fills via JavaScript */
+      transition: width 0.3s ease;
+    }
+
+    /* BUTTON STYLING */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    button {
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.95); /* Slight shrink effect when clicked */
+    }
+
+    .btn-add {
+      background-color: #0077b6;
+      color: white;
+      flex-grow: 1;
+    }
+
+    .btn-add:hover {
+      background-color: #023e8a;
+    }
+
+    .btn-remove {
+      background-color: #e63946;
+      color: white;
+    }
+
+    .btn-remove:hover {
+      background-color: #d62828;
+    }
+
+    .btn-reset {
+      background-color: #adb5bd;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-reset:hover {
+      background-color: #6c757d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ----------------------------------------------------
+       THE DISPLAY AREA: App Layout and HTML Controls
+       ---------------------------------------------------- -->
+  <div class="app-card">
+    <h1>💧 Water Tracker</h1>
+    <p>Target: 8 glasses daily</p>
+
+    <!-- Visual counter text -->
+    <div class="counter-display" id="glassCount">0 / 8 Glasses</div>
+
+    <!-- Progress bar -->
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="btn-group">
+      <button class="btn-add" id="addBtn">+ Add Glass</button>
+      <button class="btn-remove" id="removeBtn">-</button>
+    </div>
+    <button class="btn-reset" id="resetBtn">Reset Day</button>
+  </div>
+
+  <!-- ----------------------------------------------------
+       JAVASCRIPT LOGIC
+       ---------------------------------------------------- -->
+  <script>
+    // CONSTANTS: Goal definition
+    const GOAL = 8;
+
+    // VARIABLE: Stores current count, loading from LocalStorage if available
+    let currentCount = localStorage.getItem('waterTrackerCount') 
+      ? parseInt(localStorage.getItem('waterTrackerCount')) 
+      : 0;
+
+    // DOM ELEMENTS: Connecting JS variables to HTML elements
+    const glassCountEl = document.getElementById('glassCount');
+    const progressBarEl = document.getElementById('progressBar');
+    const addBtn = document.getElementById('addBtn');
+    const removeBtn = document.getElementById('removeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // FUNCTION: Updates screen text, progress bar, and saves data
+    function updateDisplay() {
+      // 1. Update text on screen
+      glassCountEl.textContent = `${currentCount} / ${GOAL} Glasses`;
+
+      // 2. Calculate percentage for the progress bar width (max 100%)
+      const percentage = Math.min((currentCount / GOAL) * 100, 100);
+      progressBarEl.style.width = `${percentage}%`;
+
+      // 3. Save progress to browser LocalStorage
+      localStorage.setItem('waterTrackerCount', currentCount);
+    }
+
+    // EVENT LISTENER: Add glass
+    addBtn.addEventListener('click', function() {
+      currentCount++;
+      updateDisplay();
+    });
+
+    // EVENT LISTENER: Remove glass (does not go below 0)
+    removeBtn.addEventListener('click', function() {
+      if (currentCount > 0) {
+        currentCount--;
+        updateDisplay();
+      }
+    });
+
+    // EVENT LISTENER: Reset tracker
+    resetBtn.addEventListener('click', function() {
+      currentCount = 0;
+      updateDisplay();
+    });
+
+    // INITIALIZATION: Render current state when app loads
+    updateDisplay();
+  </script>
+</body>
+</html>
