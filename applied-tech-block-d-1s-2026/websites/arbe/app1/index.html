@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blind Seconds - Random Target Edition</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN & SETS DARK THEME */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER: Card styling for the game interface */
+    .game-card {
+      background-color: #2b2b3d;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    /* TARGET TIME DISPLAY: Highlights the current target */
+    .target-badge {
+      background-color: #313244;
+      padding: 10px 20px;
+      border-radius: 30px;
+      display: inline-block;
+      font-size: 1.1rem;
+      margin-bottom: 25px;
+      color: #cdd6f4;
+    }
+
+    /* THE DISPLAY AREA: Shows '???' while running and exact score when stopped */
+    .display {
+      font-size: 3.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      letter-spacing: 2px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ACTION BUTTON: Changes color dynamically depending on game state */
+    .btn {
+      background-color: #a6e3a1;
+      color: #11111b;
+      border: none;
+      padding: 18px 45px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+      outline: none;
+      user-select: none;
+    }
+
+    /* HOVER AND CLICK EFFECTS FOR THE BUTTON */
+    .btn:hover {
+      transform: scale(1.05);
+    }
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    /* RESULTS BOARD: Displays accuracy metrics and personal best */
+    .results {
+      margin-top: 30px;
+      border-top: 2px solid #45475a;
+      padding-top: 20px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 1rem;
+      color: #bac2de;
+    }
+
+    .highlight {
+      font-weight: bold;
+      color: #f9e2af;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="game-card">
+    <h1>⏱️ Blind Seconds</h1>
+    
+    <!-- TARGET DISPLAY: Dynamic target time -->
+    <div class="target-badge">
+      Target Goal: <span id="target-display">1.000</span> seconds
+    </div>
+
+    <!-- MAIN TIMER DISPLAY: Hidden during game run -->
+    <div class="display" id="timer-display">Ready?</div>
+
+    <!-- MAIN ACTION BUTTON -->
+    <button class="btn" id="action-btn" onclick="toggleGame()">START</button>
+
+    <!-- STATS AND SCOREBOARD -->
+    <div class="results">
+      <div class="stat-row">
+        <span>Difference:</span>
+        <span id="diff-display" class="highlight">0.000s</span>
+      </div>
+      <div class="stat-row">
+        <span>Best Accuracy:</span>
+        <span id="best-display" class="highlight">--</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PREDEFINED TARGET SECONDS OPTIONS
+    const possibleTargets = [1.000, 2.000, 3.000, 4.000, 5.000];
+    let currentTarget = 1.000;   // Active target time for the round
+    let startTime = 0;           // Timestamp when user pressed START
+    let isRunning = false;       // Track if timer is active
+    let bestDifference = localStorage.getItem('blindBestDiff') 
+      ? parseFloat(localStorage.getItem('blindBestDiff')) 
+      : null;                    // Persistent high score from localStorage
+
+    // SELECT HTML ELEMENTS FOR MANIPULATION
+    const targetDisplay = document.getElementById('target-display');
+    const timerDisplay = document.getElementById('timer-display');
+    const actionBtn = document.getElementById('action-btn');
+    const diffDisplay = document.getElementById('diff-display');
+    const bestDisplay = document.getElementById('best-display');
+
+    // INITIALIZE STATS DISPLAY ON PAGE LOAD
+    if (bestDifference !== null) {
+      bestDisplay.textContent = `±${bestDifference.toFixed(3)}s`;
+    }
+
+    // MAIN GAME CONTROLLER FUNCTION
+    function toggleGame() {
+      if (!isRunning) {
+        startGame();
+      } else {
+        stopGame();
+      }
+    }
+
+    // FUNCTION: Picks a random target and starts the hidden timer
+    function startGame() {
+      isRunning = true;
+
+      // Select a random target time from the array
+      const randomIndex = Math.floor(Math.random() * possibleTargets.length);
+      currentTarget = possibleTargets[randomIndex];
+      targetDisplay.textContent = currentTarget.toFixed(3);
+
+      startTime = performance.now(); // High-precision timestamp in milliseconds
+      
+      // Update UI for active game state
+      timerDisplay.textContent = '???';
+      timerDisplay.style.color = '#f9e2af';
+      actionBtn.textContent = 'STOP!';
+      actionBtn.style.backgroundColor = '#f38ba8'; // Red/Pink stop button
+      diffDisplay.textContent = '---';
+    }
+
+    // FUNCTION: Stops the timer and evaluates score accuracy
+    function stopGame() {
+      const stopTime = performance.now();
+      isRunning = false;
+
+      // Calculate total time in seconds (milliseconds divided by 1000)
+      const elapsedTime = (stopTime - startTime) / 1000;
+      
+      // Calculate absolute difference from current dynamic target
+      const difference = Math.abs(elapsedTime - currentTarget);
+
+      // Reveal elapsed time to user
+      timerDisplay.textContent = `${elapsedTime.toFixed(3)}s`;
+      timerDisplay.style.color = '#ffffff';
+
+      // Update button state back to start
+      actionBtn.textContent = 'TRY AGAIN';
+      actionBtn.style.backgroundColor = '#a6e3a1'; // Green start button
+
+      // Display accuracy difference
+      diffDisplay.textContent = `±${difference.toFixed(3)}s`;
+
+      // CHECK FOR PERSONAL BEST RECORD
+      if (bestDifference === null || difference < bestDifference) {
+        bestDifference = difference;
+        bestDisplay.textContent = `±${bestDifference.toFixed(3)}s`;
+        
+        // PERSISTENCE: Save best score in browser storage so it survives page reloads
+        localStorage.setItem('blindBestDiff', bestDifference);
+        alert(`🎉 New Personal Best! You were off by only ${difference.toFixed(3)} seconds!`);
+      }
+    }
+  </script>
+</body>
+</html>

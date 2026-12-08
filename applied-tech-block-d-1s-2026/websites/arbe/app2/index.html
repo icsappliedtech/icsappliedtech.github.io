@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basketball Shooter - Character Unlock Edition</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN & SETS DARK THEME */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #1e1e2e;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .game-card {
+      background-color: #2b2b3d;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    /* SCOREBOARD & CHARACTER BADGE DISPLAY */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background-color: #313244;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #cdd6f4;
+    }
+
+    /* ACTIVE CHARACTER BADGE */
+    .character-badge {
+      background-color: #f5e0dc;
+      color: #11111b;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    /* THE COURT AREA */
+    .court {
+      height: 180px;
+      background-color: #d97706; /* Wooden court color */
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px;
+      border: 4px solid #78350f;
+    }
+
+    /* HOOP STYLING */
+    .hoop-container {
+      position: relative;
+      width: 60px;
+      height: 40px;
+    }
+    .backboard {
+      width: 50px;
+      height: 8px;
+      background-color: #ffffff;
+      margin: 0 auto;
+      border-radius: 2px;
+    }
+    .rim {
+      width: 30px;
+      height: 6px;
+      background-color: #ef4444; /* Red rim */
+      margin: 0 auto;
+      border-radius: 3px;
+    }
+
+    /* BASKETBALL ANIMATION TARGET */
+    .ball {
+      font-size: 2.5rem;
+      transition: transform 0.4s ease-out;
+      user-select: none;
+    }
+
+    /* TIMING METER BAR */
+    .meter-container {
+      margin: 20px 0;
+      background-color: #45475a;
+      height: 24px;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid #6c7086;
+    }
+
+    /* SWEET SPOT TARGET AREA IN METER */
+    .sweet-spot {
+      position: absolute;
+      left: 40%;
+      width: 20%;
+      height: 100%;
+      background-color: #22c55e; /* Green target zone */
+    }
+
+    /* MOVING METER INDICATOR */
+    .meter-indicator {
+      position: absolute;
+      left: 0%;
+      width: 8px;
+      height: 100%;
+      background-color: #f38ba8;
+      border-radius: 4px;
+    }
+
+    /* ACTION BUTTON */
+    .btn {
+      background-color: #f97316;
+      color: #ffffff;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background-color: #ea580c;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="game-card">
+    <h1>🏀 Hoops Legend</h1>
+
+    <!-- ACTIVE PLAYER DISPLAY -->
+    <div class="character-badge" id="char-badge">
+      Player: 👤 Rookie
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard">
+      <div>Score: <span id="score-display">0</span></div>
+      <div>Made: <span id="makes-display">0</span></div>
+    </div>
+
+    <!-- VISUAL COURT AREA -->
+    <div class="court">
+      <div class="hoop-container">
+        <div class="backboard"></div>
+        <div class="rim"></div>
+      </div>
+      <div class="ball" id="ball">🏀</div>
+    </div>
+
+    <!-- TIMING METER -->
+    <div class="meter-container">
+      <div class="sweet-spot"></div>
+      <div class="meter-indicator" id="indicator"></div>
+    </div>
+
+    <!-- SHOOT BUTTON -->
+    <button class="btn" id="shoot-btn" onclick="takeShot()">SHOOT!</button>
+  </div>
+
+  <script>
+    // GAME VARIABLES
+    let score = 0;
+    let shotsMade = 0;
+    let position = 0;
+    let direction = 1; // 1 moves right, -1 moves left
+    let meterInterval = null;
+    let isShooting = false;
+
+    // SELECT HTML ELEMENTS
+    const indicator = document.getElementById('indicator');
+    const ball = document.getElementById('ball');
+    const scoreDisplay = document.getElementById('score-display');
+    const makesDisplay = document.getElementById('makes-display');
+    const charBadge = document.getElementById('char-badge');
+
+    // START POWER METER ANIMATION
+    function startMeter() {
+      meterInterval = setInterval(() => {
+        position += direction * 2;
+        
+        // Reverse direction at edges
+        if (position >= 95 || position <= 0) {
+          direction *= -1;
+        }
+        
+        indicator.style.left = `${position}%`;
+      }, 15);
+    }
+
+    // FUNCTION: Checks total made shots and unlocks better players
+    function updateCharacterProgress() {
+      if (shotsMade >= 5) {
+        // FINAL UNLOCK: Steph Curry
+        charBadge.textContent = "Player: 👨‍🦱 Steph Curry 🔥 (3PT King!)";
+        charBadge.style.backgroundColor = "#f9e2af";
+      } else if (shotsMade >= 2) {
+        // FIRST UNLOCK: LeBron James
+        charBadge.textContent = "Player: 👑 LeBron James (King Mode)";
+        charBadge.style.backgroundColor = "#89b4fa";
+      } else {
+        // STARTING PLAYER: Rookie
+        charBadge.textContent = "Player: 👤 Rookie";
+        charBadge.style.backgroundColor = "#f5e0dc";
+      }
+    }
+
+    // FUNCTION: Handles shot timing when user presses SHOOT
+    function takeShot() {
+      if (isShooting) return;
+      isShooting = true;
+
+      // Stop moving indicator
+      clearInterval(meterInterval);
+
+      // Check if indicator is inside sweet spot (40% to 60%)
+      const isSwish = position >= 40 && position <= 60;
+
+      // Animate Ball Flight
+      if (isSwish) {
+        ball.style.transform = 'translateY(-100px) scale(0.7)';
+        setTimeout(() => {
+          shotsMade++;
+          
+          // Steph Curry gives +3 points, everyone else gives +2 points!
+          const pointsEarned = (shotsMade >= 5) ? 3 : 2;
+          score += pointsEarned;
+
+          scoreDisplay.textContent = score;
+          makesDisplay.textContent = shotsMade;
+          
+          // Check for character upgrades
+          updateCharacterProgress();
+          
+          resetBall();
+        }, 400);
+      } else {
+        // Miss shot animation (ball misses left or right)
+        const missOffset = position < 40 ? -50 : 50;
+        ball.style.transform = `translate(${missOffset}px, -100px) scale(0.7)`;
+        setTimeout(() => {
+          resetBall();
+        }, 400);
+      }
+    }
+
+    // RESET BALL POSITION AND RESTART METER FOR NEXT SHOT
+    function resetBall() {
+      ball.style.transform = 'translate(0px, 0px) scale(1)';
+      isShooting = false;
+      startMeter();
+    }
+
+    // LAUNCH METER ON LOAD
+    startMeter();
+  </script>
+</body>
+</html>
