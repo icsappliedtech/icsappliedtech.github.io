@@ -1,0 +1,867 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drift Legends 3D</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #111;
+            font-family: 'Inter', sans-serif;
+            touch-action: none; /* Prevent pull-to-refresh on mobile */
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Let clicks pass through where there's no UI */
+        }
+        .pointer-events-auto {
+            pointer-events: auto;
+        }
+        
+        /* Neon text effects */
+        .text-neon-blue {
+            color: #00f3ff;
+            text-shadow: 0 0 5px #00f3ff, 0 0 10px #00f3ff;
+        }
+        .text-neon-pink {
+            color: #ff00ea;
+            text-shadow: 0 0 5px #ff00ea, 0 0 10px #ff00ea;
+        }
+
+        /* Mobile Controls */
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            user-select: none;
+            transition: background 0.1s;
+        }
+        .ctrl-btn:active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Loader */
+        #loader {
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- UI Layer -->
+    <div id="ui-layer" class="flex flex-col justify-between p-4 sm:p-6">
+        
+        <!-- Top HUD -->
+        <div class="flex justify-between items-start hidden" id="hud">
+            <div class="bg-black/50 p-3 sm:p-4 rounded-xl border border-white/10 backdrop-blur-sm pointer-events-auto">
+                <div class="text-gray-400 text-xs sm:text-sm uppercase tracking-wider font-bold mb-1">Drift Score</div>
+                <div class="text-3xl sm:text-4xl font-black text-neon-pink" id="score-display">0</div>
+                <div class="text-sm sm:text-md text-yellow-400 font-bold mt-1 opacity-0 transition-opacity duration-200" id="combo-display">x1.0 COMBO</div>
+            </div>
+            
+            <div class="flex flex-col items-end pointer-events-auto">
+                <div class="bg-black/50 p-3 sm:p-4 rounded-xl border border-white/10 backdrop-blur-sm text-right min-w-[120px]">
+                    <div class="text-gray-400 text-xs sm:text-sm uppercase tracking-wider font-bold mb-1">Speed</div>
+                    <div class="text-3xl sm:text-4xl font-black text-neon-blue inline-block" id="speed-display">0</div>
+                    <span class="text-gray-400 font-bold ml-1">KM/H</span>
+                </div>
+                
+                <!-- Nitro Bar -->
+                <div class="mt-2 w-full bg-black/50 border border-white/10 rounded-full h-4 sm:h-6 overflow-hidden relative">
+                    <div class="absolute top-0 left-0 h-full bg-gradient-to-r from-blue-600 to-cyan-400 w-full" id="nitro-bar"></div>
+                    <div class="absolute inset-0 flex items-center justify-center text-[10px] sm:text-xs font-bold text-white shadow-sm">NITRO</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drift Message Popups -->
+        <div class="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+            <div id="drift-msg" class="text-4xl sm:text-6xl font-black text-yellow-400 italic opacity-0 transition-all duration-300 transform scale-50" style="text-shadow: 0 0 15px rgba(234, 179, 8, 0.8);">
+                GREAT DRIFT!
+            </div>
+            <div id="drift-points" class="text-2xl sm:text-3xl font-bold text-white opacity-0 mt-2">
+                +500
+            </div>
+        </div>
+
+        <!-- Mobile Controls (Visible only on touch devices ideally, but shown via media queries or JS detection) -->
+        <div class="flex justify-between items-end mt-auto pb-4 hidden" id="mobile-controls">
+            <!-- Left side steering -->
+            <div class="flex gap-2 sm:gap-4 pointer-events-auto">
+                <div class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 text-2xl" id="btn-left">←</div>
+                <div class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 text-2xl" id="btn-right">→</div>
+            </div>
+            
+            <!-- Right side pedals -->
+            <div class="flex flex-col gap-2 sm:gap-4 items-end pointer-events-auto">
+                <div class="flex gap-2 sm:gap-4">
+                    <div class="ctrl-btn w-14 h-14 sm:w-16 sm:h-16 text-sm bg-blue-500/30 border-blue-400/50" id="btn-nitro">N2O</div>
+                    <div class="ctrl-btn w-14 h-14 sm:w-16 sm:h-16 text-sm bg-red-500/30 border-red-400/50" id="btn-brake">BRK</div>
+                </div>
+                <div class="flex gap-2 sm:gap-4">
+                    <div class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 text-sm bg-yellow-500/30 border-yellow-400/50" id="btn-drift">EBRAKE</div>
+                    <div class="ctrl-btn w-16 h-16 sm:w-20 sm:h-20 text-sm bg-green-500/30 border-green-400/50" id="btn-gas">GAS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="absolute inset-0 bg-gray-900/90 backdrop-blur-md z-20 flex flex-col items-center justify-center pointer-events-auto">
+        <h1 class="text-5xl sm:text-7xl font-black text-white italic mb-2 tracking-tighter text-center" style="text-shadow: 4px 4px 0 #ff00ea, -2px -2px 0 #00f3ff;">DRIFT LEGENDS 3D</h1>
+        <p class="text-gray-300 mb-8 text-lg sm:text-xl font-semibold">Open World Driving & Drifting</p>
+        
+        <div class="bg-black/60 p-6 sm:p-8 rounded-2xl border border-white/10 max-w-md w-[90%] shadow-2xl">
+            <h2 class="text-white text-xl font-bold mb-4 border-b border-gray-700 pb-2">Select Your Ride</h2>
+            
+            <div class="flex justify-between mb-6 gap-2">
+                <button class="car-select-btn flex-1 py-3 bg-red-600 rounded-lg text-white font-bold border-2 border-white/50 hover:border-white transition-all shadow-[0_0_15px_rgba(220,38,38,0.5)]" data-color="0xff0000" data-speed="1.0" data-handling="1.0">R-Spec<br><span class="text-xs opacity-75">Balanced</span></button>
+                <button class="car-select-btn flex-1 py-3 bg-blue-500 rounded-lg text-white font-bold border-2 border-transparent hover:border-white/50 transition-all opacity-70 hover:opacity-100" data-color="0x0066ff" data-speed="1.2" data-handling="0.8">Tuner<br><span class="text-xs opacity-75">Fast / Slippery</span></button>
+                <button class="car-select-btn flex-1 py-3 bg-yellow-400 rounded-lg text-black font-bold border-2 border-transparent hover:border-black/50 transition-all opacity-70 hover:opacity-100" data-color="0xffcc00" data-speed="0.9" data-handling="1.2">Muscle<br><span class="text-xs opacity-75">High Grip</span></button>
+            </div>
+
+            <div class="space-y-3 mb-8">
+                <div class="text-gray-400 text-sm font-semibold">CONTROLS:</div>
+                <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm text-gray-300">
+                    <div class="bg-white/5 p-2 rounded"><b>WASD / Arrows</b> : Drive</div>
+                    <div class="bg-white/5 p-2 rounded"><b>SPACE</b> : Handbrake (Drift)</div>
+                    <div class="bg-white/5 p-2 rounded"><b>SHIFT</b> : Nitro Boost</div>
+                    <div class="bg-white/5 p-2 rounded"><b>Mobile</b> : Touch controls appear automatically</div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="w-full py-4 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white text-xl font-black rounded-xl uppercase tracking-widest transform transition hover:scale-[1.02] shadow-[0_0_20px_rgba(219,39,119,0.5)]">
+                Start Engine
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader" class="absolute inset-0 bg-black z-50 flex items-center justify-center pointer-events-none">
+        <div class="text-white text-2xl font-bold animate-pulse text-neon-blue">LOADING ASSETS...</div>
+    </div>
+
+    <script>
+        // --- GAME STATE & CONSTANTS ---
+        const GAME_STATE = {
+            isRunning: false,
+            score: 0,
+            combo: 1.0,
+            driftActive: false,
+            driftPointsPool: 0,
+            nitro: 100,
+            isMobile: /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        };
+
+        const INPUT = {
+            forward: false,
+            backward: false,
+            left: false,
+            right: false,
+            handbrake: false,
+            boost: false
+        };
+
+        let carConfig = {
+            color: 0xff0000,
+            speedMult: 1.0,
+            handlingMult: 1.0
+        };
+
+        // --- THREE.JS SETUP ---
+        const canvas = document.getElementById('game-canvas');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB); // Sky blue
+        scene.fog = new THREE.Fog(0x87CEEB, 50, 300);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(100, 150, 50);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 500;
+        dirLight.shadow.camera.left = -100;
+        dirLight.shadow.camera.right = 100;
+        dirLight.shadow.camera.top = 100;
+        dirLight.shadow.camera.bottom = -100;
+        scene.add(dirLight);
+
+        // --- ENVIRONMENT GENERATION ---
+        const materials = {
+            asphalt: new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 }),
+            grass: new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 1.0 }),
+            curbRed: new THREE.MeshStandardMaterial({ color: 0xaa2222, roughness: 0.5 }),
+            curbWhite: new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.5 }),
+            building: new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.3 }),
+            glass: new THREE.MeshStandardMaterial({ color: 0x88ccff, roughness: 0.1, metalness: 0.8 })
+        };
+
+        // Ground Plane (Grass)
+        const groundGeo = new THREE.PlaneGeometry(1000, 1000);
+        const ground = new THREE.Mesh(groundGeo, materials.grass);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        ground.position.y = -0.1;
+        scene.add(ground);
+
+        // Open World Platform (Asphalt)
+        const citySize = 400;
+        const asphaltGeo = new THREE.PlaneGeometry(citySize, citySize);
+        const asphalt = new THREE.Mesh(asphaltGeo, materials.asphalt);
+        asphalt.rotation.x = -Math.PI / 2;
+        asphalt.receiveShadow = true;
+        scene.add(asphalt);
+
+        // Procedural City/Track Obstacles
+        const colliders = [];
+        
+        function createBox(x, z, w, h, d, mat, castShadow = true) {
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(x, h/2, z);
+            if (castShadow) {
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+            }
+            scene.add(mesh);
+            
+            // Add to colliders (simple AABB)
+            colliders.push({
+                minX: x - w/2, maxX: x + w/2,
+                minZ: z - d/2, maxZ: z + d/2
+            });
+            return mesh;
+        }
+
+        // Build a little layout
+        // Central block
+        createBox(0, 0, 40, 20, 40, materials.building);
+        // Surrounding blocks forming streets
+        const bPositions = [
+            [80, 80], [80, -80], [-80, 80], [-80, -80],
+            [150, 0], [-150, 0], [0, 150], [0, -150]
+        ];
+        bPositions.forEach(p => {
+            createBox(p[0], p[1], Math.random()*30 + 20, Math.random()*40 + 10, Math.random()*30 + 20, materials.glass);
+        });
+
+        // Drift roundabout
+        const radius = 50;
+        const segments = 24;
+        for(let i=0; i<segments; i++) {
+            const angle = (i / segments) * Math.PI * 2;
+            const x = Math.cos(angle) * radius;
+            const z = Math.sin(angle) * radius;
+            const mat = i % 2 === 0 ? materials.curbRed : materials.curbWhite;
+            createBox(x, z, 4, 1, 4, mat);
+        }
+        
+        // Outer Walls
+        createBox(0, 200, 400, 10, 10, materials.curbRed);
+        createBox(0, -200, 400, 10, 10, materials.curbRed);
+        createBox(200, 0, 10, 10, 400, materials.curbWhite);
+        createBox(-200, 0, 10, 10, 400, materials.curbWhite);
+
+        // --- CAR CONSTRUCTION ---
+        let carGroup = new THREE.Group();
+        scene.add(carGroup);
+
+        let carBodyMesh;
+        let wheels = [];
+        
+        function buildCar() {
+            // Clear existing
+            while(carGroup.children.length > 0) { 
+                carGroup.remove(carGroup.children[0]); 
+            }
+            wheels = [];
+
+            const carMat = new THREE.MeshStandardMaterial({ 
+                color: carConfig.color, 
+                roughness: 0.2, 
+                metalness: 0.5 
+            });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
+            const glassMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.1, metalness: 0.8 });
+            const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const tailLightMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+
+            // Main Body
+            const bodyGeo = new THREE.BoxGeometry(2, 0.6, 4.5);
+            carBodyMesh = new THREE.Mesh(bodyGeo, carMat);
+            carBodyMesh.position.y = 0.5;
+            carBodyMesh.castShadow = true;
+            carGroup.add(carBodyMesh);
+
+            // Cabin
+            const cabinGeo = new THREE.BoxGeometry(1.6, 0.5, 2);
+            const cabin = new THREE.Mesh(cabinGeo, glassMat);
+            cabin.position.set(0, 0.55, -0.2);
+            cabin.castShadow = true;
+            carBodyMesh.add(cabin);
+
+            // Spoiler
+            const spoilerLegGeo = new THREE.BoxGeometry(0.1, 0.4, 0.1);
+            const lLeg = new THREE.Mesh(spoilerLegGeo, darkMat);
+            lLeg.position.set(-0.8, 0.5, 2);
+            const rLeg = new THREE.Mesh(spoilerLegGeo, darkMat);
+            rLeg.position.set(0.8, 0.5, 2);
+            const spoilerWingGeo = new THREE.BoxGeometry(2.2, 0.05, 0.4);
+            const wing = new THREE.Mesh(spoilerWingGeo, carMat);
+            wing.position.set(0, 0.2, 0);
+            lLeg.add(wing.clone()); // add to one leg is enough for positioning relative to body
+            carBodyMesh.add(lLeg);
+            carBodyMesh.add(rLeg);
+            
+            // Headlights
+            const hlGeo = new THREE.BoxGeometry(0.4, 0.15, 0.1);
+            const hlL = new THREE.Mesh(hlGeo, lightMat);
+            hlL.position.set(-0.7, 0.2, -2.25);
+            const hlR = new THREE.Mesh(hlGeo, lightMat);
+            hlR.position.set(0.7, 0.2, -2.25);
+            carBodyMesh.add(hlL);
+            carBodyMesh.add(hlR);
+
+            // Taillights
+            const tlL = new THREE.Mesh(hlGeo, tailLightMat);
+            tlL.position.set(-0.7, 0.2, 2.25);
+            const tlR = new THREE.Mesh(hlGeo, tailLightMat);
+            tlR.position.set(0.7, 0.2, 2.25);
+            carBodyMesh.add(tlL);
+            carBodyMesh.add(tlR);
+
+            // Wheels
+            const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.2, 16);
+            wheelGeo.rotateZ(Math.PI / 2);
+            const wheelPos = [
+                [-1, 0.35, -1.4], [1, 0.35, -1.4], // Front
+                [-1, 0.35, 1.4], [1, 0.35, 1.4]    // Rear
+            ];
+
+            wheelPos.forEach((pos, index) => {
+                const wheel = new THREE.Mesh(wheelGeo, darkMat);
+                wheel.position.set(...pos);
+                wheel.castShadow = true;
+                carGroup.add(wheel);
+                wheels.push(wheel);
+            });
+            
+            // Start Position (Moved from 50 to 100 to avoid spawning inside the roundabout curb)
+            carGroup.position.set(0, 0, 100);
+            carPhysics.pos.set(0, 100);
+            carPhysics.heading = 0;
+            carPhysics.velocity.set(0,0);
+        }
+
+        // --- CAR PHYSICS ENGINE (Arcade Drift Model) ---
+        // We use a 2D kinematic model mapped to X/Z plane.
+        const carPhysics = {
+            pos: new THREE.Vector2(0, 0),
+            velocity: new THREE.Vector2(0, 0), // Global velocity vector
+            heading: 0, // Radians, 0 is facing negative Z in ThreeJS (forward)
+            
+            // Specs (adjusted by config)
+            acceleration: 40.0,
+            braking: 60.0,
+            maxSpeed: 45.0,
+            reverseSpeed: 15.0,
+            friction: 0.98,      // General drag
+            grip: 0.92,          // Lateral grip (how fast velocity aligns with heading)
+            driftGrip: 0.98,     // Lower means more slippery during drift
+            turnSpeed: 2.0,
+            
+            // Status
+            speed: 0,
+            localVel: new THREE.Vector2(0,0) // X is lateral, Y is forward
+        };
+
+        function updatePhysics(dt) {
+            // Apply configuration multipliers
+            const acc = carPhysics.acceleration * carConfig.speedMult;
+            let maxSpd = carPhysics.maxSpeed * carConfig.speedMult;
+            let currentGrip = carPhysics.grip * carConfig.handlingMult;
+            let trnSpeed = carPhysics.turnSpeed * carConfig.handlingMult;
+
+            // Nitro Logic
+            if (INPUT.boost && GAME_STATE.nitro > 0 && carPhysics.speed > 5) {
+                maxSpd *= 1.5;
+                GAME_STATE.nitro -= dt * 20; // Deplete
+            } else if (!INPUT.boost) {
+                GAME_STATE.nitro += dt * 5; // Regenerate
+                if(GAME_STATE.nitro > 100) GAME_STATE.nitro = 100;
+            }
+            
+            // Calculate forward and lateral vectors based on current heading
+            // In ThreeJS: Forward is -Z, Right is +X. 
+            // Heading 0 means looking down -Z.
+            const fwDir = new THREE.Vector2(Math.sin(carPhysics.heading), -Math.cos(carPhysics.heading));
+            const rightDir = new THREE.Vector2(Math.cos(carPhysics.heading), Math.sin(carPhysics.heading));
+
+            // Engine force
+            let engineForce = 0;
+            if (INPUT.forward) engineForce = acc;
+            if (INPUT.backward) engineForce = -carPhysics.braking;
+
+            // Boost effect
+            if (INPUT.boost && GAME_STATE.nitro > 0 && INPUT.forward) {
+                engineForce *= 2.0;
+            }
+
+            // Apply engine force to velocity directly along forward axis
+            carPhysics.velocity.add(fwDir.clone().multiplyScalar(engineForce * dt));
+
+            // Apply general friction (drag)
+            carPhysics.velocity.multiplyScalar(carPhysics.friction);
+
+            // Current speed magnitude
+            carPhysics.speed = carPhysics.velocity.length();
+            
+            // Limit speed
+            if (carPhysics.speed > maxSpd) {
+                carPhysics.velocity.normalize().multiplyScalar(maxSpd);
+                carPhysics.speed = maxSpd;
+            }
+
+            // Calculate Local Velocity (projection of global vel onto car's axes)
+            carPhysics.localVel.y = carPhysics.velocity.dot(fwDir);   // Forward speed
+            carPhysics.localVel.x = carPhysics.velocity.dot(rightDir); // Lateral speed
+
+            // Steering
+            // Car can only turn if moving. Turn radius depends on speed.
+            let turnFactor = 0;
+            if (carPhysics.speed > 1) {
+                const turnDirection = carPhysics.localVel.y > 0 ? 1 : -1; // Reverse steering if going backwards
+                if (INPUT.left) turnFactor = -1 * turnDirection;
+                if (INPUT.right) turnFactor = 1 * turnDirection;
+                
+                // Steering is less effective at very high speeds, but we keep it arcadey
+                carPhysics.heading += turnFactor * trnSpeed * dt;
+            }
+
+            // Drift Mechanics (Lateral Grip)
+            // Normal driving: velocity vector quickly aligns with heading vector.
+            // Handbrake or sharp turn: grip is reduced, allowing lateral sliding.
+            let targetGrip = currentGrip;
+            let drifting = false;
+
+            if (INPUT.handbrake) {
+                targetGrip = 0.99; // Very slippery
+                // Handbrake slows you down
+                carPhysics.velocity.multiplyScalar(0.98); 
+            } else if (Math.abs(carPhysics.localVel.x) > 5.0) {
+                // If sliding fast naturally, keep grip slightly lower to sustain drift
+                targetGrip = 0.95;
+            }
+            
+            // Apply Lateral Friction (Kill lateral velocity based on grip)
+            // Higher grip -> 1.0 means perfect grip (no lateral vel). 0.0 means ice.
+            // We implement this by blending the global velocity towards the forward direction.
+            
+            // The velocity *should* be entirely in the fwDir based on forward speed
+            const idealVelocity = fwDir.clone().multiplyScalar(carPhysics.localVel.y);
+            
+            // Lerp current velocity towards ideal velocity based on grip
+            // lerp factor: 1.0 - targetGrip (where targetGrip 0.9 is 10% lerp)
+            carPhysics.velocity.lerp(idealVelocity, 1.0 - targetGrip);
+            
+            // Determine if actually drifting for visuals/scoring
+            const slipAngle = Math.abs(Math.atan2(carPhysics.localVel.x, Math.abs(carPhysics.localVel.y)));
+            if (slipAngle > 0.3 && carPhysics.speed > 10) {
+                drifting = true;
+            }
+
+            // Update Position
+            const nextPos = carPhysics.pos.clone().add(carPhysics.velocity.clone().multiplyScalar(dt));
+            
+            // Simple Collision Detection
+            let collision = false;
+            const carRadius = 2; // approximation
+            for (let c of colliders) {
+                if (nextPos.x + carRadius > c.minX && nextPos.x - carRadius < c.maxX &&
+                    nextPos.y + carRadius > c.minZ && nextPos.y - carRadius < c.maxZ) {
+                    collision = true;
+                    break;
+                }
+            }
+
+            if (collision) {
+                carPhysics.velocity.multiplyScalar(0.2); // Crash impact
+                // Bounce back slightly
+                carPhysics.pos.sub(carPhysics.velocity.clone().multiplyScalar(dt));
+                GAME_STATE.combo = 1.0; // Break combo
+            } else {
+                carPhysics.pos.copy(nextPos);
+            }
+
+            // Apply to 3D Mesh
+            carGroup.position.x = carPhysics.pos.x;
+            carGroup.position.z = carPhysics.pos.y;
+            carGroup.rotation.y = -carPhysics.heading; // ThreeJS rotation
+
+            // Visual Effects: Body roll
+            if (carBodyMesh) {
+                // Roll based on lateral G-force
+                carBodyMesh.rotation.z = THREE.MathUtils.lerp(carBodyMesh.rotation.z, -carPhysics.localVel.x * 0.015, 0.1);
+                // Pitch based on acceleration/braking
+                let pitchTarget = 0;
+                if(INPUT.forward) pitchTarget = -0.02;
+                if(INPUT.backward || INPUT.handbrake) pitchTarget = 0.04;
+                carBodyMesh.rotation.x = THREE.MathUtils.lerp(carBodyMesh.rotation.x, pitchTarget, 0.1);
+            }
+
+            // Visual Effects: Wheel rotation & steering
+            if (wheels.length === 4) {
+                const wheelTurn = (carPhysics.speed * dt) / 0.35; // speed / radius
+                wheels.forEach(w => w.rotation.x += carPhysics.localVel.y > 0 ? wheelTurn : -wheelTurn);
+                
+                // Steer front wheels
+                let steerAngle = 0;
+                if(INPUT.left) steerAngle = 0.5;
+                if(INPUT.right) steerAngle = -0.5;
+                wheels[0].rotation.z = steerAngle;
+                wheels[1].rotation.z = steerAngle;
+            }
+
+            // Particle Effects & Scoring
+            handleDriftEffects(drifting, slipAngle, dt);
+        }
+
+        // --- PARTICLE SYSTEM (TIRE SMOKE) ---
+        const smokeParticles = [];
+        const smokeGeo = new THREE.PlaneGeometry(1, 1);
+        const smokeMat = new THREE.MeshBasicMaterial({ 
+            color: 0xdddddd, 
+            transparent: true, 
+            opacity: 0.5, 
+            depthWrite: false 
+        });
+
+        function spawnSmoke(position) {
+            const mesh = new THREE.Mesh(smokeGeo, smokeMat.clone());
+            mesh.position.copy(position);
+            mesh.position.y = 0.2;
+            
+            // Random scatter
+            mesh.position.x += (Math.random() - 0.5) * 0.5;
+            mesh.position.z += (Math.random() - 0.5) * 0.5;
+            
+            mesh.rotation.z = Math.random() * Math.PI * 2;
+            scene.add(mesh);
+            
+            smokeParticles.push({
+                mesh: mesh,
+                life: 1.0,
+                scale: Math.random() * 0.5 + 1.0,
+                velocity: new THREE.Vector3(
+                    (Math.random() - 0.5) * 2,
+                    Math.random() * 2 + 1,
+                    (Math.random() - 0.5) * 2
+                )
+            });
+        }
+
+        function updateParticles(dt) {
+            for (let i = smokeParticles.length - 1; i >= 0; i--) {
+                const p = smokeParticles[i];
+                p.life -= dt * 1.5; // fade rate
+                
+                if (p.life <= 0) {
+                    scene.remove(p.mesh);
+                    p.mesh.material.dispose();
+                    smokeParticles.splice(i, 1);
+                    continue;
+                }
+                
+                p.mesh.position.add(p.velocity.clone().multiplyScalar(dt));
+                p.scale += dt * 3.0; // expand
+                p.mesh.scale.set(p.scale, p.scale, p.scale);
+                p.mesh.material.opacity = p.life * 0.5;
+                
+                // Billboard effect
+                p.mesh.quaternion.copy(camera.quaternion);
+            }
+        }
+
+        // --- SCORING SYSTEM ---
+        let driftTimer = 0;
+        const msgEl = document.getElementById('drift-msg');
+        const ptsEl = document.getElementById('drift-points');
+        const scoreDisplay = document.getElementById('score-display');
+        const comboDisplay = document.getElementById('combo-display');
+        const nitroBar = document.getElementById('nitro-bar');
+        const speedDisplay = document.getElementById('speed-display');
+
+        function handleDriftEffects(isDrifting, slipAngle, dt) {
+            if (isDrifting) {
+                GAME_STATE.driftActive = true;
+                driftTimer += dt;
+                
+                // Points calculation based on speed and angle
+                const points = (carPhysics.speed * slipAngle * 10 * dt);
+                GAME_STATE.driftPointsPool += points;
+                
+                // Spawn smoke at rear wheels
+                // Get rear wheel global positions
+                const rwL = new THREE.Vector3();
+                const rwR = new THREE.Vector3();
+                if(wheels.length > 0) {
+                    wheels[2].getWorldPosition(rwL);
+                    wheels[3].getWorldPosition(rwR);
+                    spawnSmoke(rwL);
+                    spawnSmoke(rwR);
+                }
+
+                // UI Updates for active drift
+                if (driftTimer > 0.5) {
+                    msgEl.style.opacity = '1';
+                    msgEl.style.transform = 'scale(1)';
+                    ptsEl.style.opacity = '1';
+                    
+                    if (GAME_STATE.driftPointsPool > 2000) msgEl.innerText = "INSANE DRIFT!";
+                    else if (GAME_STATE.driftPointsPool > 1000) msgEl.innerText = "AWESOME!";
+                    else msgEl.innerText = "GREAT DRIFT!";
+                    
+                    ptsEl.innerText = "+" + Math.floor(GAME_STATE.driftPointsPool * GAME_STATE.combo);
+                }
+
+            } else {
+                // Stopped drifting
+                if (GAME_STATE.driftActive) {
+                    GAME_STATE.driftActive = false;
+                    
+                    if (GAME_STATE.driftPointsPool > 50) {
+                        // Bank points
+                        GAME_STATE.score += Math.floor(GAME_STATE.driftPointsPool * GAME_STATE.combo);
+                        scoreDisplay.innerText = GAME_STATE.score.toLocaleString();
+                        
+                        // Increase combo
+                        GAME_STATE.combo += 0.2;
+                        comboDisplay.style.opacity = '1';
+                        comboDisplay.innerText = `x${GAME_STATE.combo.toFixed(1)} COMBO`;
+                    } else {
+                        // Drift too short, lose combo eventually
+                        setTimeout(()=>{ if(!GAME_STATE.driftActive) { GAME_STATE.combo = 1.0; comboDisplay.style.opacity = '0';} }, 2000);
+                    }
+                    
+                    GAME_STATE.driftPointsPool = 0;
+                    driftTimer = 0;
+                    
+                    // Hide messages
+                    msgEl.style.opacity = '0';
+                    msgEl.style.transform = 'scale(0.5)';
+                    ptsEl.style.opacity = '0';
+                }
+            }
+        }
+
+        // --- CAMERA UPDATE ---
+        const cameraOffset = new THREE.Vector3(0, 5, 12);
+        
+        function updateCamera() {
+            // Get ideal camera position relative to car
+            const idealPos = cameraOffset.clone();
+            idealPos.applyMatrix4(carGroup.matrixWorld);
+            
+            // Lerp camera position for smoothness
+            camera.position.lerp(idealPos, 0.1);
+            
+            // Look at slightly ahead of the car
+            const lookAtTarget = carGroup.position.clone();
+            
+            // Dynamic look ahead based on speed and heading
+            const fwDir = new THREE.Vector3(Math.sin(carPhysics.heading), 0, -Math.cos(carPhysics.heading));
+            lookAtTarget.add(fwDir.multiplyScalar(carPhysics.speed * 0.1));
+            
+            camera.lookAt(lookAtTarget);
+        }
+
+        // --- HUD UPDATE ---
+        function updateHUD() {
+            // Convert units (approx km/h)
+            const displaySpeed = Math.abs(Math.floor(carPhysics.speed * 3.6));
+            speedDisplay.innerText = displaySpeed;
+            
+            nitroBar.style.width = GAME_STATE.nitro + '%';
+            if (GAME_STATE.nitro < 20) nitroBar.classList.replace('from-blue-600', 'from-red-600');
+            else nitroBar.classList.replace('from-red-600', 'from-blue-600');
+        }
+
+
+        // --- INPUT HANDLING ---
+        window.addEventListener('keydown', (e) => {
+            if (!GAME_STATE.isRunning) return;
+            switch(e.code) {
+                case 'KeyW': case 'ArrowUp': INPUT.forward = true; break;
+                case 'KeyS': case 'ArrowDown': INPUT.backward = true; break;
+                case 'KeyA': case 'ArrowLeft': INPUT.left = true; break;
+                case 'KeyD': case 'ArrowRight': INPUT.right = true; break;
+                case 'Space': INPUT.handbrake = true; break;
+                case 'ShiftLeft': case 'ShiftRight': INPUT.boost = true; break;
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            switch(e.code) {
+                case 'KeyW': case 'ArrowUp': INPUT.forward = false; break;
+                case 'KeyS': case 'ArrowDown': INPUT.backward = false; break;
+                case 'KeyA': case 'ArrowLeft': INPUT.left = false; break;
+                case 'KeyD': case 'ArrowRight': INPUT.right = false; break;
+                case 'Space': INPUT.handbrake = false; break;
+                case 'ShiftLeft': case 'ShiftRight': INPUT.boost = false; break;
+            }
+        });
+
+        // Mobile touch controls setup
+        function bindTouchBtn(id, inputKey) {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); INPUT[inputKey] = true; });
+            el.addEventListener('touchend', (e) => { e.preventDefault(); INPUT[inputKey] = false; });
+            el.addEventListener('mousedown', (e) => { e.preventDefault(); INPUT[inputKey] = true; });
+            el.addEventListener('mouseup', (e) => { e.preventDefault(); INPUT[inputKey] = false; });
+            el.addEventListener('mouseleave', (e) => { e.preventDefault(); INPUT[inputKey] = false; });
+        }
+
+        bindTouchBtn('btn-left', 'left');
+        bindTouchBtn('btn-right', 'right');
+        bindTouchBtn('btn-gas', 'forward');
+        bindTouchBtn('btn-brake', 'backward');
+        bindTouchBtn('btn-drift', 'handbrake');
+        bindTouchBtn('btn-nitro', 'boost');
+
+        // Window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- MENU & INITIALIZATION ---
+        
+        // Car selection UI logic
+        document.querySelectorAll('.car-select-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Reset styling
+                document.querySelectorAll('.car-select-btn').forEach(b => {
+                    b.classList.remove('border-white', 'shadow-[0_0_15px_rgba(220,38,38,0.5)]');
+                    b.classList.add('border-transparent', 'opacity-70');
+                });
+                // Apply active styling
+                const target = e.currentTarget;
+                target.classList.remove('border-transparent', 'opacity-70');
+                target.classList.add('border-white');
+                
+                // Update config
+                carConfig.color = parseInt(target.getAttribute('data-color'));
+                carConfig.speedMult = parseFloat(target.getAttribute('data-speed'));
+                carConfig.handlingMult = parseFloat(target.getAttribute('data-handling'));
+            });
+        });
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+
+        function startGame() {
+            // Remove focus from the button so pressing Space (handbrake) doesn't click it again
+            if (document.activeElement) document.activeElement.blur(); 
+            
+            document.getElementById('main-menu').style.display = 'none';
+            document.getElementById('hud').classList.remove('hidden');
+            
+            if (GAME_STATE.isMobile || window.innerWidth < 768) {
+                document.getElementById('mobile-controls').classList.remove('hidden');
+            }
+            
+            buildCar();
+            GAME_STATE.isRunning = true;
+            GAME_STATE.score = 0;
+            GAME_STATE.combo = 1.0;
+            GAME_STATE.nitro = 100;
+            scoreDisplay.innerText = "0";
+            
+            // Reset input state just in case
+            for(let key in INPUT) INPUT[key] = false;
+        }
+
+        // --- MAIN GAME LOOP ---
+        const clock = new THREE.Clock();
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const dt = Math.min(clock.getDelta(), 0.1); // Cap dt to prevent physics explosions on lag
+            
+            if (GAME_STATE.isRunning) {
+                updatePhysics(dt);
+                updateParticles(dt);
+                updateCamera();
+                updateHUD();
+            } else {
+                // Slow rotation in menu
+                if(carGroup) {
+                    carGroup.rotation.y += dt * 0.5;
+                }
+            }
+            
+            renderer.render(scene, camera);
+        }
+
+        // --- APP START ---
+        window.onload = () => {
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            
+            // Build a default car for the menu background
+            buildCar();
+            carGroup.position.set(0, 0, 0); // Center for menu
+            camera.position.set(5, 3, 8);
+            camera.lookAt(0, 0, 0);
+            
+            animate();
+        };
+
+    </script>
+</body>
+</html>
