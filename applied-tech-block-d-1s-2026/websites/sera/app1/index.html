@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors</title>
+  
+  <style>
+    /* STYLING THE BODY: Centers everything on the user's screen */
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f0f4f8; /* CHANGEABLE: Background color */
+    }
+
+    /* MAIN CONTAINER: White card holding the app elements */
+    .app-container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    /* BUTTON STYLING: Shapes and sizes the player choice buttons */
+    .btn {
+      font-size: 1.5rem;
+      padding: 10px 20px;
+      margin: 10px 5px;
+      cursor: pointer;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background-color: #ffffff; /* CHANGEABLE: Button background color */
+      transition: transform 0.1s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05); /* Slightly zooms button on mouse hover */
+    }
+
+    /* SCORE BOARD: Area displaying current points */
+    .score-board {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 20px;
+      color: #333;
+    }
+
+    /* RESULT TEXT: Displays who won the current round */
+    #result-text {
+      font-size: 1.1rem;
+      margin-top: 15px;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER: Visual box holding all elements -->
+  <div class="app-container">
+    <h1>Rock, Paper, Scissors</h1>
+    <p>Choose your move:</p>
+
+    <!-- USER CHOICE BUTTONS: Clicking calls the play() function -->
+    <div>
+      <button class="btn" onclick="play('rock')">🪨 Rock</button>
+      <button class="btn" onclick="play('paper')">📄 Paper</button>
+      <button class="btn" onclick="play('scissors')">✂️ Scissors</button>
+    </div>
+
+    <!-- RESULT DISPLAY: JS updates this text after each round -->
+    <div id="result-text">Make your move!</div>
+
+    <!-- SCORE BOARD: Tracks wins, losses, and ties -->
+    <div class="score-board">
+      Wins: <span id="wins">0</span> | 
+      Losses: <span id="losses">0</span> | 
+      Ties: <span id="ties">0</span>
+    </div>
+  </div>
+
+  <script>
+    // SCORE VARIABLES: Track total points earned during the session
+    let wins = 0;
+    let losses = 0;
+    let ties = 0;
+
+    // MAIN GAME FUNCTION: Runs every time a user clicks a button
+    function play(userChoice) {
+      // ARRAY: List of possible moves for the computer
+      const choices = ['rock', 'paper', 'scissors'];
+      
+      // RANDOM CHOICE: Picks 0, 1, or 2 randomly from the choices array
+      const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+
+      let result = "";
+
+      // GAME LOGIC: Check for Tie, Win, or Loss
+      if (userChoice === computerChoice) {
+        result = `It's a tie! You both chose ${userChoice}.`;
+        ties++;
+      } else if (
+        (userChoice === 'rock' && computerChoice === 'scissors') ||
+        (userChoice === 'paper' && computerChoice === 'rock') ||
+        (userChoice === 'scissors' && computerChoice === 'paper')
+      ) {
+        result = `You win! ${userChoice} beats ${computerChoice}.`;
+        wins++;
+      } else {
+        result = `You lose! ${computerChoice} beats ${userChoice}.`;
+        losses++;
+      }
+
+      // UPDATE DISPLAY: Inject the results and updated scores into the HTML page
+      document.getElementById('result-text').innerText = result;
+      document.getElementById('wins').innerText = wins;
+      document.getElementById('losses').innerText = losses;
+      document.getElementById('ties').innerText = ties;
+    }
+  </script>
+</body>
+</html>

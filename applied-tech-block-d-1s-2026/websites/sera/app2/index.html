@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Unicorn Pet</title>
+  <style>
+    /* CENTERS THE APP ON THE SCREEN WITH A SOFT PASTEL PURPLE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f3e8ff; /* LIGHT PURPLE BACKGROUND */
+      color: #4a3e56;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .pet-card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(160, 130, 200, 0.15);
+      text-align: center;
+      max-width: 380px;
+      width: 90%;
+      border: 2px solid #e9d5ff;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      margin-top: 0;
+      color: #7e22ce;
+      font-size: 1.8rem;
+    }
+
+    /* PET DISPLAY AREA WITH UNICORN EMOJI */
+    .pet-avatar {
+      font-size: 5rem;
+      margin: 15px 0;
+      transition: transform 0.2s ease;
+    }
+
+    /* STAT CONTAINER AND PROGRESS BARS */
+    .stat-group {
+      margin: 15px 0;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      color: #6b21a8;
+    }
+
+    .bar-background {
+      width: 100%;
+      height: 16px;
+      background-color: #f3f4f6;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* PASTEL STAT BAR COLORS: LIGHT PINK, LIGHT BLUE, LIGHT PURPLE */
+    #hunger-bar { background-color: #fbcfe8; }    /* LIGHT PINK */
+    #happiness-bar { background-color: #bae6fd; } /* LIGHT BLUE */
+    #energy-bar { background-color: #e9d5ff; }    /* LIGHT PURPLE */
+
+    /* ACTION BUTTON LAYOUT */
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #4c1d95;
+      transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+      transform: scale(1.03);
+    }
+
+    /* PASTEL ACTION BUTTON BACKGROUNDS */
+    .btn-feed { background-color: #fbcfe8; } /* LIGHT PINK */
+    .btn-play { background-color: #bae6fd; } /* LIGHT BLUE */
+    .btn-sleep { background-color: #e9d5ff; } /* LIGHT PURPLE */
+
+    /* STATUS MESSAGE DISPLAY */
+    #status-text {
+      margin-top: 15px;
+      font-style: italic;
+      min-height: 24px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE PET CARD: Main interface for the virtual pet -->
+  <div class="pet-card">
+    <h1>✨ Magical Unicorn</h1>
+
+    <!-- THE PET AVATAR: Displays the unicorn emoji -->
+    <div class="pet-avatar" id="pet-avatar">🦄</div>
+
+    <!-- STATS AREA: Pastel progress bars for hunger, happiness, and energy -->
+    <div class="stat-group">
+      <div class="stat-label">
+        <span>Hunger</span>
+        <span id="hunger-val">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="hunger-bar"></div>
+      </div>
+    </div>
+
+    <div class="stat-group">
+      <div class="stat-label">
+        <span>Happiness</span>
+        <span id="happiness-val">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="happiness-bar"></div>
+      </div>
+    </div>
+
+    <div class="stat-group">
+      <div class="stat-label">
+        <span>Energy</span>
+        <span id="energy-val">100%</span>
+      </div>
+      <div class="bar-background">
+        <div class="bar-fill" id="energy-bar"></div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS: Allows feeding, playing, and resting -->
+    <div class="actions">
+      <button class="btn btn-feed" onclick="feedPet()">🍰 Feed</button>
+      <button class="btn btn-play" onclick="playPet()">🎨 Play</button>
+      <button class="btn btn-sleep" onclick="sleepPet()">⭐ Sleep</button>
+    </div>
+
+    <!-- STATUS DISPLAY: Dynamic text alerts -->
+    <div id="status-text">Your unicorn is sparkling with energy!</div>
+  </div>
+
+  <script>
+    // PET STATE VARIABLES: Tracks percentages between 0 and 100
+    let hunger = 100;
+    let happiness = 100;
+    let energy = 100;
+
+    // HELPER FUNCTION: Keeps stat values within valid boundaries (0 to 100)
+    function clamp(value) {
+      return Math.min(100, Math.max(0, value));
+    }
+
+    // UPDATE UI: Syncs current state variables with the HTML elements
+    function updateDisplay() {
+      hunger = clamp(hunger);
+      happiness = clamp(happiness);
+      energy = clamp(energy);
+
+      // Update percent text
+      document.getElementById('hunger-val').innerText = `${hunger}%`;
+      document.getElementById('happiness-val').innerText = `${happiness}%`;
+      document.getElementById('energy-val').innerText = `${energy}%`;
+
+      // Update bar fill widths
+      document.getElementById('hunger-bar').style.width = `${hunger}%`;
+      document.getElementById('happiness-bar').style.width = `${happiness}%`;
+      document.getElementById('energy-bar').style.width = `${energy}%`;
+
+      // Swap emoji state based on overall health
+      const avatar = document.getElementById('pet-avatar');
+      if (hunger === 0 || happiness === 0 || energy === 0) {
+        avatar.innerText = "😴";
+      } else if (hunger < 30 || happiness < 30) {
+        avatar.innerText = "🥺";
+      } else {
+        avatar.innerText = "🦄";
+      }
+    }
+
+    // ACTION FUNCTIONS: Adjust values when user interacts
+    function feedPet() {
+      if (hunger >= 100) {
+        document.getElementById('status-text').innerText = "Your unicorn is completely full!";
+        return;
+      }
+      hunger += 20;
+      energy -= 5;
+      document.getElementById('status-text').innerText = "Yum! You fed your unicorn a sweet treat.";
+      updateDisplay();
+    }
+
+    function playPet() {
+      if (energy < 15) {
+        document.getElementById('status-text').innerText = "Your unicorn is too tired to play!";
+        return;
+      }
+      happiness += 20;
+      hunger -= 15;
+      energy -= 15;
+      document.getElementById('status-text').innerText = "Yay! You played under the rainbow.";
+      updateDisplay();
+    }
+
+    function sleepPet() {
+      if (energy >= 100) {
+        document.getElementById('status-text').innerText = "Your unicorn is wide awake!";
+        return;
+      }
+      energy += 30;
+      hunger -= 10;
+      document.getElementById('status-text').innerText = "Zzz... Your unicorn is resting nicely.";
+      updateDisplay();
+    }
+
+    // GAME LOOP: Decreases stats slightly every 3 seconds
+    setInterval(() => {
+      hunger -= 3;
+      happiness -= 2;
+      energy -= 1;
+
+      if (hunger < 0) hunger = 0;
+      if (happiness < 0) happiness = 0;
+      if (energy < 0) energy = 0;
+
+      updateDisplay();
+    }, 3000);
+
+    // INITIAL DISPLAY UPDATE
+    updateDisplay();
+  </script>
+</body>
+</html>

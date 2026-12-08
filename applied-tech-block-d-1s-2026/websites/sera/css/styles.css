@@ -1,0 +1,470 @@
+/* ==========================
+   Font styles START
+   ========================== */
+
+ /* Import font styles from Google Fonts */
+ @import url('https://fonts.googleapis.com/css2?family=Asap+Condensed:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap');
+
+ /* FONT BODY TEXT Merriweather CSS classes */
+ .merriweather-light {
+   font-family: "Merriweather", serif;
+   font-weight: 300;
+   font-style: normal;
+ }
+ 
+ .merriweather-regular {
+   font-family: "Merriweather", serif;
+   font-weight: 400;
+   font-style: normal;
+ }
+ 
+ .merriweather-bold {
+   font-family: "Merriweather", serif;
+   font-weight: 700;
+   font-style: normal;
+ }
+ 
+ .merriweather-light-italic {
+   font-family: "Merriweather", serif;
+   font-weight: 300;
+   font-style: italic;
+ }
+ 
+ .merriweather-regular-italic {
+   font-family: "Merriweather", serif;
+   font-weight: 400;
+   font-style: italic;
+ }
+
+ /* FONT HEADLINE TEXT Asap Condensed CSS classes */
+ .asap-condensed-light {
+   font-family: "Asap Condensed", sans-serif;
+   font-weight: 300;
+   font-style: normal;
+ }
+ 
+ .asap-condensed-regular {
+   font-family: "Asap Condensed", sans-serif;
+   font-weight: 400;
+   font-style: normal;
+ }
+ 
+ .asap-condensed-medium {
+   font-family: "Asap Condensed", sans-serif;
+   font-weight: 500;
+   font-style: normal;
+ }
+ 
+ .asap-condensed-semibold {
+   font-family: "Asap Condensed", sans-serif;
+   font-weight: 600;
+   font-style: normal;
+ }
+ 
+/* ==========================
+   Font styles END
+   ========================== */
+
+/* =====================
+    Link Styles START
+    ==================== */
+
+    a {
+        text-decoration: none;
+        color: rgb(40, 43, 123)
+    }
+
+        a:hover {
+            color: rgb(235, 144, 220);
+    }
+
+/* =====================
+    Link Styles END
+    ==================== */
+
+/* =====================
+    Heading and Paragraph Styles START
+    ==================== */
+
+    h1 {font-size: 6rem;}
+    h2 {font-size: 5rem;}
+    h3 {font-size: 4rem;}
+    h4 {font-size: 3rem;}
+    h5 {font-size: 2rem;}
+    h6 {font-size: 1.6rem;}
+
+    h1, h2, h3, h4, h5, h6 {
+        font-family: "Merryweather", serif;
+        font-weight: 400;
+        font-style: normal;
+        padding: 0;
+        margin: 0;
+    }
+
+p {
+    font-family: "Merryweather", serif;
+    font-weight: 300;
+    font-size: 1rem;
+    line-height: 1.75;
+    padding: 0;
+    margin: 0 0 20px 0;
+}
+
+/* =====================
+    Heading and Paragraph Styles END
+    ==================== */
+
+/* =====================
+    Button Styles START
+    ==================== */
+
+    .action_btn {
+        background-color: rgb(52, 54, 93);
+        box-shadow: 0px 0px 3px 3px rgb(0, 0, 0, 0.1);
+        font-family: "Asap Condensed", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        text-decoration: none;
+        font-size: 1.2rem;
+        color: white;
+        padding: 7px 17px 7px 17px;
+        border: none;
+        outline: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+
+    .action_btn:hover {
+        background-color: rgb(255, 213, 249);
+        color: black
+    }
+/* =====================
+    Button Styles END
+    ==================== */
+
+/* =====================
+    Background Images START
+    ==================== */
+
+    body {
+        display: flex;
+        flex-direction: column; /* Stacks children vertically */
+        min-height: 100vh; /* Ensures body is at least 100% of screen height */
+    }
+
+    .bg-home {
+        background-image: url("../img/home-background.jpg");
+        height: 100%;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-attachment: fixed;
+    }
+
+/* =====================
+    Background Images END
+    ==================== */
+
+/* =====================
+    Navbar START
+    ==================== */
+
+    .nav-container {
+        background-color: rgb(52, 54, 93);
+        box-shadow: 0px 0px 10px 10px rgb(0,0,0,0.4);
+        font-size: 1.2rem;
+        font-family: "Asap Condensed", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        height: 60px;
+        width: 100%;
+        position: sticky;
+        top: 0;
+    }
+
+    .navbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 90%;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .navbar ul {
+        display: flex;
+    }
+
+    .nav-container .navbar {
+        justify-content: space-between;
+    }
+
+    .navbar h2 {
+        padding: 0px;
+        margin:0;
+    }
+
+    .navbar ul li {
+        list-style-type: none;
+    }
+
+    .nav-container .navbar ul li {
+        padding: 0px;
+        margin: 0 20px;
+    }
+
+    .navbar a {
+        color: rgb(255, 255, 255);
+        text-decoration: none;
+    }
+
+    .navbar a:hover {
+        color: rgb(255, 213, 249);
+    }
+
+    @media screen and (min-width: 390px) and (max-width: 767px) {
+        .nav-container {
+            height: auto;
+        }
+
+        .nav-container .navbar {
+            flex-direction: column;
+        }
+    }
+/* =====================
+    Navbar END
+    ==================== */
+
+/* =====================
+    Home Page and Sub Page Customers START
+    ==================== */
+
+    .homepage-container {
+        background-color: rgb(255, 255, 255, 0.0);
+        color: rgb(19, 12, 52);
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .homepage-container h1 {
+        margin: 150px 0 -10px 0;
+    }
+
+    .subpage-container {
+        background-color: rgb(255, 255, 255, 0.5);
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .subpage-container {
+        flex-grow: 1; /* Tells this element to grow and fill all leftover space */
+    }
+
+    .grid-container {
+        display: flex;
+        justify-content: center;
+    }
+
+    .grid-cards {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-gap: 20px
+    }
+
+    .grid-card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgb(0, 0, 0, 0.25);
+        color: white;
+        height: 100px;
+        border-radius: 20px;
+        font-family: "Merriweather", serif;
+        font-weight: 500;
+        font-style: normal;
+        font-size: Irem;
+    }
+
+    .grid-cards a:hover {
+        background-color: #66666666;
+        border-radius: 20px;
+    }
+
+
+
+
+
+
+/* =====================
+    Home Page and Sub Page Customers END
+    ==================== */
+
+/* =====================
+    Sub Page Content Styles START
+    ==================== */
+
+    .subpage-content {
+        width: 60%;
+        height: 100%;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .photo {
+        width: 100%;
+        border-radius: 20px;
+    }
+    .subpage-content details {
+        background-color: rgb(255, 255, 255, 0.35);
+        border: 1px solid #ffffff;
+        border-radius: 10px;
+        margin-bottom: 5px; /* Space between each FAQ item */
+    }
+
+    .subpage-content summary {
+        padding: 20px; /* Gives it spacing like a button */
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: #333333;
+        cursor: pointer; /* Changes the mouse to a pointer on hover */
+        outline: none;
+        list-style-type: ''; /* Replaces the default triangle with an symbol */
+    }
+
+    .subpage-content summary:hover {
+        background-color: rgb(255, 255, 255, 0.5);
+        border-radius: 10px;
+    }
+
+    .subpage-content details p {
+        padding: 10px; /* Adds padding to the bottom and sides, but not to the top */
+        line-height: 1.6rem; /* Makes the paragraph easier to read */
+        color: #555555;
+    }
+.subpage-content h2 {
+        font-size: 1.5rem;
+        color: #333333;
+        padding-bottom: 5px;
+        margin-top: 1.5rem; /* Adds space above new sections */
+    }
+
+    .subpage-content ul {
+        list-style: none; /* Removes the bullets */
+        padding-left: 0; /* Removes the default browser indentation */
+    }
+
+    .subpage-content li {
+        background-color: rgb(255, 255, 255, 0.35); /* A light background for the card */
+        border: 1px solid #ffffff;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 10px;
+        line-height: 1.5;
+        font-size: 1.1rem;
+    }
+
+    .subpage-content li a {
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: rgb(40, 43, 123);
+        text-decoration: none;
+    }
+
+    .subpage-content li a:hover {
+        text-decoration: underline;
+    }
+
+    .subpage-content iframe {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+    }
+
+    .subpage-content form {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+    }
+
+    .subpage-content input,
+    .subpage-content textarea {
+        padding: 12px;
+        border: 1px solid #ffffff;
+        border-radius: 10px;
+        background-color: rgb(255, 255, 255, 0.5);
+        font-family: "Merriweather", serif;
+        font-size: 1rem;
+    }
+
+    .subpage-content input,
+    .subpage-content textarea,
+    .subpage-content select {
+        padding: 12px;
+        border: 1px solid #ffffff;
+        border-radius: 10px;
+        background-color: rgb(255, 255, 255, 0.5);
+        font-family: "Merriweather", serif;
+        font-size: 1rem;
+        color: #333333;
+    }
+
+     input[type="submit"] {
+            width: 100%;
+            background-color: rgb(52, 54, 93);
+            color: #ffffff;
+            box-shadow: 0px 0px 3px 3px rgb(0, 0, 0, 0.1);
+            font-family: "Asap Condensed", sans-serif;
+            font-weight: 500;
+            font-style: normal;
+            text-decoration: none;
+            font-size: 1.2rem;
+            padding: 20px 20px;
+            margin: 10px 0px 20px 0px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color:  rgb(255, 213, 249);
+            color: rgb(0, 0, 0);
+        }
+/* =====================
+    Sub Page Content Styles END
+    ==================== */
+
+/* =====================
+    Footer Styles START
+    ==================== */
+
+    .footer-container {
+        background-color: black;
+        height: 40px;
+        width: 100%;
+        padding: 20px, 0px, 10px, 0px;
+    }
+
+    .footer-content {
+        text-align: center;
+        color: white;
+        font-size: 0.8rem;
+        font-family: "Merriweather", serif;
+        font-weight: 300;
+        font-style: normal;
+    }
+
+
+/* =====================
+    Footer Styles END
+    ==================== */

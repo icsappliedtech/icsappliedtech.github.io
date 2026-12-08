@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supermarket Shopping Game</title>
+  <style>
+    /* PAGE LAYOUT: Centers content and sets a cheerful background color */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f0fdf4; /* Light fresh green */
+      color: #1f2937;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* MAIN CONTAINER: Responsive card layout for store and cart */
+    .store-container {
+      max-width: 800px;
+      width: 100%;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      border: 2px solid #bbf7d0;
+    }
+
+    /* MAIN TITLE */
+    h1 {
+      text-align: center;
+      color: #166534;
+      margin-top: 0;
+    }
+
+    /* SECTION HEADINGS */
+    h2 {
+      color: #15803d;
+      border-bottom: 2px solid #dcfce7;
+      padding-bottom: 8px;
+    }
+
+    /* PRODUCT GRID: Displays fruits in neat responsive columns */
+    .fruit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    /* INDIVIDUAL PRODUCT CARD */
+    .fruit-card {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .fruit-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .fruit-emoji {
+      font-size: 3rem;
+      margin-bottom: 8px;
+    }
+
+    .fruit-name {
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .fruit-price {
+      color: #059669;
+      font-weight: bold;
+      margin: 5px 0 10px 0;
+    }
+
+    /* ADD TO CART BUTTON */
+    .add-btn {
+      background-color: #22c55e;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 0.2s ease;
+    }
+
+    .add-btn:hover {
+      background-color: #16a34a;
+    }
+
+    /* SHOPPING CART SECTION */
+    .cart-section {
+      background-color: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* CART ITEM LIST STYLING */
+    .cart-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .empty-msg {
+      color: #94a3b8;
+      font-style: italic;
+      text-align: center;
+    }
+
+    /* CART TOTAL & CLEAR BUTTON */
+    .cart-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .clear-btn {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .clear-btn:hover {
+      background-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="store-container">
+    <h1>🛒 Fresh Fruit Supermarket</h1>
+
+    <!-- STORE SECTION: Displays all available fruits to buy -->
+    <h2>Available Produce</h2>
+    <div class="fruit-grid">
+      
+      <div class="fruit-card">
+        <div class="fruit-emoji">🍎</div>
+        <div class="fruit-name">Apple</div>
+        <div class="fruit-price">$1.50</div>
+        <button class="add-btn" onclick="addToCart('Apple', 1.50)">Add to Cart</button>
+      </div>
+
+      <div class="fruit-card">
+        <div class="fruit-emoji">🍌</div>
+        <div class="fruit-name">Banana</div>
+        <div class="fruit-price">$0.75</div>
+        <button class="add-btn" onclick="addToCart('Banana', 0.75)">Add to Cart</button>
+      </div>
+
+      <div class="fruit-card">
+        <div class="fruit-emoji">🥝</div>
+        <div class="fruit-name">Kiwi</div>
+        <div class="fruit-price">$2.00</div>
+        <button class="add-btn" onclick="addToCart('Kiwi', 2.00)">Add to Cart</button>
+      </div>
+
+      <div class="fruit-card">
+        <div class="fruit-emoji">🥭</div>
+        <div class="fruit-name">Mango</div>
+        <div class="fruit-price">$2.50</div>
+        <button class="add-btn" onclick="addToCart('Mango', 2.50)">Add to Cart</button>
+      </div>
+
+      <div class="fruit-card">
+        <div class="fruit-emoji">🍇</div>
+        <div class="fruit-name">Grapes</div>
+        <div class="fruit-price">$3.00</div>
+        <button class="add-btn" onclick="addToCart('Grapes', 3.00)">Add to Cart</button>
+      </div>
+
+    </div>
+
+    <!-- CART SECTION: Itemized list and dynamic running total -->
+    <div class="cart-section">
+      <h2>Your Cart</h2>
+      <ul class="cart-list" id="cart-items">
+        <li class="empty-msg">Your shopping cart is currently empty.</li>
+      </ul>
+
+      <div class="cart-footer">
+        <div>Total: $<span id="cart-total">0.00</span></div>
+        <button class="clear-btn" onclick="clearCart()">Empty Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ARRAY: Holds all items added to the cart as objects
+    let cart = [];
+
+    // FUNCTION: Adds selected fruit to cart array and updates screen
+    function addToCart(fruitName, price) {
+      // Check if item is already in cart
+      const existingItem = cart.find(item => item.name === fruitName);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ name: fruitName, price: price, quantity: 1 });
+      }
+
+      updateCartUI();
+    }
+
+    // FUNCTION: Clears all items from cart array
+    function clearCart() {
+      cart = [];
+      updateCartUI();
+    }
+
+    // FUNCTION: Re-renders the shopping cart list and calculates total
+    function updateCartUI() {
+      const cartList = document.getElementById('cart-items');
+      const cartTotalDisplay = document.getElementById('cart-total');
+
+      // Clear current list DOM elements
+      cartList.innerHTML = '';
+
+      // Check if cart is empty
+      if (cart.length === 0) {
+        cartList.innerHTML = '<li class="empty-msg">Your shopping cart is currently empty.</li>';
+        cartTotalDisplay.innerText = '0.00';
+        return;
+      }
+
+      let totalCost = 0;
+
+      // Loop through cart array to build HTML list elements dynamically
+      cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        totalCost += itemTotal;
+
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        li.innerHTML = `
+          <span><strong>${item.name}</strong> x${item.quantity}</span>
+          <span>$${itemTotal.toFixed(2)}</span>
+        `;
+        cartList.appendChild(li);
+      });
+
+      // Update total display (formatted to 2 decimal places)
+      cartTotalDisplay.innerText = totalCost.toFixed(2);
+    }
+  </script>
+</body>
+</html>

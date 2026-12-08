@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Set explicit viewport scale for proper mobile rendering -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supermarket Shopping Game</title>
+  <style>
+    /* RESET & BASE STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0fdf4; /* Light fresh green */
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      /* Prevent bottom navigation bar from overlapping content */
+      padding-bottom: 70px;
+    }
+
+    /* MAIN CONTAINER: Single column vertical layout */
+    .store-container {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin: 0 auto;
+    }
+
+    /* MAIN TITLE */
+    header {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    header h1 {
+      color: #166534;
+      font-size: 1.6rem;
+    }
+
+    /* SECTION HEADINGS */
+    h2 {
+      color: #15803d;
+      font-size: 1.25rem;
+      border-bottom: 2px solid #dcfce7;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* MAIN CARD CONTAINERS */
+    .store-card, .cart-section {
+      background: #ffffff;
+      width: 100%;
+      padding: 20px 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      border: 2px solid #bbf7d0;
+    }
+
+    /* PRODUCT GRID: 2 Columns on Mobile */
+    .fruit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    /* INDIVIDUAL PRODUCT CARD */
+    .fruit-card {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fruit-emoji {
+      font-size: 2.75rem;
+      margin-bottom: 4px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .fruit-name {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .fruit-price {
+      color: #059669;
+      font-weight: bold;
+      margin: 4px 0 10px 0;
+      font-size: 0.95rem;
+    }
+
+    /* TOUCH-OPTIMIZED ADD TO CART BUTTON */
+    .add-btn {
+      background-color: #22c55e;
+      color: white;
+      border: none;
+      padding: 10px 8px;
+      min-height: 48px; /* Touch-target optimized */
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .add-btn:active {
+      background-color: #16a34a;
+      transform: scale(0.98);
+    }
+
+    /* CART SECTION */
+    .cart-section {
+      background-color: #ffffff;
+    }
+
+    /* CART ITEM LIST STYLING */
+    .cart-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 1rem;
+    }
+
+    .empty-msg {
+      color: #94a3b8;
+      font-style: italic;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    /* CART TOTAL & CLEAR BUTTON */
+    .cart-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 2px solid #f1f5f9;
+    }
+
+    .total-display {
+      font-size: 1.25rem;
+      font-weight: bold;
+      text-align: center;
+      color: #166534;
+    }
+
+    .clear-btn {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      min-height: 48px; /* Touch target optimization */
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .clear-btn:active {
+      background-color: #dc2626;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: #ffffff;
+      border-top: 1px solid #bbf7d0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      text-decoration: none;
+      gap: 2px;
+    }
+
+    .nav-item.active {
+      color: #16a34a;
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+    }
+
+    /* TABLET/DESKTOP BREAKPOINT ENHANCEMENT */
+    @media (min-width: 480px) {
+      .fruit-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .cart-footer {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .clear-btn {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="store-container">
+    <header>
+      <h1>🛒 Fresh Fruit Supermarket</h1>
+    </header>
+
+    <!-- STORE PRODUCE CARD -->
+    <section class="store-card">
+      <h2>Available Produce</h2>
+      <div class="fruit-grid">
+        
+        <div class="fruit-card">
+          <div class="fruit-emoji">🍎</div>
+          <div class="fruit-name">Apple</div>
+          <div class="fruit-price">$1.50</div>
+          <button class="add-btn" onclick="addToCart('Apple', 1.50)">Add to Cart</button>
+        </div>
+
+        <div class="fruit-card">
+          <div class="fruit-emoji">🍌</div>
+          <div class="fruit-name">Banana</div>
+          <div class="fruit-price">$0.75</div>
+          <button class="add-btn" onclick="addToCart('Banana', 0.75)">Add to Cart</button>
+        </div>
+
+        <div class="fruit-card">
+          <div class="fruit-emoji">🥝</div>
+          <div class="fruit-name">Kiwi</div>
+          <div class="fruit-price">$2.00</div>
+          <button class="add-btn" onclick="addToCart('Kiwi', 2.00)">Add to Cart</button>
+        </div>
+
+        <div class="fruit-card">
+          <div class="fruit-emoji">🥭</div>
+          <div class="fruit-name">Mango</div>
+          <div class="fruit-price">$2.50</div>
+          <button class="add-btn" onclick="addToCart('Mango', 2.50)">Add to Cart</button>
+        </div>
+
+        <div class="fruit-card">
+          <div class="fruit-emoji">🍇</div>
+          <div class="fruit-name">Grapes</div>
+          <div class="fruit-price">$3.00</div>
+          <button class="add-btn" onclick="addToCart('Grapes', 3.00)">Add to Cart</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CART SECTION -->
+    <section class="cart-section">
+      <h2>Your Cart</h2>
+      <ul class="cart-list" id="cart-items">
+        <li class="empty-msg">Your shopping cart is currently empty.</li>
+      </ul>
+
+      <div class="cart-footer">
+        <div class="total-display">Total: $<span id="cart-total">0.00</span></div>
+        <button class="clear-btn" onclick="clearCart()">Empty Cart</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <a href="#" class="nav-item active">
+      <span class="nav-icon">🛒</span>
+      <span>Shop</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">📋</span>
+      <span>Deals</span>
+    </a>
+    <a href="#" class="nav-item">
+      <span class="nav-icon">👤</span>
+      <span>Account</span>
+    </a>
+  </nav>
+
+  <script>
+    // ARRAY: Holds all items added to the cart as objects
+    let cart = [];
+
+    // FUNCTION: Adds selected fruit to cart array and updates screen
+    function addToCart(fruitName, price) {
+      // Check if item is already in cart
+      const existingItem = cart.find(item => item.name === fruitName);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ name: fruitName, price: price, quantity: 1 });
+      }
+
+      updateCartUI();
+    }
+
+    // FUNCTION: Clears all items from cart array
+    function clearCart() {
+      cart = [];
+      updateCartUI();
+    }
+
+    // FUNCTION: Re-renders the shopping cart list and calculates total
+    function updateCartUI() {
+      const cartList = document.getElementById('cart-items');
+      const cartTotalDisplay = document.getElementById('cart-total');
+
+      // Clear current list DOM elements
+      cartList.innerHTML = '';
+
+      // Check if cart is empty
+      if (cart.length === 0) {
+        cartList.innerHTML = '<li class="empty-msg">Your shopping cart is currently empty.</li>';
+        cartTotalDisplay.innerText = '0.00';
+        return;
+      }
+
+      let totalCost = 0;
+
+      // Loop through cart array to build HTML list elements dynamically
+      cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        totalCost += itemTotal;
+
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        li.innerHTML = `
+          <span><strong>${item.name}</strong> x${item.quantity}</span>
+          <span>$${itemTotal.toFixed(2)}</span>
+        `;
+        cartList.appendChild(li);
+      });
+
+      // Update total display (formatted to 2 decimal places)
+      cartTotalDisplay.innerText = totalCost.toFixed(2);
+    }
+  </script>
+</body>
+</html>
