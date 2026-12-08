@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <style>
+    /* -------------------------------------------------------------
+       GLOBAL STYLES & LAYOUT (MOBILE-FIRST VERTICAL COLUMN)
+       ------------------------------------------------------------- */
+    /* BOX SIZING RESET FOR CONSISTENT SIZING ON MOBILE DEVICES */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* CENTERS THE APP CONTAINER IN A SINGLE VERTICAL COLUMN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 16px 110px 16px; /* Bottom padding keeps content clear of the fixed nav bar */
+    }
+
+    /* CARD CONTAINER: EXPANDS TO FIT MOBILE SCREENS UP TO 400PX */
+    .app-card {
+      background: #ADD8E6;
+      padding: 30px 24px;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+      margin-top: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      font-size: 1.8rem;
+    }
+
+    /* MODE INDICATOR BADGE */
+    .mode-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1rem;
+      margin-bottom: 20px;
+      color: white;
+      background-color: #ff5252; /* Default Work Color */
+    }
+
+    /* -------------------------------------------------------------
+       THE DISPLAY AREA: Where timer numbers appear
+       ------------------------------------------------------------- */
+    .timer-display {
+      font-size: 4.5rem;
+      font-weight: bold;
+      color: #2c3e50;
+      margin: 20px 0;
+      letter-spacing: 2px;
+    }
+
+    /* -------------------------------------------------------------
+       MOBILE BOTTOM NAVIGATION BAR & ENLARGED TOUCH BUTTONS
+       ------------------------------------------------------------- */
+    /* FIXED BAR THAT STAYS PINNED TO THE BOTTOM OF SMARTPHONE SCREENS */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      padding: 12px 16px;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    /* ENLARGED BUTTONS FOR EASY TOUCH TARGET TAPPING */
+    .bottom-nav button {
+      flex: 1;
+      max-width: 120px;
+      min-height: 54px; /* Accessible touch target height */
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bottom-nav button:active {
+      transform: scale(0.96);
+    }
+
+    /* START BUTTON */
+    #start-btn {
+      background-color: #2ecc71;
+      color: white;
+    }
+
+    #start-btn:hover {
+      background-color: #27ae60;
+    }
+
+    /* PAUSE BUTTON */
+    #pause-btn {
+      background-color: #f39c12;
+      color: white;
+    }
+
+    #pause-btn:hover {
+      background-color: #d68910;
+    }
+
+    /* RESET BUTTON */
+    #reset-btn {
+      background-color: #95a5a6;
+      color: white;
+    }
+
+    #reset-btn:hover {
+      background-color: #7f8c8d;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER (SINGLE VERTICAL COLUMN) -->
+  <div class="app-card">
+    <h1>Pomodoro Timer hehe</h1>
+    
+    <!-- MODE DISPLAY (Work vs Break) -->
+    <div id="mode-badge" class="mode-badge">Work Session</div>
+
+    <!-- THE DISPLAY AREA: Shows remaining minutes and seconds -->
+    <div id="timer" class="timer-display">25:00</div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="bottom-nav">
+    <button id="start-btn">Start</button>
+    <button id="pause-btn">Pause</button>
+    <button id="reset-btn">Reset</button>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // CONSTANTS & STATE VARIABLES
+    // -------------------------------------------------------------
+    const WORK_TIME = 25 * 60; // 25 minutes converted into total seconds
+    const BREAK_TIME = 5 * 60; // 5 minutes converted into total seconds
+
+    // VARIABLE: Tracks total seconds left in current session
+    let timeRemaining = WORK_TIME;
+    
+    // VARIABLE: Stores the timer interval function reference
+    let timerInterval = null;
+
+    // VARIABLE: Tracks if current mode is 'work' or 'break'
+    let isWorkMode = true;
+
+    // HTML ELEMENTS: Selecting elements so JavaScript can control them
+    const timerDisplay = document.getElementById('timer');
+    const modeBadge = document.getElementById('mode-badge');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    // -------------------------------------------------------------
+    // HELPER FUNCTIONS
+    // -------------------------------------------------------------
+
+    // FUNCTION: Converts total seconds into MM:SS format on screen
+    function updateDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+
+      // Add leading zero to single digits (e.g. "05" instead of "5")
+      const formattedMinutes = String(minutes).padStart(2, '0');
+      const formattedSeconds = String(seconds).padStart(2, '0');
+
+      timerDisplay.textContent = `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    // FUNCTION: Switches session mode between Work and Break
+    function switchMode() {
+      isWorkMode = !isWorkMode; // Toggles boolean value
+      
+      if (isWorkMode) {
+        timeRemaining = WORK_TIME;
+        modeBadge.textContent = "Work Session";
+        modeBadge.style.backgroundColor = "#ff5252"; // Red background
+      } else {
+        timeRemaining = BREAK_TIME;
+        modeBadge.textContent = "Break Time!";
+        modeBadge.style.backgroundColor = "#3498db"; // Blue background
+      }
+      
+      updateDisplay();
+    }
+
+    // FUNCTION: The core countdown logic that runs every second
+    function tick() {
+      if (timeRemaining > 0) {
+        timeRemaining--;
+        updateDisplay();
+      } else {
+        // Stop timer when zero is reached and switch modes automatically
+        clearInterval(timerInterval);
+        timerInterval = null;
+        alert(isWorkMode ? "Work session over! Take a 5-minute break." : "Break over! Time to focus.");
+        switchMode();
+        startTimer(); // Auto-start the next phase
+      }
+    }
+
+    // -------------------------------------------------------------
+    // EVENT HANDLERS & LISTENERS
+    // -------------------------------------------------------------
+
+    // FUNCTION: Starts the countdown loop
+    function startTimer() {
+      // Prevent creating multiple intervals if Start is clicked repeatedly
+      if (timerInterval === null) {
+        timerInterval = setInterval(tick, 1000); // Calls tick() every 1000ms (1 second)
+      }
+    }
+
+    // FUNCTION: Pauses the timer
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null; // Reset variable so timer can start again later
+    }
+
+    // FUNCTION: Resets current timer back to initial state
+    function resetTimer() {
+      pauseTimer();
+      isWorkMode = true;
+      timeRemaining = WORK_TIME;
+      modeBadge.textContent = "Work Session";
+      modeBadge.style.backgroundColor = "#ff5252";
+      updateDisplay();
+    }
+
+    // ATTACH LISTENERS: Connect HTML buttons to JavaScript functions
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    // Initialize display when app loads
+    updateDisplay();
+  </script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haiku Generator</title>
+  <style>
+    /* -------------------------------------------------------------
+       GLOBAL STYLES & LAYOUT (MOBILE-FIRST VERTICAL COLUMN)
+       ------------------------------------------------------------- */
+    /* BOX SIZING RESET FOR CONSISTENT SIZING */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* MOBILE CONTAINER: CENTERS CONTENT IN A SINGLE VERTICAL COLUMN */
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #e0c3fc, #8ec5fc);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px 16px 100px 16px; /* Bottom padding keeps content visible above bottom nav */
+    }
+
+    /* CARD CONTAINER: EXPANDS TO FIT MOBILE SCREENS UP TO 420PX */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      margin-top: 20px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      color: #666666;
+      font-size: 0.95rem;
+      margin-bottom: 25px;
+    }
+
+    /* -------------------------------------------------------------
+       HAIKU POEM BOX
+       ------------------------------------------------------------- */
+    /* DISPLAY CONTAINER FOR THE GENERATED LINES */
+    .haiku-box {
+      background-color: #f9f9f9;
+      border-left: 5px solid #8e44ad;
+      padding: 24px 16px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+    }
+
+    .haiku-line {
+      font-size: 1.25rem;
+      color: #2c3e50;
+      margin: 12px 0;
+      font-style: italic;
+      line-height: 1.4;
+    }
+
+    /* -------------------------------------------------------------
+       MOBILE BOTTOM NAVIGATION BAR & ENLARGED TOUCH BUTTON
+       ------------------------------------------------------------- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      padding: 12px 16px;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    /* ENLARGED TOUCH TARGET BUTTON FOR MOBILE THUMBS */
+    .mobile-btn {
+      width: 100%;
+      max-width: 420px;
+      min-height: 54px; /* Large touch target for easy tapping */
+      background-color: #8e44ad;
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 10px rgba(142, 68, 173, 0.3);
+    }
+
+    .mobile-btn:hover {
+      background-color: #732d91;
+    }
+
+    .mobile-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- APP CONTAINER (SINGLE VERTICAL COLUMN) -->
+  <div class="app-card">
+    <h1>Haiku Generator</h1>
+    <div class="subtitle">5 - 7 - 5 Syllable Poetry Generator</div>
+
+    <!-- THE DISPLAY AREA: Where the three generated poem lines appear -->
+    <div class="haiku-box">
+      <p id="line1" class="haiku-line">Click below to start...</p>
+      <p id="line2" class="haiku-line"></p>
+      <p id="line3" class="haiku-line"></p>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <div class="bottom-nav">
+    <!-- ENLARGED BUTTON FOR EASY TOUCH TAPPING -->
+    <button class="mobile-btn" onclick="generateHaiku()">Generate Poem</button>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // DATA ARRAYS: Pre-counted phrases grouped by syllable structure
+    // -------------------------------------------------------------
+
+    // ARRAY: Phrases with exactly 5 syllables
+    const line1Options = [
+      "Silent autumn breeze",
+      "Green leaves in the wind",
+      "Soft rain falling down",
+      "Morning sun shines bright",
+      "Whispers in the dark",
+      "Cold winter arrives"
+    ];
+
+    // ARRAY: Phrases with exactly 7 syllables
+    const line2Options = [
+      "Dancing through the quiet night",
+      "Dancing gently on the trees",
+      "Warming up the frozen earth",
+      "Echoing across the lake",
+      "Stars are glowing in the sky",
+      "Rivers flow into the sea"
+    ];
+
+    // ARRAY: Phrases with exactly 5 syllables
+    const line3Options = [
+      "Peace surrounds us all",
+      "Nature wakes again",
+      "Time stands still today",
+      "Bringing joyful thoughts",
+      "Shadows fade away",
+      "World begins to sleep"
+    ];
+
+    // -------------------------------------------------------------
+    // HELPER FUNCTIONS
+    // -------------------------------------------------------------
+
+    // FUNCTION: Selects a random element from any given array
+    function getRandomPhrase(array) {
+      const randomIndex = Math.floor(Math.random() * array.length);
+      return array[randomIndex];
+    }
+
+    // FUNCTION: Assembles a full haiku and updates the web page
+    function generateHaiku() {
+      // Pick one random phrase for each line structure
+      const line1 = getRandomPhrase(line1Options);
+      const line2 = getRandomPhrase(line2Options);
+      const line3 = getRandomPhrase(line3Options);
+
+      // Update HTML elements with the newly selected text
+      document.getElementById('line1').textContent = line1;
+      document.getElementById('line2').textContent = line2;
+      document.getElementById('line3').textContent = line3;
+    }
+
+    // Automatically generate one haiku when the page finishes loading
+    generateHaiku();
+  </script>
+</body>
+</html>

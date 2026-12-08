@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nature Magic 8 Ball</title>
+  <style>
+    /* STYLING THE PAGE BACKGROUND AND ALIGNMENT */
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* APP HEADINGS & SUBTEXT */
+    h1 {
+      margin-bottom: 8px;
+      color: #1b5e20;
+      font-size: 2.2rem;
+    }
+
+    p {
+      color: #388e3c;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    /* STYLING THE QUESTION INPUT AREA */
+    .input-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 25px;
+    }
+
+    /* THE EARTHY TEXT BOX */
+    .question-input {
+      width: 280px;
+      padding: 14px 18px;
+      border-radius: 25px;
+      border: 3px solid #81c784;
+      background-color: #ffffff;
+      color: #1b5e20;
+      font-size: 1rem;
+      font-family: inherit;
+      text-align: center;
+      outline: none;
+      box-shadow: 0 4px 10px rgba(46, 125, 50, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    /* HIGHLIGHT THE TEXT BOX WHEN CLICKED */
+    .question-input:focus {
+      border-color: #2e7d32;
+      box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+    }
+
+    /* ERROR MESSAGE DISPLAY */
+    .error-message {
+      color: #c62828;
+      font-size: 0.9rem;
+      font-weight: bold;
+      height: 18px;
+    }
+
+    /* THE FOREST SPHERE CONTAINER */
+    .ball-container {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle at 35% 35%, #66bb6a, #1b5e20);
+      border-radius: 50%;
+      box-shadow: 0 12px 25px rgba(27, 94, 32, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+      border: 6px solid #a5d6a7;
+    }
+
+    /* INSIDE THE BALL: THE INNER WINDOW */
+    .ball-window {
+      width: 130px;
+      height: 130px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      border: 5px solid #c8e6c9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 15px;
+      box-shadow: inset 0 0 10px rgba(46, 125, 50, 0.2);
+    }
+
+    /* THE TEXT DISPLAY AREA */
+    .answer-text {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #2e7d32;
+      transition: opacity 0.3s ease;
+    }
+
+    /* SHAKE ANIMATION EFFECT */
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-10px, 5px) rotate(-8deg); }
+      40% { transform: translate(10px, -5px) rotate(8deg); }
+      60% { transform: translate(-10px, -5px) rotate(-5deg); }
+      80% { transform: translate(10px, 5px) rotate(5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE APP HEADER -->
+  <h1>🍃 Nature 8 Ball 🌲</h1>
+  <p>Whisper a question to the forest to reveal your answer! 🌿</p>
+
+  <!-- INPUT AREA FOR THE QUESTION -->
+  <div class="input-container">
+    <input type="text" id="userQuestion" class="question-input" placeholder="Ask your question here..." autocomplete="off">
+    <div class="error-message" id="errorMessage"></div>
+  </div>
+
+  <!-- THE INTERACTIVE BALL -->
+  <div class="ball-container" id="magicBall">
+    <div class="ball-window">
+      <!-- THE DISPLAY AREA: Where predictions appear -->
+      <span class="answer-text" id="answerDisplay">🌱</span>
+    </div>
+  </div>
+
+  <script>
+    // LIST OF NATURE PREDICTIONS
+    const predictions = [
+      "As clear as a mountain stream 🌊",
+      "The winds whisper to each other 🍃",
+      "Nature is fully aligned 🌿",
+      "Yes, now go eat some pancakes 🌻",
+      "Clouds blur the path, try again ☁️",
+      "Listen closely and ask again 🦉",
+      "Patience, let nature take time 🍂",
+      "The forest is quiet right now 🌲",
+      "Beep...beep...going to sleep 🌙",
+      "Winter says no, you're cooked❄️",
+      "The sky points away 🌩️",
+      "Unlikely to grow 🍄"
+    ];
+
+    // SELECTING HTML ELEMENTS
+    const ballElement = document.getElementById('magicBall');
+    const answerElement = document.getElementById('answerDisplay');
+    const questionInput = document.getElementById('userQuestion');
+    const errorMessage = document.getElementById('errorMessage');
+
+    // VARIABLE: Prevents clicking while the ball is currently shaking
+    let isShaking = false;
+
+    // EVENT LISTENER: Runs code when the ball is clicked
+    ballElement.addEventListener('click', () => {
+      // If already shaking, stop here so clicks don't overlap
+      if (isShaking) return;
+
+      // INPUT VALIDATION: Check if the user typed something
+      const typedQuestion = questionInput.value.trim();
+
+      if (typedQuestion === "") {
+        // Show warning message if input field is blank
+        errorMessage.textContent = "Please ask a question first! 🍃";
+        return;
+      }
+
+      // Clear any previous error message once valid input is entered
+      errorMessage.textContent = "";
+
+      isShaking = true;
+      
+      // Temporarily fade out the old text
+      answerElement.style.opacity = '0';
+      
+      // Add the shake animation class to the ball
+      ballElement.classList.add('shake');
+
+      // FUNCTION: Wait for shake animation (500ms) before picking a prediction
+      setTimeout(() => {
+        // Pick a random index from the predictions array
+        const randomIndex = Math.floor(Math.random() * predictions.length);
+        const randomPrediction = predictions[randomIndex];
+
+        // Update the text on screen and fade it back in
+        answerElement.textContent = randomPrediction;
+        answerElement.style.opacity = '1';
+
+        // Remove the shake class so it can be animated again next time
+        ballElement.classList.remove('shake');
+        
+        // Re-enable clicking
+        isShaking = false;
+      }, 500);
+    });
+  </script>
+
+</body>
+</html>
