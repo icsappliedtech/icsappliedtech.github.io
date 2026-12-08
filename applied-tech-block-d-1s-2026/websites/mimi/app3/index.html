@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cute Bakery Recipe & Oven Timer</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* STYLES THE BACKGROUND AND CENTERING */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #fffdd0; /* Warm cream background */
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* MAIN CONTAINER CARD */
+    .app-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      z-index: 10; /* Keeps app above falling food emojis */
+      border: 3px solid #f3e5ab;
+    }
+
+    h1 {
+      color: #8b5a2b;
+      margin-top: 0;
+    }
+
+    .sub-title {
+      color: #a0522d;
+      margin-bottom: 20px;
+    }
+
+    /* BAKERY ITEM SELECTION GRID */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .bakery-card {
+      background-color: #fff8dc;
+      border: 2px solid #f5deb3;
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .bakery-card:hover {
+      transform: scale(1.05);
+      background-color: #ffebcd;
+    }
+
+    .emoji-icon {
+      font-size: 3rem;
+      display: block;
+    }
+
+    .item-name {
+      font-weight: bold;
+      color: #5c4033;
+      margin-top: 5px;
+    }
+
+    /* RECIPE & OVEN SECTION (HIDDEN BY DEFAULT) */
+    #recipe-section {
+      display: none;
+      background-color: #faf0e6;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 15px;
+      border: 2px dashed #d2b48c;
+    }
+
+    .ingredients-list {
+      text-align: left;
+      color: #4a3b32;
+      line-height: 1.5;
+    }
+
+    /* OVEN TIMER DESIGN */
+    .oven-container {
+      background-color: #4a4e69;
+      border-radius: 20px;
+      padding: 20px;
+      color: white;
+      margin-top: 20px;
+      border: 4px solid #22223b;
+      box-shadow: 0 5px 0 #22223b;
+    }
+
+    .oven-window {
+      background-color: #9a8c98;
+      border-radius: 10px;
+      padding: 15px;
+      border: 3px solid #f2e9e4;
+      margin-bottom: 15px;
+    }
+
+    #timer-display {
+      font-size: 2.5rem;
+      font-family: monospace;
+      font-weight: bold;
+      color: #f2e9e4;
+      background-color: #22223b;
+      padding: 5px 15px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-top: 10px;
+    }
+
+    /* ACTION BUTTONS */
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button {
+      background-color: #cd853f;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      font-weight: bold;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #8b4513;
+    }
+
+    .back-btn {
+      background-color: #a9a9a9;
+      margin-top: 15px;
+    }
+
+    /* FALLING FOOD EMOJI ANIMATION */
+    .falling-food {
+      position: absolute;
+      top: -50px;
+      font-size: 1.8rem;
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0.7;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CARD CONTAINER -->
+  <div class="app-card">
+    <h1>🧁 Cute Bakery</h1>
+    <div class="sub-title">Select a treat to view the recipe & bake!</div>
+
+    <!-- SELECTION MENU -->
+    <div id="selection-menu" class="grid-container">
+      <div class="bakery-card" onclick="selectRecipe('cake')">
+        <span class="emoji-icon">🎂</span>
+        <div class="item-name">Vanilla Cake</div>
+      </div>
+      <div class="bakery-card" onclick="selectRecipe('bread')">
+        <span class="emoji-icon">🍞</span>
+        <div class="item-name">Fresh Bread</div>
+      </div>
+      <div class="bakery-card" onclick="selectRecipe('cookie')">
+        <span class="emoji-icon">🍪</span>
+        <div class="item-name">Choc-Chip Cookie</div>
+      </div>
+      <div class="bakery-card" onclick="selectRecipe('cinnamon')">
+        <span class="emoji-icon">🌀</span>
+        <div class="item-name">Cinnamon Roll</div>
+      </div>
+    </div>
+
+    <!-- RECIPE & OVEN DISPLAY SECTION -->
+    <div id="recipe-section">
+      <h2 id="recipe-title" style="color: #8b5a2b; margin-top: 0;"></h2>
+      
+      <div class="ingredients-list">
+        <strong>Ingredients:</strong>
+        <ul id="recipe-ingredients"></ul>
+      </div>
+
+      <!-- OVEN SHAPED TIMER -->
+      <div class="oven-container">
+        <div style="font-weight: bold; margin-bottom: 5px;">♨️ OVEN TIMER ♨️</div>
+        <div class="oven-window">
+          <span id="baking-emoji" style="font-size: 3rem;"></span>
+          <br>
+          <div id="timer-display">30:00</div>
+        </div>
+        <div class="btn-group">
+          <button id="start-btn" onclick="startTimer()">Bake!</button>
+          <button id="pause-btn" onclick="pauseTimer()">Pause</button>
+        </div>
+      </div>
+
+      <button class="back-btn" onclick="showMenu()">← Choose Another Treat</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: App Logic -->
+  <script>
+    // BAKERY RECIPE DATABASE
+    const recipes = {
+      cake: {
+        name: "Vanilla Layer Cake 🎂",
+        emoji: "🎂",
+        bakeTimeMinutes: 30,
+        ingredients: ["2 cups Flour", "1.5 cups Sugar", "3 Eggs", "1 cup Milk", "1/2 cup Butter"]
+      },
+      bread: {
+        name: "Artisan Wheat Bread 🍞",
+        emoji: "🍞",
+        bakeTimeMinutes: 35,
+        ingredients: ["3 cups Bread Flour", "1 packet Yeast", "1.25 cups Warm Water", "1.5 tsp Salt"]
+      },
+      cookie: {
+        name: "Chocolate Chip Cookies 🍪",
+        emoji: "🍪",
+        bakeTimeMinutes: 12,
+        ingredients: ["2.25 cups Flour", "1 cup Butter", "3/4 cup Sugar", "1 cup Choc Chips", "2 Eggs"]
+      },
+      cinnamon: {
+        name: "Gooey Cinnamon Rolls 🌀",
+        emoji: "🌀",
+        bakeTimeMinutes: 25,
+        ingredients: ["4 cups Flour", "1/3 cup Butter", "1 packet Yeast", "1 tbsp Cinnamon", "1/2 cup Brown Sugar"]
+      }
+    };
+
+    // TIMER STATE VARIABLES
+    let selectedItem = null;
+    let timeLeftSeconds = 0;
+    let timerInterval = null;
+
+    // AUDIO SYNTHESIZER: Creates sound effects without external files
+    function playCuteSound() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // High pitched note (D5)
+      osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // Ramp up (A5)
+
+      gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    // FUNCTION: Display recipe details and oven timer setup
+    function selectRecipe(key) {
+      playCuteSound();
+      selectedItem = recipes[key];
+      
+      // Update Recipe text & Ingredients list
+      document.getElementById('recipe-title').textContent = selectedItem.name;
+      document.getElementById('baking-emoji').textContent = selectedItem.emoji;
+      
+      const listElement = document.getElementById('recipe-ingredients');
+      listElement.innerHTML = '';
+      selectedItem.ingredients.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        listElement.appendChild(li);
+      });
+
+      // Set initial timer value
+      timeLeftSeconds = selectedItem.bakeTimeMinutes * 60;
+      updateTimerDisplay();
+
+      // Switch view visibility
+      document.getElementById('selection-menu').style.display = 'none';
+      document.getElementById('recipe-section').style.display = 'block';
+    }
+
+    // FUNCTION: Return back to menu view
+    function showMenu() {
+      pauseTimer();
+      document.getElementById('selection-menu').style.display = 'grid';
+      document.getElementById('recipe-section').style.display = 'none';
+    }
+
+    // FUNCTION: Format seconds to MM:SS
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeftSeconds / 60);
+      const secs = timeLeftSeconds % 60;
+      const formattedMins = mins < 10 ? '0' + mins : mins;
+      const formattedSecs = secs < 10 ? '0' + secs : secs;
+      document.getElementById('timer-display').textContent = `${formattedMins}:${formattedSecs}`;
+    }
+
+    // FUNCTION: Start countdown
+    function startTimer() {
+      if (timerInterval) return;
+      playCuteSound();
+
+      timerInterval = setInterval(() => {
+        if (timeLeftSeconds > 0) {
+          timeLeftSeconds--;
+          updateTimerDisplay();
+        } else {
+          pauseTimer();
+          alert(`🔔 Ding! Your ${selectedItem.name} is fully baked!`);
+        }
+      }, 1000);
+    }
+
+    // FUNCTION: Pause countdown
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    // FALLING FOOD EMOJI BACKGROUND GENERATOR
+    const foodEmojis = ['🎂', '🍞', '🍪', '🌀', '🧁', '🥐'];
+
+    function createFallingFood() {
+      const emoji = document.createElement('div');
+      emoji.classList.add('falling-food');
+      emoji.textContent = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+
+      emoji.style.left = Math.random() * 100 + 'vw';
+      const duration = Math.random() * 3 + 4; // Between 4s and 7s
+      emoji.style.animationDuration = duration + 's';
+
+      document.body.appendChild(emoji);
+
+      setTimeout(() => {
+        emoji.remove();
+      }, duration * 1000);
+    }
+
+    // Spawn a falling emoji every 900ms
+    setInterval(createFallingFood, 900);
+  </script>
+</body>
+</html>

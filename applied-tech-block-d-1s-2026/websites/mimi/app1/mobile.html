@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock, Paper, Scissors Game</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* MOBILE-FIRST BASE STYLES */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333333;
+    }
+
+    /* MAIN CONTAINER IN A SINGLE VERTICAL COLUMN */
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px 20px 100px 20px; /* Extra bottom padding for navigation bar */
+      text-align: center;
+    }
+
+    /* MAIN TITLE STYLING */
+    h1 {
+      font-size: 1.75rem;
+      margin: 10px 0 20px 0;
+      color: #2d3748;
+    }
+
+    /* SCOREBOARD DISPLAYED VERTICALLY ON MOBILE */
+    .scoreboard {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      background-color: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .score-card {
+      font-size: 1rem;
+      color: #4a5568;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      background-color: #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .choice-display {
+      font-size: 2.2rem;
+    }
+
+    /* RESULT ANNOUNCEMENT TEXT */
+    #result-text {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #2b6cb0;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR FOR TOUCH TARGETS */
+    .mobile-nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 10px;
+      z-index: 100;
+    }
+
+    /* ENLARGED TOUCH BUTTONS (MINIMUM 48PX ACCESSIBILITY standard) */
+    .choice-btn {
+      font-size: 2rem;
+      border: 2px solid #cbd5e0;
+      border-radius: 16px;
+      background-color: #f7fafc;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s, border-color 0.2s;
+      width: 80px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    /* BUTTON ACTIVE & HOVER STATES FOR MOBILE TOUCH */
+    .choice-btn:active {
+      transform: scale(0.95);
+      background-color: #ebf8ff;
+      border-color: #3182ce;
+    }
+
+    @media (hover: hover) {
+      .choice-btn:hover {
+        transform: scale(1.05);
+        background-color: #ebf8ff;
+        border-color: #3182ce;
+      }
+    }
+
+    /* LARGER SCREEN ADAPTATIONS */
+    @media (min-width: 600px) {
+      .scoreboard {
+        flex-direction: row;
+        justify-content: space-around;
+      }
+
+      .score-card {
+        flex-direction: column;
+        justify-content: center;
+        width: 45%;
+        padding: 15px;
+      }
+
+      .choice-display {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SINGLE VERTICAL COLUMN CONTAINER -->
+  <main class="game-container">
+    <h1>Rock, Paper, Scissors</h1>
+
+    <!-- SCOREBOARD: Vertical card layout on mobile -->
+    <section class="scoreboard">
+      <div class="score-card">
+        <span>You</span>
+        <span id="player-choice" class="choice-display">❓</span>
+      </div>
+      <div class="score-card">
+        <span>Computer</span>
+        <span id="computer-choice" class="choice-display">❓</span>
+      </div>
+    </section>
+
+    <!-- RESULT TEXT -->
+    <div id="result-text">Choose your move to play!</div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav-bar" aria-label="Game Controls">
+    <button class="choice-btn" onclick="playGame('rock')" aria-label="Rock">🪨</button>
+    <button class="choice-btn" onclick="playGame('paper')" aria-label="Paper">📄</button>
+    <button class="choice-btn" onclick="playGame('scissors')" aria-label="Scissors">✂️</button>
+  </nav>
+
+  <!-- JAVASCRIPT: Original Game Logic -->
+  <script>
+    // ARRAY: Stores all possible game choices
+    const choices = ['rock', 'paper', 'scissors'];
+
+    // MAPS CHOICES TO EMOJIS FOR DISPLAY PURPOSES
+    const emojis = {
+      rock: '🪨',
+      paper: '📄',
+      scissors: '✂️'
+    };
+
+    // MAIN FUNCTION: Runs every time a player clicks a button
+    function playGame(playerChoice) {
+      // 1. GENERATE COMPUTER CHOICE: Picks a random index from 0 to 2
+      const randomIndex = Math.floor(Math.random() * 3);
+      const computerChoice = choices[randomIndex];
+
+      // 2. UPDATE DISPLAY: Shows player and computer emojis on screen
+      document.getElementById('player-choice').textContent = emojis[playerChoice];
+      document.getElementById('computer-choice').textContent = emojis[computerChoice];
+
+      // 3. DETERMINE THE WINNER
+      let result = "";
+
+      if (playerChoice === computerChoice) {
+        result = "It's a tie!";
+      } else if (
+        (playerChoice === 'rock' && computerChoice === 'scissors') ||
+        (playerChoice === 'paper' && computerChoice === 'rock') ||
+        (playerChoice === 'scissors' && computerChoice === 'paper')
+      ) {
+        result = "You win! 🎉";
+      } else {
+        result = "Computer wins! 🤖";
+      }
+
+      // 4. SHOW RESULT: Updates the text inside the result-text div
+      document.getElementById('result-text').textContent = result;
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cupcake Pomodoro Timer</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* STYLES THE MAIN PAGE BACKGROUND AND LAYOUT */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffb6c1; /* Light pink background */
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden; /* Prevents scrollbars when cupcakes fall off-screen */
+      position: relative;
+    }
+
+    /* THE CENTRAL MAIN CONTAINER CARD */
+    .timer-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      width: 320px;
+      z-index: 10; /* Keeps card above falling cupcakes */
+      border: 4px solid #ff69b4;
+    }
+
+    /* HEADINGS & MODE TEXT */
+    h1 {
+      color: #d81b60;
+      margin-top: 0;
+    }
+
+    #mode-label {
+      font-size: 1.2rem;
+      color: #880e4f;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    /* TIMER DIGITAL DISPLAY */
+    #timer-display {
+      font-size: 4rem;
+      font-weight: bold;
+      color: #c2185b;
+      margin: 20px 0;
+    }
+
+    /* BUTTON CONTAINERS & BUTTON STYLES */
+    .button-group {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    button {
+      background-color: #ff69b4;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:hover {
+      background-color: #d81b60;
+      transform: scale(1.05);
+    }
+
+    button:disabled {
+      background-color: #f8bbd0;
+      cursor: not-allowed;
+    }
+
+    /* FALLING CUPCAKE ANIMATION STYLING */
+    .cupcake {
+      position: absolute;
+      top: -50px;
+      font-size: 2rem;
+      user-select: none;
+      pointer-events: none;
+      animation: fall linear forwards;
+    }
+
+    /* KEYFRAME: ANIMATES CUPCAKES FROM TOP TO BOTTOM OF SCREEN */
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0.8;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="timer-card">
+    <h1>🧁 Cupcake Timer</h1>
+    <!-- MODE DISPLAY (Work vs Break) -->
+    <div id="mode-label">Work Time!</div>
+    
+    <!-- DIGITAL CLOCK DISPLAY -->
+    <div id="timer-display">25:00</div>
+    
+    <!-- CONTROL BUTTONS -->
+    <div class="button-group">
+      <button id="start-btn" onclick="startTimer()">Start</button>
+      <button id="pause-btn" onclick="pauseTimer()" disabled>Pause</button>
+      <button id="reset-btn" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: App Logic -->
+  <script>
+    // TIMER STATE VARIABLES
+    const WORK_TIME = 25 * 60; // 25 minutes converted to seconds
+    const BREAK_TIME = 5 * 60; // 5 minutes converted to seconds
+    
+    let timeLeft = WORK_TIME;
+    let timerInterval = null;
+    let cupcakeInterval = null;
+    let isWorkMode = true;
+
+    // DOM ELEMENTS
+    const displayElement = document.getElementById('timer-display');
+    const modeElement = document.getElementById('mode-label');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+
+    // FUNCTION: Formats seconds into MM:SS format
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      // Adds leading zero if seconds are less than 10
+      const formattedSeconds = seconds < 10 ? '0' + seconds : seconds;
+      const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+      displayElement.textContent = `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    // FUNCTION: Starts the countdown and falling cupcakes
+    function startTimer() {
+      if (timerInterval !== null) return; // Prevents multiple intervals running
+
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+
+      // Decrement timer every 1 second (1000ms)
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        // Check if timer reaches zero
+        if (timeLeft <= 0) {
+          switchMode();
+        }
+      }, 1000);
+
+      // Create a cupcake every 800 milliseconds
+      cupcakeInterval = setInterval(createCupcake, 800);
+    }
+
+    // FUNCTION: Pauses the active timer and cupcake animations
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      clearInterval(cupcakeInterval);
+      timerInterval = null;
+      cupcakeInterval = null;
+
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+    }
+
+    // FUNCTION: Resets timer back to initial 25-minute state
+    function resetTimer() {
+      pauseTimer();
+      isWorkMode = true;
+      timeLeft = WORK_TIME;
+      modeElement.textContent = "Work Time!";
+      updateDisplay();
+    }
+
+    // FUNCTION: Switches between Work (25m) and Break (5m) modes[cite: 1]
+    function switchMode() {
+      pauseTimer();
+      isWorkMode = !isWorkMode; // Toggles boolean value
+      
+      if (isWorkMode) {
+        timeLeft = WORK_TIME;
+        modeElement.textContent = "Work Time!";
+      } else {
+        timeLeft = BREAK_TIME;
+        modeElement.textContent = "Break Time! ☕";
+      }
+      
+      updateDisplay();
+      alert(isWorkMode ? "Break is over! Time to focus." : "Great job! Take a 5-minute break.");
+    }
+
+    // FUNCTION: Dynamically creates falling cupcake elements in HTML
+    function createCupcake() {
+      const cupcake = document.createElement('div');
+      cupcake.classList.add('cupcake');
+      cupcake.textContent = '🧁';
+
+      // Randomize horizontal starting position
+      cupcake.style.left = Math.random() * 100 + 'vw';
+      
+      // Randomize fall duration (between 3s and 6s)
+      const duration = Math.random() * 3 + 3;
+      cupcake.style.animationDuration = duration + 's';
+
+      document.body.appendChild(cupcake);
+
+      // Remove cupcake element after animation finishes to prevent browser slowdown
+      setTimeout(() => {
+        cupcake.remove();
+      }, duration * 1000);
+    }
+
+    // Initialize display on startup
+    updateDisplay();
+  </script>
+</body>
+</html>

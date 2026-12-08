@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Cupcake Pomodoro Timer</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary-color: #ff69b4;
+      --primary-dark: #d81b60;
+      --bg-color: #ffe4e8;
+      --text-main: #880e4f;
+      --text-sub: #c2185b;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --nav-bg: rgba(255, 255, 255, 0.95);
+      --shadow-color: rgba(216, 27, 96, 0.15);
+      --disabled-color: #f8bbd0;
+    }
+
+    /* STYLES THE MAIN PAGE BACKGROUND AND LAYOUT */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #ffb6c1 0%, #ffd1dc 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* CONTAINER FOR MAIN CONTENT TO KEEP VERTICAL COLUMN CENTERING */
+    .app-wrapper {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
+      z-index: 10;
+    }
+
+    /* THE CENTRAL MAIN CONTAINER CARD - GLASSMORPHIC & RESPONSIVE */
+    .timer-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 28px 20px;
+      width: 100%;
+      box-shadow: 0 12px 32px var(--shadow-color);
+      border: 3px solid #ffffff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* HEADINGS & MODE TEXT */
+    h1 {
+      color: var(--primary-dark);
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #mode-label {
+      font-size: clamp(1.1rem, 4vw, 1.3rem);
+      color: var(--text-main);
+      font-weight: 700;
+      background-color: rgba(255, 105, 180, 0.15);
+      padding: 6px 16px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* TIMER DIGITAL DISPLAY */
+    #timer-display {
+      font-size: clamp(3.8rem, 16vw, 5rem);
+      font-weight: 900;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      margin: 10px 0;
+      text-shadow: 0 2px 8px rgba(194, 24, 91, 0.1);
+    }
+
+    /* ENLARGED TOUCH TARGET BUTTONS (VERTICAL COLUMN) */
+    .button-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* COMMON BUTTON STYLES WITH TOUCH TARGET MIN-HEIGHT 52PX */
+    button, .nav-btn {
+      min-height: 52px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .button-group button {
+      width: 100%;
+      background-color: var(--primary-color);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+    }
+
+    .button-group button:active:not(:disabled) {
+      transform: scale(0.98);
+      background-color: var(--primary-dark);
+    }
+
+    .button-group button:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+    }
+
+    .button-group button:disabled {
+      background-color: var(--disabled-color);
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(68px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 105, 180, 0.2);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn {
+      flex: 1;
+      height: 100%;
+      min-height: 48px;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 0;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 0;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+
+    .nav-btn:active {
+      background-color: rgba(255, 105, 180, 0.12);
+      color: var(--primary-dark);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* FALLING CUPCAKE ANIMATION STYLING */
+    .cupcake {
+      position: fixed;
+      top: -50px;
+      font-size: 2.2rem;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear forwards;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+
+    /* KEYFRAME: ANIMATES CUPCAKES FROM TOP TO BOTTOM OF SCREEN */
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0.8;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-wrapper">
+    <div class="timer-card">
+      <h1>🧁 Cupcake Timer</h1>
+      
+      <!-- MODE DISPLAY (Work vs Break) -->
+      <div id="mode-label">Work Time!</div>
+      
+      <!-- DIGITAL CLOCK DISPLAY -->
+      <div id="timer-display">25:00</div>
+      
+      <!-- CONTROL BUTTONS - VERTICAL STACK WITH ENLARGED TOUCH TARGETS -->
+      <div class="button-group">
+        <button id="start-btn" onclick="startTimer()">▶ Start Focus</button>
+        <button id="pause-btn" onclick="pauseTimer()" disabled>⏸ Pause</button>
+        <button id="reset-btn" onclick="resetTimer()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn" id="nav-start-btn" onclick="startTimer()" aria-label="Start Timer">
+      <span class="nav-icon">▶</span>
+      <span>Start</span>
+    </button>
+    <button class="nav-btn" id="nav-pause-btn" onclick="pauseTimer()" disabled aria-label="Pause Timer">
+      <span class="nav-icon">⏸</span>
+      <span>Pause</span>
+    </button>
+    <button class="nav-btn" id="nav-reset-btn" onclick="resetTimer()" aria-label="Reset Timer">
+      <span class="nav-icon">↺</span>
+      <span>Reset</span>
+    </button>
+  </nav>
+
+  <!-- JAVASCRIPT: App Logic -->
+  <script>
+    // TIMER STATE VARIABLES
+    const WORK_TIME = 25 * 60; // 25 minutes converted to seconds
+    const BREAK_TIME = 5 * 60; // 5 minutes converted to seconds
+    
+    let timeLeft = WORK_TIME;
+    let timerInterval = null;
+    let cupcakeInterval = null;
+    let isWorkMode = true;
+
+    // DOM ELEMENTS
+    const displayElement = document.getElementById('timer-display');
+    const modeElement = document.getElementById('mode-label');
+    const startBtn = document.getElementById('start-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+
+    // ADDITIONAL DOM REFERENCES FOR BOTTOM NAV SYNC
+    const navStartBtn = document.getElementById('nav-start-btn');
+    const navPauseBtn = document.getElementById('nav-pause-btn');
+
+    // FUNCTION: Formats seconds into MM:SS format
+    function updateDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      // Adds leading zero if seconds are less than 10
+      const formattedSeconds = seconds < 10 ? '0' + seconds : seconds;
+      const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+      displayElement.textContent = `${formattedMinutes}:${formattedSeconds}`;
+    }
+
+    // FUNCTION: Starts the countdown and falling cupcakes
+    function startTimer() {
+      if (timerInterval !== null) return; // Prevents multiple intervals running
+
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+
+      // SYNC BOTTOM NAV BUTTON STATES
+      if (navStartBtn) navStartBtn.disabled = true;
+      if (navPauseBtn) navPauseBtn.disabled = false;
+
+      // Decrement timer every 1 second (1000ms)
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        // Check if timer reaches zero
+        if (timeLeft <= 0) {
+          switchMode();
+        }
+      }, 1000);
+
+      // Create a cupcake every 800 milliseconds
+      cupcakeInterval = setInterval(createCupcake, 800);
+    }
+
+    // FUNCTION: Pauses the active timer and cupcake animations
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      clearInterval(cupcakeInterval);
+      timerInterval = null;
+      cupcakeInterval = null;
+
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+
+      // SYNC BOTTOM NAV BUTTON STATES
+      if (navStartBtn) navStartBtn.disabled = false;
+      if (navPauseBtn) navPauseBtn.disabled = true;
+    }
+
+    // FUNCTION: Resets timer back to initial 25-minute state
+    function resetTimer() {
+      pauseTimer();
+      isWorkMode = true;
+      timeLeft = WORK_TIME;
+      modeElement.textContent = "Work Time!";
+      updateDisplay();
+    }
+
+    // FUNCTION: Switches between Work (25m) and Break (5m) modes
+    function switchMode() {
+      pauseTimer();
+      isWorkMode = !isWorkMode; // Toggles boolean value
+      
+      if (isWorkMode) {
+        timeLeft = WORK_TIME;
+        modeElement.textContent = "Work Time!";
+      } else {
+        timeLeft = BREAK_TIME;
+        modeElement.textContent = "Break Time! ☕";
+      }
+      
+      updateDisplay();
+      alert(isWorkMode ? "Break is over! Time to focus." : "Great job! Take a 5-minute break.");
+    }
+
+    // FUNCTION: Dynamically creates falling cupcake elements in HTML
+    function createCupcake() {
+      const cupcake = document.createElement('div');
+      cupcake.classList.add('cupcake');
+      cupcake.textContent = '🧁';
+
+      // Randomize horizontal starting position
+      cupcake.style.left = Math.random() * 100 + 'vw';
+      
+      // Randomize fall duration (between 3s and 6s)
+      const duration = Math.random() * 3 + 3;
+      cupcake.style.animationDuration = duration + 's';
+
+      document.body.appendChild(cupcake);
+
+      // Remove cupcake element after animation finishes to prevent browser slowdown
+      setTimeout(() => {
+        cupcake.remove();
+      }, duration * 1000);
+    }
+
+    // Initialize display on startup
+    updateDisplay();
+  </script>
+</body>
+</html>

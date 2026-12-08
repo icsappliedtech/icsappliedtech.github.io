@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock, Paper, Scissors Game</title>
+  
+  <!-- APP STYLING (CSS) -->
+  <style>
+    /* CENTERS THE APP ON THE SCREEN & SETS BACKGROUND COLOR */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8; /* Background color of the browser window */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* THE MAIN GAME CONTAINER BOX */
+    .game-container {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+
+    /* MAIN TITLE STYLING */
+    h1 {
+      color: #333333;
+      margin-bottom: 20px;
+    }
+
+    /* DISPLAY BOX FOR CHOICES AND RESULTS */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      background-color: #e2e8f0;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .score-card {
+      font-size: 1.1rem;
+      color: #4a5568;
+    }
+
+    .choice-display {
+      font-size: 2.5rem;
+      margin-top: 5px;
+    }
+
+    /* THE RESULT ANNOUNCEMENT TEXT */
+    #result-text {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #2b6cb0;
+      min-height: 30px;
+      margin-bottom: 25px;
+    }
+
+    /* BUTTON CONTAINER & ACTION BUTTONS */
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    /* STYLING FOR ROCK, PAPER, AND SCISSORS BUTTONS */
+    .choice-btn {
+      font-size: 2rem;
+      padding: 15px;
+      border: 2px solid #cbd5e0;
+      border-radius: 50%;
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+      width: 70px;
+      height: 70px;
+    }
+
+    /* BUTTON HOVER EFFECT: ENLARGES BUTTON WHEN MOUSE HOVERS OVER IT */
+    .choice-btn:hover {
+      transform: scale(1.1);
+      background-color: #ebf8ff;
+      border-color: #3182ce;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE MAIN APP CONTAINER -->
+  <div class="game-container">
+    <h1>Rock, Paper, Scissors</h1>
+
+    <!-- THE DISPLAY AREA: Shows what each player picked -->
+    <div class="scoreboard">
+      <div class="score-card">
+        <div>You</div>
+        <div id="player-choice" class="choice-display">❓</div>
+      </div>
+      <div class="score-card">
+        <div>Computer</div>
+        <div id="computer-choice" class="choice-display">❓</div>
+      </div>
+    </div>
+
+    <!-- RESULT TEXT: Tells you if you won, lost, or tied -->
+    <div id="result-text">Choose your move to play!</div>
+
+    <!-- BUTTONS: Click one to make a move -->
+    <div class="button-group">
+      <button class="choice-btn" onclick="playGame('rock')">🪨</button>
+      <button class="choice-btn" onclick="playGame('paper')">📄</button>
+      <button class="choice-btn" onclick="playGame('scissors')">✂️</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: Game Logic -->
+  <script>
+    // ARRAY: Stores all possible game choices
+    const choices = ['rock', 'paper', 'scissors'];
+
+    // MAPS CHOICES TO EMOJIS FOR DISPLAY PURPOSES
+    const emojis = {
+      rock: '🪨',
+      paper: '📄',
+      scissors: '✂️'
+    };
+
+    // MAIN FUNCTION: Runs every time a player clicks a button
+    function playGame(playerChoice) {
+      // 1. GENERATE COMPUTER CHOICE: Picks a random index from 0 to 2
+      const randomIndex = Math.floor(Math.random() * 3);
+      const computerChoice = choices[randomIndex];
+
+      // 2. UPDATE DISPLAY: Shows player and computer emojis on screen
+      document.getElementById('player-choice').textContent = emojis[playerChoice];
+      document.getElementById('computer-choice').textContent = emojis[computerChoice];
+
+      // 3. DETERMINE THE WINNER
+      let result = "";
+
+      if (playerChoice === computerChoice) {
+        result = "It's a tie!";
+      } else if (
+        (playerChoice === 'rock' && computerChoice === 'scissors') ||
+        (playerChoice === 'paper' && computerChoice === 'rock') ||
+        (playerChoice === 'scissors' && computerChoice === 'paper')
+      ) {
+        result = "You win! 🎉";
+      } else {
+        result = "Computer wins! 🤖";
+      }
+
+      // 4. SHOW RESULT: Updates the text inside the result-text div
+      document.getElementById('result-text').textContent = result;
+    }
+  </script>
+
+</body>
+</html>
