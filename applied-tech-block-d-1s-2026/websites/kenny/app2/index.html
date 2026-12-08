@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peaceful Positive Affirmations</title>
+  <style>
+    /* -------------------------------------------------- */
+    /* CSS STYLING: Soft, eye-soothing aesthetic          */
+    /* -------------------------------------------------- */
+
+    /* FULLPAGE CENTER: Soothing sage-green gradient background */
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #e0ece4, #f7f9f6);
+      color: #2d4030;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    /* CARD CONTAINER: Soft white box with subtle shadow */
+    .card {
+      background-color: #ffffff;
+      padding: 40px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(45, 64, 48, 0.08);
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+    }
+
+    /* HEADING STYLING */
+    h1 {
+      font-size: 1.5rem;
+      font-weight: normal;
+      color: #5c7e60;
+      letter-spacing: 1px;
+      margin-top: 0;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+    }
+
+    /* QUOTE DISPLAY AREA: Peaceful text with a soft fade transition */
+    .quote-box {
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      line-height: 1.6;
+      font-style: italic;
+      color: #384e3d;
+      margin-bottom: 30px;
+      transition: opacity 0.4s ease-in-out;
+      opacity: 1;
+    }
+
+    /* CLASS APPLIED FOR FADE EFFECT */
+    .fade-out {
+      opacity: 0;
+    }
+
+    /* ACTION BUTTON: Rounded, calming green button */
+    .btn {
+      background-color: #799a7c;
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1rem;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(121, 154, 124, 0.3);
+    }
+
+    /* HOVER EFFECT: Soft lift on mouseover */
+    .btn:hover {
+      background-color: #5c7e60;
+      transform: translateY(-2px);
+    }
+
+    /* ACTIVE CLICK EFFECT */
+    .btn:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Holds the content card -->
+  <div class="card">
+    <h1>Daily Mindful Affirmation</h1>
+    
+    <!-- QUOTE BOX: Where the random quote appears -->
+    <div class="quote-box" id="quote-display">
+      "Click below to receive your daily message of peace."
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <button class="btn" id="new-quote-btn">Receive Affirmation</button>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --------------------------------------------------
+    // DATA ARRAY: Store your positive affirmations
+    // --------------------------------------------------
+    const affirmations = [
+      "I am grounded, capable, and worthy of peaceful moments.",
+      "My mind is clear, my heart is at ease, and my spirit is bright.",
+      "I give myself permission to slow down and breathe deeply.",
+      "I trust my process and accept where I am right now.",
+      "Small steps every day lead to meaningful progress.",
+      "I am resilient, adaptable, and stronger than I realize.",
+      "I choose peace over worry, and calm over chaos.",
+      "My potential is limitless, and my effort is enough."
+    ];
+
+    // --------------------------------------------------
+    // DOM ELEMENTS: Connecting JS to HTML
+    // --------------------------------------------------
+    const quoteDisplay = document.getElementById('quote-display');
+    const newQuoteBtn = document.getElementById('new-quote-btn');
+
+    // Track the last index to prevent repeating the same quote twice in a row
+    let lastIndex = -1;
+
+    // --------------------------------------------------
+    // FUNCTION: Select and display a random affirmation
+    // --------------------------------------------------
+    function getNewAffirmation() {
+      // Step 1: Smoothly fade out the current text
+      quoteDisplay.classList.add('fade-out');
+
+      // Step 2: Wait 400ms for fade-out animation to finish before updating text
+      setTimeout(() => {
+        let randomIndex;
+        
+        // Pick a new index that isn't the same as the last one
+        do {
+          randomIndex = Math.floor(Math.random() * affirmations.length);
+        } while (randomIndex === lastIndex && affirmations.length > 1);
+
+        lastIndex = randomIndex;
+
+        // Update display text
+        quoteDisplay.textContent = `"${affirmations[randomIndex]}"`;
+
+        // Fade text back in
+        quoteDisplay.classList.remove('fade-out');
+      }, 400);
+    }
+
+    // --------------------------------------------------
+    // EVENT LISTENER: Respond to button clicks
+    // --------------------------------------------------
+    newQuoteBtn.addEventListener('click', getNewAffirmation);
+  </script>
+</body>
+</html>

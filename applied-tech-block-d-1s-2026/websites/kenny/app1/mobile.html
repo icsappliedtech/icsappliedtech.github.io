@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Clicker Game - Mobile Edition</title>
+  <style>
+    /* -------------------------------------------------- */
+    /* CSS STYLING: Mobile-First Full-Screen Layout       */
+    /* -------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4ecd8;
+      color: #4a3525;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    /* SINGLE VERTICAL COLUMN LAYOUT */
+    .game-card {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 20px 180px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex-grow: 1;
+    }
+    h1 {
+      margin: 10px 0;
+      font-size: 1.8rem;
+    }
+    /* STATS HEADER DISPLAY */
+    .stats-container {
+      background-color: #ffffff;
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+    .stat-text {
+      font-size: 1.2rem;
+      margin: 5px 0;
+    }
+    /* MAIN TOUCH TARGET: MASSIVE COOKIE FILLING MIDDLE SPACE */
+    .cookie-btn {
+      font-size: 320px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      outline: none;
+      margin: 0;
+      width: 100%;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cookie-btn:active {
+      transform: scale(0.88);
+    }
+    /* MOBILE BOTTOM NAVIGATION BAR FOR UPGRADES */
+    .shop {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #ffffff;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 15px;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 100;
+    }
+    .shop h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+    /* TOUCH-FRIENDLY UPGRADE BUTTONS */
+    .upgrade-btn {
+      background-color: #8b5a2b;
+      color: white;
+      border: none;
+      padding: 16px 12px;
+      margin: 6px 0;
+      width: 100%;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      min-height: 52px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .upgrade-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <!-- THE DISPLAY AREA: Vertical Single-Column Mobile Layout -->
+  <div class="game-card">
+    <h1>Cookie Clicker</h1>
+    <!-- STATS COUNTERS -->
+    <div class="stats-container">
+      <div class="stat-text">Cookies: <b id="cookie-count">0</b></div>
+      <div class="stat-text">Per Second: <b id="cps-count">0</b></div>
+    </div>
+    <!-- THE BIG COOKIE (MAXIMUM SIZE TOUCH TARGET) -->
+    <button id="cookie-btn" class="cookie-btn" aria-label="Click Cookie">🍪</button>
+  </div>
+  <!-- FIXED MOBILE BOTTOM NAVIGATION SHOP -->
+  <div class="shop">
+    <h3>Upgrades Shop</h3>
+    <button id="upgrade-click" class="upgrade-btn">Double Click Power (+1/click) • Cost: <span id="click-cost">10</span></button>
+    <button id="upgrade-auto" class="upgrade-btn">Auto-Cursor (+1/sec) • Cost: <span id="auto-cost">25</span></button>
+  </div>
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // GAME STATE VARIABLES
+    let cookies = 0;
+    let cookiesPerClick = 1;
+    let cookiesPerSecond = 0;
+    let clickUpgradeCost = 10;
+    let autoUpgradeCost = 25;
+    // DOM ELEMENTS
+    const cookieCountEl = document.getElementById('cookie-count');
+    const cpsCountEl = document.getElementById('cps-count');
+    const cookieBtn = document.getElementById('cookie-btn');
+    const upgradeClickBtn = document.getElementById('upgrade-click');
+    const clickCostEl = document.getElementById('click-cost');
+    const upgradeAutoBtn = document.getElementById('upgrade-auto');
+    const autoCostEl = document.getElementById('auto-cost');
+    // FUNCTIONS: Update display and shop states
+    function updateUI() {
+      cookieCountEl.textContent = Math.floor(cookies);
+      cpsCountEl.textContent = cookiesPerSecond;
+      clickCostEl.textContent = clickUpgradeCost;
+      autoCostEl.textContent = autoUpgradeCost;
+      upgradeClickBtn.disabled = cookies < clickUpgradeCost;
+      upgradeAutoBtn.disabled = cookies < autoUpgradeCost;
+    }
+    // EVENT LISTENERS
+    cookieBtn.addEventListener('click', () => {
+      cookies += cookiesPerClick;
+      updateUI();
+    });
+    upgradeClickBtn.addEventListener('click', () => {
+      if (cookies >= clickUpgradeCost) {
+        cookies -= clickUpgradeCost;
+        cookiesPerClick += 1;
+        clickUpgradeCost = Math.floor(clickUpgradeCost * 1.5);
+        updateUI();
+      }
+    });
+    upgradeAutoBtn.addEventListener('click', () => {
+      if (cookies >= autoUpgradeCost) {
+        cookies -= autoUpgradeCost;
+        cookiesPerSecond += 1;
+        autoUpgradeCost = Math.floor(autoUpgradeCost * 1.5);
+        updateUI();
+      }
+    });
+    // GAME LOOP
+    setInterval(() => {
+      if (cookiesPerSecond > 0) {
+        cookies += cookiesPerSecond;
+        updateUI();
+      }
+    }, 1000);
+    updateUI();
+  </script>
+</body>
+</html>

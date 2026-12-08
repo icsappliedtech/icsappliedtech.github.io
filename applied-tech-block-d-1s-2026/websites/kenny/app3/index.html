@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Trip Schedule & Cost Planner</title>
+  <style>
+    /* -------------------------------------------------- */
+    /* CSS STYLING: Modern, clean travel dashboard layout  */
+    /* -------------------------------------------------- */
+
+    /* BODY & PAGE BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      color: #333333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* MAIN APP CONTAINER */
+    .app-container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 800px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+      box-sizing: border-box;
+    }
+
+    /* HEADER & BUDGET BANNER */
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #eef2f5;
+      padding-bottom: 15px;
+    }
+
+    h1 {
+      color: #1e3a8a;
+      margin-bottom: 5px;
+    }
+
+    .budget-card {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .budget-stat {
+      text-align: center;
+    }
+
+    .budget-stat h2 {
+      margin: 5px 0 0 0;
+      font-size: 1.8rem;
+    }
+
+    /* FORM SECTION: INPUT FIELDS */
+    .form-section {
+      background-color: #f8fafc;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 25px;
+    }
+
+    .form-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .form-control {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-control label {
+      font-weight: bold;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: #475569;
+    }
+
+    .form-control input, .form-control select {
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .btn-add {
+      width: 100%;
+      background-color: #10b981;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background-color: #059669;
+    }
+
+    /* ITEM LIST & CARDS */
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .item-list {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .item-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-left: 6px solid #3b82f6;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.1s;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .item-info h4 {
+      margin: 0 0 5px 0;
+      font-size: 1.1rem;
+      color: #1e293b;
+    }
+
+    .item-details {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .item-badge {
+      display: inline-block;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-right: 8px;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .item-cost {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .btn-delete {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-delete:hover {
+      background-color: #dc2626;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP DISPLAY CONTAINER -->
+  <div class="app-container">
+    
+    <!-- HEADER & TOTAL COST SUMMARY -->
+    <header>
+      <h1>✈️ Travel Trip Planner</h1>
+      <p>Organize your activities, times, and total expenses!</p>
+      
+      <div class="budget-card">
+        <div class="budget-stat">
+          <span>Total Planned Items</span>
+          <h2 id="total-items">0</h2>
+        </div>
+        <div class="budget-stat">
+          <span>Estimated Total Cost</span>
+          <h2 id="total-cost">$0.00</h2>
+        </div>
+      </div>
+    </header>
+
+    <!-- FORM: ADD NEW ACTIVITY -->
+    <div class="form-section">
+      <form id="trip-form">
+        <div class="form-group">
+          <div class="form-control">
+            <label for="activity">Activity / Place Name</label>
+            <input type="text" id="activity" placeholder="e.g., Eiffel Tower Tour" required>
+          </div>
+          <div class="form-control">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Sightseeing">Sightseeing 🏛️</option>
+              <option value="Food & Drink">Food & Drink 🍕</option>
+              <option value="Transport">Transport 🚕</option>
+              <option value="Stay">Stay 🏨</option>
+              <option value="Other">Other 🎟️</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-control">
+            <label for="date-time">Date & Time</label>
+            <input type="datetime-local" id="date-time" required>
+          </div>
+          <div class="form-control">
+            <label for="cost">Estimated Cost ($)</label>
+            <input type="number" id="cost" placeholder="0.00" min="0" step="0.01" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-add">+ Add to Itinerary</button>
+      </form>
+    </div>
+
+    <!-- SCHEDULE LIST -->
+    <div class="list-header">
+      <h3>Your Trip Itinerary</h3>
+    </div>
+
+    <ul id="schedule-list" class="item-list">
+      <!-- Activity items will be inserted here dynamically -->
+    </ul>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --------------------------------------------------
+    // GAME/APP STATE: Array storing our schedule items
+    // --------------------------------------------------
+    let tripItems = [];
+
+    // --------------------------------------------------
+    // DOM ELEMENTS: Linking JS to HTML elements
+    // --------------------------------------------------
+    const tripForm = document.getElementById('trip-form');
+    const activityInput = document.getElementById('activity');
+    const categoryInput = document.getElementById('category');
+    const dateTimeInput = document.getElementById('date-time');
+    const costInput = document.getElementById('cost');
+    const scheduleList = document.getElementById('schedule-list');
+    const totalItemsEl = document.getElementById('total-items');
+    const totalCostEl = document.getElementById('total-cost');
+
+    // --------------------------------------------------
+    // LOCALSTORAGE: Load existing saved data on startup
+    // --------------------------------------------------
+    function loadSavedItems() {
+      const savedData = localStorage.getItem('myTripSchedule');
+      if (savedData) {
+        tripItems = JSON.parse(savedData);
+      }
+      renderItinerary();
+    }
+
+    // Save trip items to localStorage
+    function saveItems() {
+      localStorage.setItem('myTripSchedule', JSON.stringify(tripItems));
+    }
+
+    // --------------------------------------------------
+    // RENDER FUNCTION: Draw the schedule on screen
+    // --------------------------------------------------
+    function renderItinerary() {
+      // Clear out old HTML content in list
+      scheduleList.innerHTML = '';
+
+      // If no items, show empty message
+      if (tripItems.length === 0) {
+        scheduleList.innerHTML = '<p class="empty-msg">No activities planned yet. Add your first item above!</p>';
+        totalItemsEl.textContent = '0';
+        totalCostEl.textContent = '$0.00';
+        return;
+      }
+
+      let runningTotalCost = 0;
+
+      // Loop through array and build list items
+      tripItems.forEach((item, index) => {
+        runningTotalCost += parseFloat(item.cost);
+
+        // Format raw date/time string into readable format
+        const formattedDate = new Date(item.dateTime).toLocaleString([], {
+          dateStyle: 'short',
+          timeStyle: 'short'
+        });
+
+        // Create LI element
+        const li = document.createElement('li');
+        li.className = 'item-card';
+        li.innerHTML = `
+          <div class="item-info">
+            <h4>${item.activity}</h4>
+            <div class="item-details">
+              <span class="item-badge">${item.category}</span>
+              📅 ${formattedDate}
+            </div>
+          </div>
+          <div class="item-actions">
+            <span class="item-cost">$${parseFloat(item.cost).toFixed(2)}</span>
+            <button class="btn-delete" onclick="deleteItem(${index})">Delete</button>
+          </div>
+        `;
+
+        scheduleList.appendChild(li);
+      });
+
+      // Update total summary cards
+      totalItemsEl.textContent = tripItems.length;
+      totalCostEl.textContent = `$${runningTotalCost.toFixed(2)}`;
+    }
+
+    // --------------------------------------------------
+    // EVENT LISTENERS & HANDLERS
+    // --------------------------------------------------
+
+    // ADD ITEM FORM SUBMISSION
+    tripForm.addEventListener('submit', (event) => {
+      event.preventDefault(); // Stop page refresh on form submit
+
+      // Create new activity object
+      const newItem = {
+        activity: activityInput.value,
+        category: categoryInput.value,
+        dateTime: dateTimeInput.value,
+        cost: parseFloat(costInput.value) || 0
+      };
+
+      // Add to array, save, update screen, and reset form inputs
+      tripItems.push(newItem);
+      saveItems();
+      renderItinerary();
+      tripForm.reset();
+    });
+
+    // DELETE ITEM FUNCTION
+    function deleteItem(index) {
+      // Remove item at index from array
+      tripItems.splice(index, 1);
+      saveItems();
+      renderItinerary();
+    }
+
+    // Initialize application state
+    loadSavedItems();
+  </script>
+</body>
+</html>

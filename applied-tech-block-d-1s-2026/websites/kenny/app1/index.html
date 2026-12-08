@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cookie Clicker Game</title>
+  <style>
+    /* -------------------------------------------------- */
+    /* CSS STYLING: Make the app look clean and centered  */
+    /* -------------------------------------------------- */
+
+    /* CENTERS THE APP ON THE SCREEN */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4ecd8;
+      color: #4a3525;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MAIN CONTAINER BOX */
+    .game-card {
+      background-color: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 320px;
+    }
+
+    /* THE CLICKABLE COOKIE BUTTON */
+    .cookie-btn {
+      font-size: 80px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      user-select: none;
+      outline: none;
+      margin: 15px 0;
+    }
+
+    /* ANIMATION: Cookie shrinks slightly when clicked */
+    .cookie-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* UPGRADE SHOP BUTTONS */
+    .upgrade-btn {
+      background-color: #8b5a2b;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin: 8px 0;
+      width: 100%;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    /* GREY OUT BUTTON WHEN PLAYER CAN'T AFFORD IT */
+    .upgrade-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* STATS DISPLAY TEXT */
+    .stat-text {
+      font-size: 1.2rem;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- THE DISPLAY AREA: Game container UI -->
+  <div class="game-card">
+    <h1>Cookie Clicker</h1>
+    
+    <!-- STATS COUNTERS -->
+    <div class="stat-text">Cookies: <b id="cookie-count">0</b></div>
+    <div class="stat-text">Per Second: <b id="cps-count">0</b></div>
+
+    <!-- THE BIG COOKIE -->
+    <button id="cookie-btn" class="cookie-btn" aria-label="Click Cookie">🍪</button>
+
+    <!-- SHOP SECTION -->
+    <div class="shop">
+      <h3>Upgrades</h3>
+      <button id="upgrade-click" class="upgrade-btn">
+        Double Click Power (+1/click)<br>
+        Cost: <span id="click-cost">10</span> Cookies
+      </button>
+      
+      <button id="upgrade-auto" class="upgrade-btn">
+        Auto-Cursor (+1/sec)<br>
+        Cost: <span id="auto-cost">25</span> Cookies
+      </button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --------------------------------------------------
+    // GAME STATE VARIABLES: Track player progress
+    // --------------------------------------------------
+    let cookies = 0;
+    let cookiesPerClick = 1;
+    let cookiesPerSecond = 0;
+
+    let clickUpgradeCost = 10;
+    let autoUpgradeCost = 25;
+
+    // --------------------------------------------------
+    // DOM ELEMENTS: Connecting JS to HTML elements
+    // --------------------------------------------------
+    const cookieCountEl = document.getElementById('cookie-count');
+    const cpsCountEl = document.getElementById('cps-count');
+    const cookieBtn = document.getElementById('cookie-btn');
+    
+    const upgradeClickBtn = document.getElementById('upgrade-click');
+    const clickCostEl = document.getElementById('click-cost');
+    
+    const upgradeAutoBtn = document.getElementById('upgrade-auto');
+    const autoCostEl = document.getElementById('auto-cost');
+
+    // --------------------------------------------------
+    // FUNCTIONS: Update display and shop states
+    // --------------------------------------------------
+    function updateUI() {
+      // Update score numbers on screen
+      cookieCountEl.textContent = Math.floor(cookies);
+      cpsCountEl.textContent = cookiesPerSecond;
+      clickCostEl.textContent = clickUpgradeCost;
+      autoCostEl.textContent = autoUpgradeCost;
+
+      // Enable/disable shop buttons based on current cookies
+      upgradeClickBtn.disabled = cookies < clickUpgradeCost;
+      upgradeAutoBtn.disabled = cookies < autoUpgradeCost;
+    }
+
+    // --------------------------------------------------
+    // EVENT LISTENERS: Responding to user clicks
+    // --------------------------------------------------
+    
+    // CLICKING THE COOKIE
+    cookieBtn.addEventListener('click', () => {
+      cookies += cookiesPerClick;
+      updateUI();
+    });
+
+    // BUYING CLICK POWER UPGRADE
+    upgradeClickBtn.addEventListener('click', () => {
+      if (cookies >= clickUpgradeCost) {
+        cookies -= clickUpgradeCost;
+        cookiesPerClick += 1;
+        clickUpgradeCost = Math.floor(clickUpgradeCost * 1.5); // Price increases
+        updateUI();
+      }
+    });
+
+    // BUYING AUTO-CLICKER UPGRADE
+    upgradeAutoBtn.addEventListener('click', () => {
+      if (cookies >= autoUpgradeCost) {
+        cookies -= autoUpgradeCost;
+        cookiesPerSecond += 1;
+        autoUpgradeCost = Math.floor(autoUpgradeCost * 1.5); // Price increases
+        updateUI();
+      }
+    });
+
+    // --------------------------------------------------
+    // GAME LOOP: Earn cookies automatically every second
+    // --------------------------------------------------
+    setInterval(() => {
+      if (cookiesPerSecond > 0) {
+        cookies += cookiesPerSecond;
+        updateUI();
+      }
+    }, 1000); // 1000 milliseconds = 1 second
+
+    // Initialize UI on page load
+    updateUI();
+  </script>
+</body>
+</html>
