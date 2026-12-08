@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ultimate Decision Maker</title>
+  <style>
+    /* RESET & BASE STYLING */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b); /* Dark modern theme */
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+      touch-action: manipulation;
+    }
+
+    /* MAIN APP CONTAINER CARD */
+    .app-card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 400px; /* Constrained width so tools look uniform across all screen sizes */
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    /* TITLE STYLING */
+    h1 {
+      font-size: 1.6rem;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+    }
+
+    /* NAVIGATION TABS FOR SWITCHING DECISION TOOLS */
+    .tab-navigation {
+      display: flex;
+      gap: 8px;
+      background-color: #0f172a;
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background-color: transparent;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ACTIVE TAB HIGHLIGHT */
+    .tab-btn.active {
+      background-color: #6366f1;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    /* SECTION DISPLAY TOGGLING & FIXED HEIGHT UNIFORMITY */
+    .tool-section {
+      display: none; /* Hidden by default */
+      min-height: 320px; /* Standardized height across all tabs to stop layout bouncing */
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tool-section.active {
+      display: flex; /* Flex layout when active to distribute internal elements evenly */
+    }
+
+    /* COMMON ACTION BUTTON STYLING */
+    .action-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px;
+      margin-top: auto; /* Pushes button cleanly to the bottom of the tool container */
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+      transition: transform 0.1s, box-shadow 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+    }
+
+    /* TOOL 1: COIN FLIPPER STYLING */
+    .coin-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .coin-display {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #78350f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      border: 4px solid #fef3c7;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+      transition: transform 0.6s cubic-bezier(0.4, 2, 0.4, 0.8);
+    }
+
+    .flip-animation {
+      transform: rotateY(720deg) scale(1.1);
+    }
+
+    /* TOOL 2: COMPACT & PROPORTIONAL NUMBER CHOOSER STYLING */
+    .number-tool-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .input-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .input-box label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .input-box input:focus {
+      border-color: #6366f1;
+    }
+
+    .number-result-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .number-result {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1;
+      word-break: break-all;
+      padding: 0 10px;
+    }
+
+    /* TOOL 3: SPINNER WHEEL STYLING */
+    .wheel-container {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 16px solid #ef4444;
+      z-index: 10;
+    }
+
+    canvas {
+      border-radius: 50%;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    }
+
+    textarea {
+      width: 100%;
+      height: 50px;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 8px;
+      resize: none;
+      font-family: inherit;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .result-text {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #34d399;
+      min-height: 24px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN CONTAINER CARD -->
+  <div class="app-card">
+    <h1>Ultimate Decision Maker</h1>
+
+    <!-- TAB NAVIGATION BAR -->
+    <div class="tab-navigation">
+      <button class="tab-btn active" onclick="switchTab('coin', event)">Coin</button>
+      <button class="tab-btn" onclick="switchTab('number', event)">Number</button>
+      <button class="tab-btn" onclick="switchTab('wheel', event)">Wheel</button>
+    </div>
+
+    <!-- TOOL 1: COIN FLIPPER -->
+    <div id="coin-tool" class="tool-section active">
+      <div class="coin-wrapper">
+        <div id="coin" class="coin-display">HEADS</div>
+      </div>
+      <button class="action-btn" onclick="flipCoin()">Flip Coin</button>
+    </div>
+
+    <!-- TOOL 2: EVENLY PROPORTIONED NUMBER CHOOSER -->
+    <div id="number-tool" class="tool-section">
+      <div class="number-tool-content">
+        <div class="input-group">
+          <div class="input-box">
+            <label for="min-num">Min Number</label>
+            <input type="number" id="min-num" value="1">
+          </div>
+          <div class="input-box">
+            <label for="max-num">Max Number</label>
+            <input type="number" id="max-num" value="100">
+          </div>
+        </div>
+        <div class="number-result-card">
+          <div id="number-result" class="number-result">?</div>
+        </div>
+      </div>
+      <button class="action-btn" onclick="pickNumber()">Pick Random Number</button>
+    </div>
+
+    <!-- TOOL 3: SPINNER WHEEL -->
+    <div id="wheel-tool" class="tool-section">
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheel-canvas" width="180" height="180"></canvas>
+      </div>
+      <label for="wheel-items" style="font-size: 0.75rem; color: #94a3b8; display: block; text-align: left;">
+        Enter Options (comma separated):
+      </label>
+      <textarea id="wheel-items" oninput="drawWheel()">Pizza, Tacos, Burgers, Sushi</textarea>
+      <div id="wheel-result" class="result-text"></div>
+      <button class="action-btn" onclick="spinWheel()">Spin the Wheel!</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // TAB SWITCHING LOGIC
+    // ==========================================
+    function switchTab(toolName, evt) {
+      // Hide all tool sections and remove active styling from tabs
+      document.querySelectorAll('.tool-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      // Activate selected tool section and highlight tab button
+      document.getElementById(`${toolName}-tool`).classList.add('active');
+      if (evt && evt.target) {
+        evt.target.classList.add('active');
+      }
+
+      // Re-draw wheel canvas when switching to wheel tab
+      if (toolName === 'wheel') {
+        drawWheel();
+      }
+    }
+
+    // ==========================================
+    // TOOL 1: COIN FLIPPER LOGIC
+    // ==========================================
+    function flipCoin() {
+      const coin = document.getElementById('coin');
+      coin.classList.add('flip-animation');
+
+      // Swap text halfway through the flip animation
+      setTimeout(() => {
+        const isHeads = Math.random() < 0.5;
+        coin.textContent = isHeads ? 'HEADS' : 'TAILS';
+        coin.classList.remove('flip-animation');
+      }, 300);
+    }
+
+    // ==========================================
+    // TOOL 2: NUMBER CHOOSER LOGIC
+    // ==========================================
+    function pickNumber() {
+      const min = parseInt(document.getElementById('min-num').value);
+      const max = parseInt(document.getElementById('max-num').value);
+      const resultDisplay = document.getElementById('number-result');
+
+      // Validation check for empty or invalid range
+      if (isNaN(min) || isNaN(max) || min >= max) {
+        resultDisplay.textContent = 'Invalid';
+        return;
+      }
+
+      // Calculate random integer inclusive of min and max values
+      const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
+      resultDisplay.textContent = randomNum;
+    }
+
+    // ==========================================
+    // TOOL 3: SPINNER WHEEL LOGIC (CANVAS API)
+    // ==========================================
+    const canvas = document.getElementById('wheel-canvas');
+    const ctx = canvas.getContext('2d');
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    // Palette of vibrant colors for wheel segments
+    const colors = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+
+    // Helper function: Splits input string by commas into an array
+    function getWheelItems() {
+      const text = document.getElementById('wheel-items').value;
+      return text.split(',').map(item => item.trim()).filter(item => item !== '');
+    }
+
+    // Renders pie slices and text on the HTML5 Canvas
+    function drawWheel() {
+      const items = getWheelItems();
+      const numSlices = items.length;
+      const center = canvas.width / 2;
+      if (numSlices === 0) return;
+
+      const sliceAngle = (2 * Math.PI) / numSlices;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      items.forEach((item, i) => {
+        const angle = currentAngle + i * sliceAngle;
+
+        // Draw colored slice
+        ctx.beginPath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, center, angle, angle + sliceAngle);
+        ctx.fill();
+
+        // Draw text label on slice
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(angle + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(item, center - 12, 4);
+        ctx.restore();
+      });
+    }
+
+    // Handles rotation animation using requestAnimationFrame
+    function spinWheel() {
+      if (isSpinning) return;
+      const items = getWheelItems();
+      if (items.length < 2) {
+        document.getElementById('wheel-result').textContent = 'Add at least 2 items!';
+        return;
+      }
+
+      isSpinning = true;
+      document.getElementById('wheel-result').textContent = '';
+
+      // Random rotation angle (minimum 4 full rotations)
+      const spinDegrees = Math.floor(Math.random() * 360) + 1440;
+      const spinAngle = (spinDegrees * Math.PI) / 180;
+      let start = null;
+
+      function animateSpin(timestamp) {
+        if (!start) start = timestamp;
+        const progress = (timestamp - start) / 3000;
+
+        if (progress < 1) {
+          // Cubic ease-out calculation for smooth slowing effect
+          const easeOut = 1 - Math.pow(1 - progress, 3);
+          currentAngle = easeOut * spinAngle;
+          drawWheel();
+          requestAnimationFrame(animateSpin);
+        } else {
+          isSpinning = false;
+          calculateWinner(items);
+        }
+      }
+
+      requestAnimationFrame(animateSpin);
+    }
+
+    // Identifies which item aligns with the top red pointer
+    function calculateWinner(items) {
+      const sliceAngle = (2 * Math.PI) / items.length;
+      const normalizedAngle = (1.5 * Math.PI - (currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const winningIndex = Math.floor(normalizedAngle / sliceAngle);
+
+      document.getElementById('wheel-result').textContent = `Winner: ${items[winningIndex]}! 🎉`;
+    }
+
+    // Initial render call
+    drawWheel();
+  </script>
+</body>
+</html>

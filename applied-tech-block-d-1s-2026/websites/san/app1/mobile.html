@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Tic-Tac-Toe</title>
+  <style>
+    /* PAGE & LAYOUT STYLING: Mobile-first single column flex layout */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      color: #2d3748;
+      /* Prevents double-tap zooming delay on mobile browsers */
+      touch-action: manipulation;
+    }
+
+    /* MAIN APP CONTAINER: Restricts width on larger screens for mobile preview */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 90px 16px; /* Bottom padding keeps content clear of navigation bar */
+      flex: 1;
+    }
+
+    /* HEADER STYLING */
+    header {
+      margin-top: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #1a202c;
+    }
+
+    /* STATUS DISPLAY: Shows current turn or game outcome */
+    #status {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: #4a5568;
+      background-color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      width: 100%;
+    }
+
+    /* RESPONSIVE GAME BOARD: Dynamic sizing for all mobile screen sizes */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, min(26vw, 100px));
+      grid-template-rows: repeat(3, min(26vw, 100px));
+      gap: 12px;
+      justify-content: center;
+      margin: auto 0;
+    }
+
+    /* ENLARGED CELL BUTTONS FOR MOBILE TOUCH TARGETS */
+    .cell {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      border: 2px solid #cbd5e0;
+      border-radius: 16px;
+      font-size: 3rem;
+      font-weight: bold;
+      color: #2d3748;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+      /* Removes tap highlight frame on mobile devices */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOUCH FEEDBACK: Visual bounce when tapping a square */
+    .cell:active {
+      transform: scale(0.95);
+      background-color: #e2e8f0;
+    }
+
+    /* MOBILE BOTTOM NAVIGATION BAR: Fixed at the bottom of the screen */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+      padding: 0 16px;
+      z-index: 100;
+    }
+
+    /* ENLARGED BUTTON FOR EASY TOUCH TAPPING (MIN 48PX HIGH) */
+    #reset-btn {
+      width: 100%;
+      max-width: 400px;
+      height: 48px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #ffffff;
+      background-color: #3182ce;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(49, 130, 206, 0.3);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    #reset-btn:active {
+      background-color: #2b6cb0;
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE CONTAINER -->
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header>
+      <h1>Tic-Tac-Toe</h1>
+    </header>
+    
+    <!-- GAME STATUS DISPLAY -->
+    <div id="status">Player X's turn</div>
+
+    <!-- 3x3 GRID BOARD -->
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+
+  </div>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button id="reset-btn">🔄 Restart Game</button>
+  </nav>
+
+  <script>
+    // VARIABLE: Tracks current player ("X" or "O")
+    let currentPlayer = 'X';
+
+    // VARIABLE: Array representing the 9 board slots (empty strings initially)
+    let boardState = ['', '', '', '', '', '', '', '', ''];
+
+    // VARIABLE: Boolean to track if the game is still active
+    let isGameActive = true;
+
+    // ALL 8 POSSIBLE WINNING COMBINATIONS ON A 3x3 GRID
+    const winningCombinations = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+      [0, 4, 8], [2, 4, 6]              // Diagonals
+    ];
+
+    // DOM ELEMENTS: Selecting HTML elements to interact with via JS
+    const statusDisplay = document.getElementById('status');
+    const cells = document.querySelectorAll('.cell');
+    const resetButton = document.getElementById('reset-btn');
+
+    // FUNCTION: Handles user clicking or tapping a cell
+    function handleCellClick(event) {
+      const clickedCell = event.target;
+      const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+      // Stop action if the spot is already filled or the game is over
+      if (boardState[clickedIndex] !== '' || !isGameActive) {
+        return;
+      }
+
+      // Update internal state and user interface
+      boardState[clickedIndex] = currentPlayer;
+      clickedCell.textContent = currentPlayer;
+
+      // Check game status after move
+      checkResult();
+    }
+
+    // FUNCTION: Checks for a Win or Draw
+    function checkResult() {
+      let roundWon = false;
+
+      // Loop through all winning combinations
+      for (let i = 0; i < winningCombinations.length; i++) {
+        const [a, b, c] = winningCombinations[i];
+        if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+          roundWon = true;
+          break;
+        }
+      }
+
+      if (roundWon) {
+        statusDisplay.textContent = `Player ${currentPlayer} Wins! 🎉`;
+        isGameActive = false;
+        return;
+      }
+
+      // If no empty spaces remain and no one won, it's a draw
+      if (!boardState.includes('')) {
+        statusDisplay.textContent = "It's a Draw! 🤝";
+        isGameActive = false;
+        return;
+      }
+
+      // Switch turn to the other player
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+      statusDisplay.textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    // FUNCTION: Resets the game back to start state
+    function restartGame() {
+      currentPlayer = 'X';
+      boardState = ['', '', '', '', '', '', '', '', ''];
+      isGameActive = true;
+      statusDisplay.textContent = "Player X's turn";
+      cells.forEach(cell => cell.textContent = '');
+    }
+
+    // EVENT LISTENERS: Listen for user interactions (clicks and touch taps)
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    resetButton.addEventListener('click', restartGame);
+  </script>
+</body>
+</html>

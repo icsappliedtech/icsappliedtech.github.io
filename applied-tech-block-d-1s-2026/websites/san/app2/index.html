@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock, Paper, Scissors - Modern Grape & Blue Edition</title>
+  <style>
+    /* PAGE LAYOUT & MODERN GRAPE-TO-BLUE GRADIENT BACKGROUND */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #2e1065, #1e3a8a); /* Grape to deep blue gradient */
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* MODERN CARD CONTAINER WITH GLASSMORPHISM EFFECT */
+    .app-card {
+      background: rgba(30, 27, 75, 0.75); /* Semi-transparent grape container */
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.3); /* Subtle grape border highlight */
+      border-radius: 20px;
+      padding: 32px;
+      width: 90%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* APP TITLE */
+    h1 {
+      margin-top: 0;
+      font-size: 2rem;
+      background: linear-gradient(90deg, #c084fc, #60a5fa); /* Grape-to-blue text gradient */
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    /* MODERN SCOREBOARD PANEL */
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      background-color: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 16px;
+      border-radius: 14px;
+      margin: 20px 0;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #94a3b8;
+    }
+
+    .score-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #60a5fa; /* Electric blue score display */
+    }
+
+    /* GAME PLAY AREA */
+    .arena {
+      margin: 20px 0;
+    }
+
+    .choices-display {
+      font-size: 1rem;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    #result-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      min-height: 40px;
+      color: #c084fc; /* Vibrant grape highlight for results */
+    }
+
+    /* INTERACTIVE ACTION BUTTONS */
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .choice-btn {
+      background: linear-gradient(135deg, #7e22ce, #2563eb); /* Grape to blue gradient buttons */
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(126, 34, 206, 0.3);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* MODERN BUTTON HOVER ANIMATION */
+    .choice-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    /* RESET BUTTON STYLING */
+    #reset-btn {
+      background-color: transparent;
+      color: #94a3b8;
+      border: 1px solid #475569;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+    }
+
+    #reset-btn:hover {
+      color: #f8fafc;
+      border-color: #94a3b8;
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-card">
+    <h1>Rock, Paper, Scissors</h1>
+    <p>First player to reach 5 points wins!</p>
+
+    <!-- SCOREBOARD SECTION -->
+    <div class="scoreboard">
+      <div class="score-box">
+        <span class="score-label">Player</span>
+        <span class="score-value" id="player-score">0</span>
+      </div>
+      <div class="score-box">
+        <span class="score-label">Computer</span>
+        <span class="score-value" id="computer-score">0</span>
+      </div>
+    </div>
+
+    <!-- ARENA: SHOWS PLAYED CHOICES & ROUND OUTCOME -->
+    <div class="arena">
+      <div class="choices-display" id="choices-display">Choose your move to start!</div>
+      <div id="result-text"></div>
+    </div>
+
+    <!-- GAME BUTTONS -->
+    <div class="button-group">
+      <button class="choice-btn" data-choice="Rock">🪨 Rock</button>
+      <button class="choice-btn" data-choice="Paper">📄 Paper</button>
+      <button class="choice-btn" data-choice="Scissors">✂️ Scissors</button>
+    </div>
+
+    <!-- RESET BUTTON -->
+    <button id="reset-btn">Reset Scores</button>
+  </div>
+
+  <script>
+    // VARIABLES: Track player and computer scores
+    let playerScore = 0;
+    let computerScore = 0;
+    const winningScore = 5; // Rules: First to 5 points wins
+
+    // DOM ELEMENTS: Linking JS to HTML elements
+    const playerScoreDisplay = document.getElementById('player-score');
+    const computerScoreDisplay = document.getElementById('computer-score');
+    const choicesDisplay = document.getElementById('choices-display');
+    const resultText = document.getElementById('result-text');
+    const choiceButtons = document.querySelectorAll('.choice-btn');
+    const resetButton = document.getElementById('reset-btn');
+
+    // FUNCTION: Generates random move for the computer
+    function getComputerChoice() {
+      const choices = ['Rock', 'Paper', 'Scissors'];
+      const randomIndex = Math.floor(Math.random() * 3);
+      return choices[randomIndex];
+    }
+
+    // FUNCTION: Core logic for playing a round
+    function playRound(playerChoice) {
+      if (playerScore >= winningScore || computerScore >= winningScore) {
+        return; // Stops play if game is over
+      }
+
+      const computerChoice = getComputerChoice();
+
+      // Show player choice vs computer choice
+      choicesDisplay.textContent = `You picked ${playerChoice} | Computer picked ${computerChoice}`;
+
+      // Check for tie
+      if (playerChoice === computerChoice) {
+        resultText.textContent = "It's a tie!";
+        resultText.style.color = "#f310f3"; // Bright magenta/grape for tie
+        return;
+      }
+
+      // Check for player win
+      const playerWins = 
+        (playerChoice === 'Rock' && computerChoice === 'Scissors') ||
+        (playerChoice === 'Paper' && computerChoice === 'Rock') ||
+        (playerChoice === 'Scissors' && computerChoice === 'Paper');
+
+      if (playerWins) {
+        playerScore++;
+        playerScoreDisplay.textContent = playerScore;
+        resultText.textContent = "You win this round! 🎉";
+        resultText.style.color = "#60a5fa"; // Modern blue for round win
+      } else {
+        computerScore++;
+        computerScoreDisplay.textContent = computerScore;
+        resultText.textContent = "Computer wins this round! 🤖";
+        resultText.style.color = "#c084fc"; // Light grape for round loss
+      }
+
+      // Check if match target reached
+      checkOverallWinner();
+    }
+
+    // FUNCTION: Checks for overall winner
+    function checkOverallWinner() {
+      if (playerScore === winningScore) {
+        resultText.textContent = "🏆 CHAMPION! You reached 5 points!";
+        resultText.style.color = "#34d399"; // Modern green for total win
+      } else if (computerScore === winningScore) {
+        resultText.textContent = "💥 GAME OVER! Computer reached 5 points!";
+        resultText.style.color = "#f87171"; // Soft red for game over
+      }
+    }
+
+    // FUNCTION: Resets scores and display text
+    function resetGame() {
+      playerScore = 0;
+      computerScore = 0;
+      playerScoreDisplay.textContent = '0';
+      computerScoreDisplay.textContent = '0';
+      choicesDisplay.textContent = 'Choose your move to start!';
+      resultText.textContent = '';
+    }
+
+    // EVENT LISTENERS: Wait for clicks on moves and reset
+    choiceButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const selectedChoice = button.getAttribute('data-choice');
+        playRound(selectedChoice);
+      });
+    });
+
+    resetButton.addEventListener('click', resetGame);
+  </script>
+</body>
+</html>
