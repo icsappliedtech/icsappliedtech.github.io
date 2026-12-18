@@ -42,6 +42,11 @@ h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 10px}
 .chips button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--gold)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .score{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px}
+.check{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;min-height:44px;cursor:pointer;padding:6px 14px 6px 10px;border-radius:10px;background:var(--pale);width:fit-content;max-width:100%}
+.check input{width:22px;height:22px;accent-color:var(--navy);margin:0;flex:none;cursor:pointer}
+:root[data-theme=dark] .check input{accent-color:var(--gold)}
+#scoreGroup.off{opacity:.45}
+.score input:disabled{cursor:not-allowed}
 .score input{width:90px;font:600 16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
 .ruling{background:var(--navy);color:#fff;border:0;display:flex;flex-direction:column;gap:16px}
 .ruling h2{color:#c9d6e4}
@@ -174,14 +179,17 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     <section class="card" aria-label="Choose the case">
       <div class="group"><h2>1. Class type</h2><div class="chips" id="classChips"></div></div>
       <div class="group"><h2>2. Assessment type</h2><div class="chips" id="asmtChips"></div></div>
-      <div class="group"><h2>3. Earned score on the make-up (optional)</h2>
+      <div class="group"><h2>3. Make-up session</h2>
+        <label class="check"><input type="checkbox" id="attended" checked> Student attended the make-up session</label>
+      </div>
+      <div class="group" id="scoreGroup"><h2>4. Earned score on the make-up (optional)</h2>
         <div class="score"><input id="earned" type="number" inputmode="decimal" min="0" value="85" aria-label="Earned points"> out of <input id="possible" type="number" inputmode="decimal" min="1" value="100" aria-label="Possible points"> points</div>
       </div>
     </section>
 
     <section class="card ruling" aria-live="polite">
       <h2>Policy</h2>
-      <div class="big"><span class="pct" id="pct">36%</span><span class="pctl">of the possible<br>points deducted</span></div>
+      <div class="big"><span class="pct" id="pct">36%</span><span class="pctl" id="pctl">of the possible<br>points deducted</span></div>
       <p class="stmt" id="stmt"></p>
       <div class="math" id="math"></div>
       <p class="disc"><strong>No-show rule:</strong> if the student does not attend the teacher-arranged make-up session, the score is an automatic 0.</p>
@@ -354,10 +362,19 @@ function grid(){
 let last='';
 function ruling(){
   const v=vals(),{c,a}=sel,d=ded(v,c,a),m=mult(v,c);
-  const p=$('pct');p.textContent=fmt(d)+'%';
+  const att=$('attended').checked,p=$('pct');
+  $('scoreGroup').classList.toggle('off',!att);$('earned').disabled=!att;
+  p.textContent=att?fmt(d)+'%':'0';
+  $('pctl').innerHTML=att?'of the possible<br>points deducted':'recorded score<br>(no-show rule)';
   if(last&&last!==p.textContent){p.classList.add('bump');setTimeout(()=>p.classList.remove('bump'),250)}
   last=p.textContent;
   const article=/^[AEIOU]/.test(c)?'An':'A';
+  if(!att){
+    $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} did not attend the teacher-arranged make-up session. The score is an automatic 0.`;
+    const pos=parseFloat($('possible').value);
+    $('math').innerHTML=`<div>No-show rule: <b>no deduction is calculated</b></div>`+(isFinite(pos)&&pos>0?`<div>Recorded score: <b>0 / ${fmt(pos)}</b></div>`:'');
+    return;
+  }
   $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} completes the make-up. The teacher grades it as normal, then subtracts ${fmt(d)}% of the possible points.`;
   const e=parseFloat($('earned').value),pos=parseFloat($('possible').value);
   let rec='';
