@@ -199,13 +199,13 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
   </section>
 
   <section class="sec card">
-    <div class="sechead"><h3>All 20 policies</h3><p class="hint">Tap any cell to view that case.<span class="legend" id="legend" hidden> <i></i> changed from draft</span></p></div>
+    <div class="sechead"><h3>All 15 policies</h3><p class="hint">Tap any cell to view that case.<span class="legend" id="legend" hidden> <i></i> changed from draft</span></p></div>
     <div class="scroll"><table id="grid"></table></div>
   </section>
 
   <div class="playgrid">
     <section class="card">
-      <div class="sechead"><h3>Base deductions</h3><p class="hint">The Core and Honors value</p></div>
+      <div class="sechead"><h3>Base deductions</h3><p class="hint">The Honors value</p></div>
       <div id="baseRows"></div>
     </section>
   </div>
@@ -215,7 +215,7 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     <p class="intro">When a student has an unexcused absence on an assessment day, the teacher should not have to decide the penalty. This tool gives one fixed deduction for each case. Every teacher gets the same answer for the same situation.</p>
 
     <div class="steps">
-      <div class="stepc"><b>1</b><h4>Pick the case</h4><p>The teacher selects a class type and an assessment type. That gives 20 possible cases.</p></div>
+      <div class="stepc"><b>1</b><h4>Pick the case</h4><p>The teacher selects a class type and an assessment type. That gives 15 possible cases.</p></div>
       <div class="stepc"><b>2</b><h4>Start with the base</h4><p>Each assessment type has a base deduction. Bigger advantages from skipping get a bigger base.</p></div>
       <div class="stepc"><b>3</b><h4>Apply the weighting</h4><p>Each class type leans toward learning or accountability. That raises or lowers the base.</p></div>
       <div class="stepc"><b>4</b><h4>Subtract the points</h4><p>The teacher grades the make-up as normal. The deduction comes off the possible points.</p></div>
@@ -225,14 +225,14 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
 
     <section class="lsec">
       <h3>Step 2: The base deduction</h3>
-      <p>The base reflects how much a student could gain by skipping that day. These are the Core and Honors values.</p>
+      <p>The base reflects how much a student could gain by skipping that day. These are the Honors values.</p>
       <table class="ltable"><thead><tr><th>Assessment</th><th class="n">Base</th><th>Why</th></tr></thead><tbody id="lBase"></tbody></table>
     </section>
 
     <section class="lsec">
       <h3>Step 3: Learning and accountability</h3>
       <p><strong>Learning</strong> means the grade should show what the student knows. <strong>Accountability</strong> means missing an assessment day without a valid reason has a cost.</p>
-      <p>Core and Honors sit at 50/50, so they use the base as it is. Every 10 points of accountability above or below 50 moves the deduction by 20%.</p>
+      <p>Honors sits at 50/50, so it uses the base as it is. Each step up or down the ladder moves 10 points toward accountability or learning, which raises or lowers the deduction by 20%. Standard covers all core and non-core classes, because the school only separates them for exam scheduling.</p>
       <table class="ltable w"><thead><tr><th>Class type</th><th class="n">Learning</th><th class="n">Accountability</th><th class="n">Multiplier</th></tr></thead><tbody id="lWeight"></tbody></table>
     </section>
 
@@ -288,7 +288,7 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     <section class="lsec">
       <h3>Common questions</h3>
       <dl class="qa">
-        <dt>Why do AP classes have a higher deduction than electives?</dt>
+        <dt>Why do AP classes have a higher deduction than standard classes?</dt>
         <dd>AP courses prepare students for an outside exam and expect more independence, so a missed assessment carries a higher cost.</dd>
         <dt>What if the AU is later changed to excused?</dt>
         <dd>The deduction is removed, and any change to the AU designation needs principal approval.</dd>
@@ -322,22 +322,22 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     <button class="reset back" id="backPolicy">Back to the policy tool</button>
   </article>
 
-  <footer>Formula: base deduction × (Accountability ÷ 50). Core and Honors at 50/50 use the base as it is. The deduction comes off the possible points. A missed make-up session is an automatic 0.</footer>
+  <footer>Formula: base deduction × (Accountability ÷ 50). Honors at 50/50 uses the base as it is. The deduction comes off the possible points. A missed make-up session is an automatic 0.</footer>
 </main>
 <script>
 {
-const CLASSES=['AP','Honors','Core','Elective'];
+const CLASSES=['AP','Honors','Standard'];
 const ASMTS=['Assignment','Project','Quiz','Presentation','Test'];
-const DEF={base:{Assignment:10,Project:10,Quiz:20,Presentation:20,Test:30},acc:{AP:60,Honors:50,Core:50,Elective:40}};
+const DEF={base:{Assignment:10,Project:10,Quiz:20,Presentation:20,Test:30},acc:{AP:60,Honors:50,Standard:40}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let play=clone(DEF),mode='policy',sel={c:'AP',a:'Test'};
-try{const s=JSON.parse(localStorage.getItem('auPlay')||'null');if(s&&s.base&&s.acc)play=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('auPlay3')||'null');if(s&&s.base&&s.acc)play=s}catch(e){}
 const vals=()=>mode==='play'?play:DEF;
 const mult=(v,c)=>v.acc[c]/50;
 const ded=(v,c,a)=>Math.min(100,Math.round(v.base[a]*mult(v,c)*10)/10);
 const fmt=n=>(Math.round(n*10)/10).toString();
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.setItem('auPlay',JSON.stringify(play))}catch(e){}};
+const save=()=>{try{localStorage.setItem('auPlay3',JSON.stringify(play))}catch(e){}};
 
 function chips(){
   $('classChips').innerHTML=CLASSES.map(c=>`<button data-c="${c}" aria-pressed="${sel.c===c}">${c}</button>`).join('');
