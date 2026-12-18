@@ -48,17 +48,26 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 #scoreGroup.off{opacity:.45}
 .score input:disabled{cursor:not-allowed}
 .score input{width:90px;font:600 16px Inter,sans-serif;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-.ruling{background:var(--navy);color:#fff;border:0;display:flex;flex-direction:column;gap:16px}
-.ruling h2{color:#c9d6e4}
-.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.pct{font-size:clamp(64px,10vw,104px);font-weight:800;line-height:1;color:var(--gold);transition:transform .25s}
-.pct.bump{transform:scale(1.06)}
-.pctl{font-size:17px;color:#dfe8f2}
-.stmt{font-size:17px;margin:0;max-width:60ch}
-.math{font-size:14px;color:#c9d6e4;border-top:1px solid rgba(255,255,255,.15);padding-top:14px;display:grid;gap:6px}
-.math b{color:#fff;white-space:nowrap}
-.disc{font-size:14px;color:#c9d6e4;margin:0}
+.ruling{background:var(--navy);color:#fff;border:0;display:flex;flex-direction:column;gap:18px}
+.ruling h2{color:#c9d6e4;font-size:15px;margin:0}
+.figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile{background:rgba(255,255,255,.07);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.tile.zero{background:rgba(248,186,23,.14);box-shadow:inset 0 0 0 2px var(--gold)}
+.flabel{font-size:14px;font-weight:600;color:#c9d6e4}
+.fnum{font-size:clamp(52px,7vw,88px);font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums;transition:transform .25s;transform-origin:left center}
+.fnum.gold{color:var(--gold)}
+.fnum.bump{transform:scale(1.06)}
+.fsub{font-size:14px;color:#dfe8f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stmt{font-size:16px;margin:0;max-width:60ch;color:#eef3f9}
+.math{display:grid;gap:8px}
+.math:empty{display:none}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.chain span{background:rgba(255,255,255,.1);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.chain i{font-style:normal;color:#c9d6e4}
+.chain b{background:var(--gold);color:var(--navy);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.disc{font-size:14px;color:#c9d6e4;margin:0;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
 .disc strong{color:#fff}
+@media(max-width:420px){.figs{grid-template-columns:minmax(0,1fr)}}
 .sec{margin-top:24px}
 .sechead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:12px}
 h3{font-size:20px;margin:0;font-weight:700}
@@ -132,6 +141,7 @@ body.logic #logic{display:block}
 .split ul,.lsec ul{margin:0;padding-left:20px}
 .split li,.lsec li{margin:4px 0}
 .back{margin-top:8px}
+.credit{border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mute);padding:20px max(5vw,16px) 28px}
 .hright{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);font:700 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
 .fbtn:hover{background:var(--gold);color:var(--navy)}
@@ -179,7 +189,7 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
 @media(max-width:820px){.top,.playgrid,.defs{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .ctl{grid-column:1/-1;order:3}.mode button{padding:10px 16px}}
-@media(prefers-reduced-motion:reduce){.pct{transition:none}}
+@media(prefers-reduced-motion:reduce){.fnum{transition:none}}
 </style>
 </head>
 <body>
@@ -215,12 +225,14 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     </section>
 
     <section class="card ruling" aria-live="polite">
-      <h2>Policy</h2>
-      <div class="big"><span class="pct" id="pct">36%</span><span class="pctl" id="pctl">of the possible<br>points deducted</span></div>
+      <h2 id="rTitle">Policy</h2>
+      <div class="figs">
+        <div class="tile"><span class="flabel">Deduction</span><span class="fnum gold" id="pct">36%</span><span class="fsub" id="pctSub"></span></div>
+        <div class="tile" id="recTile"><span class="flabel">Recorded score</span><span class="fnum" id="recNum">49</span><span class="fsub" id="recSub"></span></div>
+      </div>
       <p class="stmt" id="stmt"></p>
       <div class="math" id="math"></div>
       <p class="disc"><strong>No-show rule:</strong> if the student does not attend the teacher-arranged make-up session, the score is an automatic 0.</p>
-      <p class="disc"><strong>Set by the teacher:</strong> make-up window, supervision and location, and whether to use the same test or an alternate version.</p>
     </section>
   </div>
 
@@ -383,6 +395,7 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
 
   <footer>Formula: base deduction × (Accountability ÷ 50). Honors at 50/50 uses the base as it is. The deduction comes off the possible points. A missed make-up session is an automatic 0.</footer>
 </main>
+<footer class="credit">AU Policy Model by Jason Weimer</footer>
 <script>
 {
 const CLASSES=['AP','Honors','Standard'];
@@ -413,24 +426,30 @@ function grid(){
 let last='';
 function ruling(){
   const v=vals(),{c,a}=sel,d=ded(v,c,a),m=mult(v,c);
-  const att=$('attended').checked,p=$('pct');
+  const att=$('attended').checked;
   $('scoreGroup').classList.toggle('off',!att);$('earned').disabled=!att;
-  p.textContent=att?fmt(d)+'%':'0';
-  $('pctl').innerHTML=att?'of the possible<br>points deducted':'recorded score<br>(no-show rule)';
-  if(last&&last!==p.textContent){p.classList.add('bump');setTimeout(()=>p.classList.remove('bump'),250)}
-  last=p.textContent;
-  const article=/^[AEIOU]/.test(c)?'An':'A';
-  if(!att){
-    $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} did not attend the teacher-arranged make-up session. The score is an automatic 0.`;
-    const pos=parseFloat($('possible').value);
-    $('math').innerHTML=`<div>No-show rule: <b>no deduction is calculated</b></div>`+(isFinite(pos)&&pos>0?`<div>Recorded score: <b>0 / ${fmt(pos)}</b></div>`:'');
-    return;
-  }
-  $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} completes the make-up. The teacher grades it as normal, then subtracts ${fmt(d)}% of the possible points.`;
+  $('rTitle').textContent=`Policy for ${c} ${a.toLowerCase()}`;
   const e=parseFloat($('earned').value),pos=parseFloat($('possible').value);
-  let rec='';
-  if(isFinite(e)&&isFinite(pos)&&pos>0&&e>=0){const pts=pos*d/100,r=Math.max(0,e-pts);rec=`<div>Points off: <b>${fmt(d)}% of ${fmt(pos)} = ${fmt(pts)}</b></div><div>Recorded score: <b>${fmt(e)} − ${fmt(pts)} = ${fmt(r)} / ${fmt(pos)}</b></div>`}
-  $('math').innerHTML=`<div>Base for ${a}: <b>${fmt(v.base[a])}%</b></div><div>${c} weighting (${100-v.acc[c]} / ${v.acc[c]}): <b>× ${fmt(m)}</b></div><div>Deduction: <b>${fmt(v.base[a])}% × ${fmt(m)} = ${fmt(d)}%</b></div>`+rec;
+  const okPos=isFinite(pos)&&pos>0,okE=isFinite(e)&&e>=0;
+  const article=/^[AEIOU]/.test(c)?'An':'A';
+  let dTxt,dSub,rTxt,rSub;
+  if(!att){
+    dTxt='–';dSub='Not applied';rTxt='0';rSub=okPos?`out of ${fmt(pos)} · no-show rule`:'No-show rule';
+    $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} did not attend the teacher-arranged make-up session. The score is an automatic 0.`;
+    $('math').innerHTML='';
+  }else{
+    const pts=okPos?pos*d/100:null;
+    dTxt=fmt(d)+'%';dSub=okPos?`${fmt(pts)} points off ${fmt(pos)}`:'of the possible points';
+    if(okPos&&okE){const r=Math.max(0,e-pts);rTxt=fmt(r);rSub=`out of ${fmt(pos)} · earned ${fmt(e)}`}
+    else{rTxt='–';rSub='Enter the earned score'}
+    $('stmt').textContent=`${article} ${c} student with an unexcused absence on a ${a.toLowerCase()} completes the make-up. The teacher grades it as normal, then subtracts ${fmt(d)}% of the possible points.`;
+    $('math').innerHTML=`<div class="chain"><span>${a} base ${fmt(v.base[a])}%</span><i>×</i><span>${c} weighting ${fmt(m)}</span><i>=</i><b>${fmt(d)}%</b></div>`+
+      (okPos&&okE?`<div class="chain"><span>Earned ${fmt(e)}</span><i>−</i><span>${fmt(pts)} points</span><i>=</i><b>${fmt(Math.max(0,e-pts))} / ${fmt(pos)}</b></div>`:'');
+  }
+  $('recTile').classList.toggle('zero',!att);
+  [['pct',dTxt],['recNum',rTxt]].forEach(([id,t])=>{const el=$(id);if(el.textContent!==t){el.textContent=t;if(last){el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),250)}}});
+  last='x';
+  $('pctSub').textContent=dSub;$('recSub').textContent=rSub;
 }
 function controls(){
   $('baseRows').innerHTML=ASMTS.map(a=>`<div class="row"><label for="b-${a}">${a}</label><div class="ctl step"><button data-step="${a}" data-d="-2" aria-label="Lower ${a} base">−</button><input type="range" id="b-${a}" data-base="${a}" min="0" max="60" step="2" value="${play.base[a]}"><button data-step="${a}" data-d="2" aria-label="Raise ${a} base">+</button></div><output id="ob-${a}">${play.base[a]}%</output></div>`).join('');
