@@ -132,6 +132,30 @@ body.logic #logic{display:block}
 .split ul,.lsec ul{margin:0;padding-left:20px}
 .split li,.lsec li{margin:4px 0}
 .back{margin-top:8px}
+.hright{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);font:700 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.fbtn:hover{background:var(--gold);color:var(--navy)}
+.fbtn:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.fbtn.big{background:var(--gold);color:var(--navy);border-color:var(--gold);border-radius:10px}
+.fbtn.big:hover{filter:brightness(.95)}
+.lsec a.fbtn{color:var(--navy);white-space:nowrap}
+.lsec a.fbtn:hover{text-decoration:none}
+.fb{margin-top:24px;background:var(--navy);color:#fff;border-radius:16px;padding:clamp(18px,2.4vw,28px);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.fb h3{color:#fff;margin-bottom:4px}
+.fb p{margin:0;color:#dfe8f2;max-width:56ch}
+.fbacts{display:flex;flex-wrap:wrap;gap:10px}
+.copybox{flex-basis:100%}
+.copybox .hint{color:#dfe8f2;margin-bottom:6px}
+.copybox textarea{width:100%;font:14px/1.5 Inter,sans-serif;border-radius:10px;padding:10px;border:0}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px}
+.reset.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.fb .reset.ghost{color:#fff}
+.playonly{display:none}
+body.play .playonly{display:inline-flex;align-items:center}
+.fb a.fbtn.big{color:var(--navy)}
+
+.fq{margin:0 0 14px;padding-left:22px}
+.fq li{margin:6px 0;font-weight:600}
 .qa{margin:0}
 .qa dt{font-weight:700;margin-top:14px}
 .qa dt:first-child{margin-top:0}
@@ -165,15 +189,18 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
       <p class="school">International Community School • High School • v2</p>
       <h1>Unexcused Absence <span>(AU)</span> Policy</h1>
     </div>
-    <div class="mode" role="group" aria-label="Mode">
-      <button id="mPolicy" aria-pressed="true">Policy</button>
-      <button id="mPlay" aria-pressed="false">Play</button>
-      <button id="mLogic" aria-pressed="false">How it works</button>
+    <div class="hright">
+      <div class="mode" role="group" aria-label="Mode">
+        <button id="mPolicy" aria-pressed="true">Policy</button>
+        <button id="mPlay" aria-pressed="false">Play</button>
+        <button id="mLogic" aria-pressed="false">How it works</button>
+      </div>
+      <a class="fbtn" href="https://forms.gle/vh7AZBmgiGnpDFLXA" target="_blank" rel="noopener">Give feedback</a>
     </div>
   </div>
 </header>
 <main>
-  <div class="notice"><span><strong>Play mode.</strong> Edits here are for testing only. They do not change the official policy.</span><button class="reset" id="reset">Reset to draft values</button></div>
+  <div class="notice"><span><strong>Play mode.</strong> Edits here are for testing only. They do not change the official policy.</span><span class="nbtns"><button class="reset ghost copyset">Copy my settings</button><button class="reset" id="reset">Reset to draft values</button></span></div>
 
   <div class="top">
     <section class="card" aria-label="Choose the case">
@@ -209,6 +236,18 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
   <section class="sec card">
     <div class="sechead"><h3>All 15 policies</h3><p class="hint">Tap any cell to view that case.<span class="legend" id="legend" hidden> <i></i> changed from draft</span></p></div>
     <div class="scroll"><table id="grid"></table></div>
+  </section>
+
+  <section class="fb" aria-label="Feedback">
+    <div>
+      <h3>Help shape this policy</h3>
+      <p>Try Play mode, then share your thoughts. The form is anonymous and takes about three minutes.</p>
+    </div>
+    <div class="fbacts">
+      <button class="reset ghost copyset playonly">Copy my settings</button>
+      <a class="fbtn big" href="https://forms.gle/vh7AZBmgiGnpDFLXA" target="_blank" rel="noopener">Open feedback form</a>
+    </div>
+    <div class="copybox" hidden><p class="hint">Copy failed. Select the text below and copy it yourself.</p><textarea readonly rows="6"></textarea></div>
   </section>
 
   <div class="playgrid">
@@ -318,6 +357,18 @@ footer{font-size:13px;color:var(--mute);margin-top:28px}
     </section>
 
     <section class="lsec">
+      <h3>Teacher feedback</h3>
+      <p>Try Play mode, then answer three questions:</p>
+      <ol class="fq">
+        <li>Does the ladder from Standard to AP feel right?</li>
+        <li>Is any deduction too harsh or too soft for your subject?</li>
+        <li>What case would break this policy?</li>
+      </ol>
+      <p><strong>Feedback is needed from every level.</strong> Honors and AP teachers can judge their own levels. Standard teachers are the most important voices on the 60/40 split, because it affects their students most.</p>
+      <p><a class="fbtn big inline" href="https://forms.gle/vh7AZBmgiGnpDFLXA" target="_blank" rel="noopener">Open feedback form</a></p>
+    </section>
+
+    <section class="lsec">
       <h3>How it saves teacher time</h3>
       <ul>
         <li>No penalty decisions case by case.</li>
@@ -408,6 +459,7 @@ document.addEventListener('click',ev=>{
   if(M[b.id]){mode=M[b.id];document.body.classList.toggle('play',mode==='play');document.body.classList.toggle('logic',mode==='logic');
     ['mPolicy','mPlay','mLogic'].forEach(id=>$(id).setAttribute('aria-pressed',M[id]===mode));window.scrollTo({top:0});}
   if(b.id==='reset'){play=clone(DEF);save();controls();}
+  if(b.classList.contains('copyset')){copySettings(b);return;}
   render();
 });
 document.addEventListener('input',ev=>{
@@ -421,6 +473,20 @@ $('lBase').innerHTML=ASMTS.map(a=>`<tr><td><strong>${a}</strong></td><td class="
 $('lWeight').innerHTML=CLASSES.map(c=>`<tr><td><strong>${c}</strong></td><td class="n">${100-DEF.acc[c]}%</td><td class="n">${DEF.acc[c]}%</td><td class="n">× ${fmt(DEF.acc[c]/50)}</td></tr>`).join('');
 const CMP=[['Broward County, FL',0,10,'≤ 10%'],['Fairfax County, VA',0,10,'≤ 10%'],['ICS draft policy',8,36,'8–36%'],['District 230, IL',25,25,'25%'],['Nevada HS department',40,40,'40%'],['No make-up schools',100,100,'100%']];
 $('cmp').innerHTML=CMP.map(([n,lo,hi,t])=>{const w=Math.max(hi-lo,2),l=hi===lo?Math.max(hi-2,0):lo;return `<div class="crow${n.startsWith('ICS')?' ics':''}"><span>${n}</span><div class="track"><div class="fill" style="left:${l}%;width:${w}%"></div></div><output>${t}</output></div>`}).join('')+'<div class="scale"><span>0%</span><span>50%</span><span>100% (zero)</span></div>';
+function settingsText(){
+  const lines=['ICS AU Policy: my Play mode settings','',
+  'Base deductions: '+ASMTS.map(a=>`${a} ${fmt(play.base[a])}%`).join(', '),
+  'Weightings (Learning / Accountability): '+CLASSES.map(c=>`${c} ${100-play.acc[c]}/${play.acc[c]}`).join(', '),'',
+  'Resulting deductions:'];
+  CLASSES.forEach(c=>lines.push(`${c}: `+ASMTS.map(a=>`${a} ${fmt(ded(play,c,a))}%`).join(', ')));
+  return lines.join('\n');
+}
+function copySettings(b){
+  const t=settingsText(),box=document.querySelector('.copybox'),orig=b.textContent;
+  const done=()=>{document.querySelectorAll('.copyset').forEach(x=>x.textContent='Copied');setTimeout(()=>document.querySelectorAll('.copyset').forEach(x=>x.textContent=orig),2000)};
+  const fail=()=>{box.hidden=false;const ta=box.querySelector('textarea');ta.value=t;ta.focus();ta.select()};
+  try{navigator.clipboard.writeText(t).then(done,fail)}catch(e){fail()}
+}
 controls();render();
 }
 </script>
